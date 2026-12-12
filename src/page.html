@@ -94,6 +94,7 @@ button:disabled{opacity:.6;cursor:default}
 #run{background:var(--teal);border-color:var(--teal);color:var(--on-teal);font-weight:700}
 #run:hover{filter:brightness(1.08)}
 #reset.armed{border-color:var(--bad);color:var(--bad)}
+#review.done{border-color:var(--teal);color:var(--teal)}
 #focus.on{background:var(--teal-soft);border-color:var(--teal)}
 .tools .k{margin-left:auto;font-size:12px;color:var(--soft)}
 .split{flex:1;display:flex;flex-direction:column;min-height:0}
@@ -200,6 +201,7 @@ button:disabled{opacity:.6;cursor:default}
     <div class="tools">
       <button id="run">Run tests</button>
       <button id="reset">Reset code</button>
+      <button id="review" title="Copy the problem, your code and your latest test results, ready to paste into a chat">Copy for review</button>
       <button id="focus" class="fold" title="Collapse or restore the side panels">Focus editor</button>
       <span class="k">Ctrl/Cmd + Enter runs the tests</span>
     </div>

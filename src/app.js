@@ -249,9 +249,13 @@ async function run() {
   w.onerror = e => { e.preventDefault(); stop(); state.fatal = e.message || "Your code threw an error before the tests could start."; finish(p, state); };
 }
 
+// The latest run of each problem, kept so "Copy for review" can include it.
+const lastRuns = {};
+
 function finish(p, state) {
   $("run").disabled = false;
   $("run").textContent = "Run tests";
+  lastRuns[p.slug] = { state, code: editor.value() };
   if (p !== cur) return;
   const total = p.tests.length;
   const passed = state.tests.filter(t => t && t.pass).length;
@@ -280,6 +284,59 @@ function finish(p, state) {
   }).join("");
   $("results").innerHTML = head + setup + rows;
 }
+
+// ---------- copy for review ----------
+// Builds a block to paste into a chat: the problem, your code and your latest test results.
+function resultsText(p) {
+  const run = lastRuns[p.slug];
+  if (!run) return "Not run yet.";
+  const s = run.state;
+  const total = p.tests.length;
+  if (s.fatal) return "Couldn't run the code:\n" + s.fatal;
+  const passed = s.tests.filter(t => t && t.pass).length;
+  const lines = [`${passed} of ${total} tests passed${s.timeout ? " (stopped after 5 seconds: possible infinite loop or too slow)" : ""}.`];
+  p.tests.forEach((t, i) => {
+    const r = s.tests[i];
+    if (!r) { lines.push(`- Test ${i + 1}: not run`); return; }
+    if (r.pass) { lines.push(`- Test ${i + 1}: pass`); return; }
+    lines.push(`- Test ${i + 1}: FAIL`);
+    lines.push(`  Input: ${inputText(p, t[0])}`);
+    lines.push(`  Expected: ${showVal(t[1])}${p.cmp === "sort" || p.cmp === "groups" ? " (any order)" : ""}`);
+    lines.push(r.err ? `  Error: ${r.err}` : `  Got: ${r.got}`);
+  });
+  const code = editor.value();
+  if (code !== run.code) lines.push("(The code was edited after this run.)");
+  return lines.join("\n");
+}
+
+function reviewText(p) {
+  return [
+    `LeetCode ${p.lc}. ${p.title} (${p.diff}, ${p.pattern})`,
+    `https://leetcode.com/problems/${p.slug}/`,
+    "",
+    "Review my solution: correctness, time/space complexity, and how to improve it.",
+    "",
+    "My code:",
+    "```ts",
+    (editor.value() || "").trimEnd(),
+    "```",
+    "",
+    "Latest test results:",
+    resultsText(p),
+  ].join("\n");
+}
+
+let copyTimer;
+$("review").onclick = async () => {
+  if (!cur || view === "ref" || editor.kind === "loading") return;
+  let label;
+  try { await navigator.clipboard.writeText(reviewText(cur)); label = "Copied"; }
+  catch (e) { label = "Couldn't copy"; }
+  $("review").textContent = label;
+  $("review").classList.toggle("done", label === "Copied");
+  clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => { $("review").textContent = "Copy for review"; $("review").classList.remove("done"); }, 1600);
+};
 
 // ---------- buttons ----------
 let armTimer;

@@ -7,6 +7,7 @@ A LeetCode practice page for 30 common interview problems (Two Sum to Coin Chang
 - **Run tests** (or Ctrl/Cmd + Enter) runs hidden test cases in a Web Worker, so tests never live in your code. Infinite loops stop after 5 seconds.
 - **Show answer** reveals a reference solution, its time and space complexity, and the key idea.
 - Your code and which problems you've solved are saved in your browser's localStorage. **Reset code** restores the starter code for one problem.
+- **Copy for review** copies the problem, your code and your latest test results (with expected vs. actual for failures), ready to paste into a chat for a review.
 - Collapse the problem list or the problem panel with their « buttons, or drag the bars between panels to resize them. **Focus editor** collapses both at once. The layout is saved too.
 - **TypeScript quick reference** at the top of the list gives TS syntax for Java users: arrays, stacks, queues, maps, sets, heaps, strings, loops, spread, sorting and more, with a table of contents. It covers everything the 30 answers use.
 
