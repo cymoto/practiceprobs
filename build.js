@@ -7,6 +7,7 @@ const script = [
   src("problems1.js"),
   src("problems2.js"),
   src("stub.js"),
+  src("quickref.js"),
   "const HARNESS = " + JSON.stringify(src("harness.js")) + ";",
   src("app.js")
 ].join("\n");

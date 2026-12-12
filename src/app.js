@@ -25,16 +25,18 @@ PROBLEMS.forEach((p, i) => {
   if (!g) groups.push(g = { name: p.pattern, items: [] });
   g.items.push(p);
 });
+const REF = "ts-quickref";
+let view = "problem";   // "problem" or "ref"
 function renderList() {
-  $("list").innerHTML = groups.map(g => `
+  $("list").innerHTML = `<a href="#${REF}" data-slug="${REF}" class="ref ${view === "ref" ? "on" : ""}"><span class="t">TypeScript quick reference</span></a>` + groups.map(g => `
     <h3>${esc(g.name)}</h3>
     <ul>${g.items.map(p => `
-      <li><a href="#${p.slug}" data-slug="${p.slug}" class="${p === cur ? "on" : ""}">
+      <li><a href="#${p.slug}" data-slug="${p.slug}" class="${view === "problem" && p === cur ? "on" : ""}">
         <span class="mark ${solved.has(p.slug) ? "done" : tried.has(p.slug) ? "tried" : ""}" title="${solved.has(p.slug) ? "Solved" : tried.has(p.slug) ? "Started" : "Not started"}"></span>
         <span class="t">${p.n}. ${esc(p.title)}</span>
         <span class="d ${p.diff.toLowerCase()}">${p.diff}</span>
       </a></li>`).join("")}</ul>`).join("");
-  $("pick").innerHTML = PROBLEMS.map(p => `<option value="${p.slug}" ${p === cur ? "selected" : ""}>${solved.has(p.slug) ? "✓ " : ""}${p.n}. ${esc(p.title)}</option>`).join("");
+  $("pick").innerHTML = `<option value="${REF}" ${view === "ref" ? "selected" : ""}>TypeScript quick reference</option>` + PROBLEMS.map(p => `<option value="${p.slug}" ${view === "problem" && p === cur ? "selected" : ""}>${solved.has(p.slug) ? "✓ " : ""}${p.n}. ${esc(p.title)}</option>`).join("");
   $("count").textContent = `${solved.size} of ${PROBLEMS.length} solved`;
   $("bar").style.width = (solved.size / PROBLEMS.length * 100) + "%";
 }
@@ -63,14 +65,19 @@ function renderProblem(p) {
     setTimeout(() => { if ($("copyAns")) $("copyAns").textContent = "Copy"; }, 1500);
   };
   $("results").innerHTML = `<p class="hint">Press <b>Run tests</b> to check your code against ${p.tests.length} hidden tests.</p>`;
-  $("desc").parentElement.scrollTop = 0;
+  document.querySelector("#info .panel").scrollTop = 0;
 }
 
 function select(slug, fromHash) {
+  if (slug === REF) return showRef(fromHash);
   const p = PROBLEMS.find(x => x.slug === slug) || PROBLEMS[0];
   if (cur && cur !== p) editor.save();
+  view = "problem";
+  $("app").classList.remove("refmode");
+  $("ref").hidden = true;
   cur = p;
   store.set("lc-last", p.slug);
+  store.set("lc-last-problem", p.slug);
   if (!fromHash && location.hash !== "#" + p.slug) history.replaceState(null, "", "#" + p.slug);
   renderList();
   renderProblem(p);
@@ -187,9 +194,11 @@ function startMonaco() {
       moduleDetection: 3 // every file is its own module, so problems don't clash
     });
     tsd.addExtraLib(LIB, "file:///lc-globals.d.ts");
+    monaco.editor.defineTheme("lc-light", { base: "vs", inherit: true, rules: [], colors: { "editor.background": "#ffffff", "editorLineNumber.foreground": "#9aa6a9", "editor.lineHighlightBackground": "#eef4f3", "editorCursor.foreground": "#0d7a70" } });
+    monaco.editor.defineTheme("lc-dark", { base: "vs-dark", inherit: true, rules: [], colors: { "editor.background": "#15191b", "editorLineNumber.foreground": "#56666a", "editor.lineHighlightBackground": "#1c2528", "editorCursor.foreground": "#2fcbb6" } });
     $("editor").innerHTML = "";
     editor.ed = monaco.editor.create($("editor"), {
-      theme: isDark() ? "vs-dark" : "vs",
+      theme: isDark() ? "lc-dark" : "lc-light",
       automaticLayout: true, fontSize: 14, fontFamily: "'JetBrains Mono', ui-monospace, monospace",
       minimap: { enabled: false }, scrollBeyondLastLine: false, tabSize: 4, padding: { top: 12 }
     });
@@ -197,7 +206,8 @@ function startMonaco() {
     editor.kind = "monaco";
     editor.open(cur);
     monaco.editor.colorize(cur.ans, "typescript", { tabSize: 4 }).then(html => { $("sol").innerHTML = html; });
-    const theme = () => monaco.editor.setTheme(isDark() ? "vs-dark" : "vs");
+    if (view === "ref") colorRef();
+    const theme = () => { monaco.editor.setTheme(isDark() ? "lc-dark" : "lc-light"); if (view === "ref") colorRef(); };
     new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", theme);
   }, () => { clearTimeout(fallback); startPlain(); });
@@ -206,7 +216,7 @@ function startMonaco() {
 // ---------- running the hidden tests in a Web Worker ----------
 let running = null;
 async function run() {
-  if (running || editor.kind === "loading") return;
+  if (running || editor.kind === "loading" || view === "ref") return;
   const p = cur;
   editor.save();
   $("run").disabled = true;
@@ -302,11 +312,125 @@ $("list").addEventListener("click", e => {
   select(a.dataset.slug);
 });
 $("pick").onchange = e => select(e.target.value);
-addEventListener("hashchange", () => { const s = location.hash.slice(1); if (s && (!cur || s !== cur.slug)) select(s, true); });
+addEventListener("hashchange", () => {
+  const s = location.hash.slice(1);
+  if (s === REF ? view !== "ref" : s && (view === "ref" || !cur || s !== cur.slug)) select(s, true);
+});
 addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && editor.kind === "plain") { e.preventDefault(); run(); } });
 addEventListener("pagehide", () => editor.save());
 
+// ---------- TypeScript quick reference ----------
+let refBuilt = false;
+function buildRef() {
+  $("ref").innerHTML = `
+    <h2>TypeScript quick reference</h2>
+    <p class="lead">Syntax for the things you already know from Java. Jump to a topic, find the structure you need, copy the line.</p>
+    <nav class="toc" aria-label="Topics">${QUICKREF.map(s => `<button data-go="q-${s.id}">${esc(s.title)}</button>`).join("")}</nav>
+    ${QUICKREF.map(s => `<section id="q-${s.id}"><h3>${esc(s.title)}</h3>${s.items.map(it => `
+      <div class="qi"><h4>${esc(it.h)}</h4>
+        <div class="${it.java ? "pair" : "solo"}">
+          ${it.java ? `<div class="code java"><div class="lbl">Java</div><pre data-lang="java">${esc(it.java)}</pre></div>` : ""}
+          <div class="code ts"><div class="lbl">TypeScript</div><pre data-lang="typescript">${esc(it.ts)}</pre></div>
+        </div>
+      </div>`).join("")}</section>`).join("")}`;
+  $("ref").querySelector(".toc").addEventListener("click", e => {
+    const b = e.target.closest("button[data-go]");
+    if (!b) return;
+    const sec = document.getElementById(b.dataset.go);
+    $("ref").style.setProperty("--tocH", ($("ref").querySelector(".toc").offsetHeight + 8) + "px");
+    sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
+  refBuilt = true;
+  colorRef();
+}
+function colorRef() {
+  if (!window.monaco || !refBuilt) return;
+  $("ref").querySelectorAll("pre[data-lang]").forEach(pre => {
+    const text = pre.dataset.raw || pre.textContent;
+    pre.dataset.raw = text;
+    monaco.editor.colorize(text, pre.dataset.lang, { tabSize: 4 }).then(html => { pre.innerHTML = html; });
+  });
+}
+function showRef(fromHash) {
+  if (cur) editor.save();
+  view = "ref";
+  if (!refBuilt) buildRef();
+  $("app").classList.add("refmode");
+  $("ref").hidden = false;
+  if (!fromHash && location.hash !== "#" + REF) history.replaceState(null, "", "#" + REF);
+  store.set("lc-last", REF);
+  renderList();
+}
+
+// ---------- layout: collapse and resize the panels ----------
+const layout = Object.assign({ side: 270, info: 440, out: 34, sideFold: false, infoFold: false, outFold: false }, store.get("lc-layout", {}));
+const wide = () => matchMedia("(min-width: 901px)").matches;
+function applyLayout() {
+  const a = $("app");
+  const sideW = layout.sideFold ? 44 : layout.side;
+  const infoW = layout.infoFold ? 44 : layout.info;
+  a.style.gridTemplateColumns = wide() ? `${sideW}px 6px ${infoW}px 6px minmax(0,1fr)` : "";
+  $("side").classList.toggle("folded", layout.sideFold);
+  $("info").classList.toggle("folded", layout.infoFold);
+  $("gut1").classList.toggle("off", layout.sideFold);
+  $("gut2").classList.toggle("off", layout.infoFold);
+  $("out").classList.toggle("folded", layout.outFold);
+  $("out").style.height = layout.outFold ? "" : layout.out + "%";
+  $("gut3").classList.toggle("off", layout.outFold);
+  $("outFold").title = $("outFold").ariaLabel = layout.outFold ? "Show the test results" : "Collapse the test results";
+  const focused = layout.sideFold && layout.infoFold;
+  $("focus").classList.toggle("on", focused);
+  $("focus").textContent = focused ? "Show panels" : "Focus editor";
+  store.set("lc-layout", layout);
+}
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-fold]"), u = e.target.closest("[data-unfold]");
+  if (f) { layout[f.dataset.fold + "Fold"] = true; applyLayout(); }
+  if (u) { layout[u.dataset.unfold + "Fold"] = false; applyLayout(); }
+});
+$("focus").onclick = () => {
+  const focused = layout.sideFold && layout.infoFold;
+  layout.sideFold = layout.infoFold = !focused;
+  applyLayout();
+};
+$("outFold").onclick = () => { layout.outFold = !layout.outFold; applyLayout(); };
+
+// Drag a gutter to resize. Arrow keys work too when it has focus.
+function gutter(el, apply) {
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add("drag");
+    const move = ev => apply(ev);
+    const up = () => { el.classList.remove("drag"); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); store.set("lc-layout", layout); };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+  });
+}
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+gutter($("gut1"), e => { layout.side = clamp(e.clientX, 180, 480); applyLayout(); });
+gutter($("gut2"), e => {
+  const left = $("info").getBoundingClientRect().left;
+  layout.info = clamp(e.clientX - left, 260, Math.max(300, innerWidth - left - 320));
+  applyLayout();
+});
+gutter($("gut3"), e => {
+  const box = document.querySelector("#work .split").getBoundingClientRect();
+  layout.out = clamp((box.bottom - e.clientY) / box.height * 100, 12, 85);
+  applyLayout();
+});
+const keyStep = (key, fn) => e => { if (key[e.key] !== undefined) { e.preventDefault(); fn(key[e.key]); applyLayout(); } };
+$("gut1").addEventListener("keydown", keyStep({ ArrowLeft: -20, ArrowRight: 20 }, d => layout.side = clamp(layout.side + d, 180, 480)));
+$("gut2").addEventListener("keydown", keyStep({ ArrowLeft: -20, ArrowRight: 20 }, d => layout.info = clamp(layout.info + d, 260, 1000)));
+$("gut3").addEventListener("keydown", keyStep({ ArrowUp: 4, ArrowDown: -4 }, d => layout.out = clamp(layout.out + d, 12, 85)));
+addEventListener("resize", applyLayout);
+applyLayout();
+
 // ---------- start ----------
-select(location.hash.slice(1) || store.get("lc-last", PROBLEMS[0].slug), true);
+{
+  const first = location.hash.slice(1) || store.get("lc-last", PROBLEMS[0].slug);
+  if (first === REF) { select(store.get("lc-last-problem", PROBLEMS[0].slug), true); select(REF, true); }  // a problem is loaded underneath
+  else select(first, true);
+}
 if (window.require && window.require.config) startMonaco(); else startPlain();
 }

@@ -4,144 +4,215 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LeetCode practice</title>
-<meta name="claude:search" content="A coding practice page for 30 common interview problems, from Two Sum to Coin Change, grouped by pattern. Pick a problem from the list on the left to read it, write a TypeScript solution in the built-in editor, and run hidden tests that show pass or fail for each case. Each problem has a show-answer panel with a reference solution, its time and space cost and the key idea. Progress is saved in the browser. Similar to LeetCode or a coding-interview trainer.">
+<meta name="claude:search" content="A coding practice page for 30 common interview problems, from Two Sum to Coin Change, grouped by pattern, plus a TypeScript quick reference for Java developers. Pick a problem from the list on the left to read it, write a TypeScript solution in the built-in editor, and run hidden tests that show pass or fail for each case. Panels collapse and resize so the editor can fill the screen. Gray and teal, like a LeetCode or coding-interview trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#efefea);--soft:light-dark(#5b5b57,#a9a9a2);
-  --plane:light-dark(#d8d8d4,#2a2a28);--plane2:light-dark(#ececea,#222220);--line:light-dark(#c4c4bf,#3a3a37);
-  --yellow:#ffe600;--good:light-dark(#17703a,#7ad69a);--bad:light-dark(#b3261e,#ff8f86);--warn:light-dark(#8a6100,#f0c36a);
+  --bg:light-dark(#ffffff,#15191b);--side:light-dark(#e4e9e9,#1b2124);--plane:light-dark(#f1f4f4,#1e2427);
+  --ink:light-dark(#1b2326,#e3eaea);--soft:light-dark(#5a666a,#93a2a5);--line:light-dark(#d3dbdb,#2c3539);
+  --teal:light-dark(#0d7a70,#2fcbb6);--on-teal:light-dark(#ffffff,#08201e);--teal-soft:light-dark(#d4eeea,#143633);
+  --good:light-dark(#17703a,#6fd38f);--bad:light-dark(#b3261e,#ff8f86);--warn:light-dark(#8a5d00,#e9bd62);
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.88em}
 a{color:inherit}
 button,select{font:inherit;color:inherit}
-button{min-height:44px;padding:0 18px;border:1px solid var(--ink);background:transparent;border-radius:0;cursor:pointer;font-weight:500}
-button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button{min-height:36px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:500}
+button:hover{border-color:var(--teal)}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,.gut:focus-visible,.hgut:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 button:disabled{opacity:.6;cursor:default}
-.ghost{min-height:36px;padding:0 12px;font-size:14px}
+.icon{min-height:30px;width:30px;padding:0;display:grid;place-items:center;border-color:transparent;background:transparent;color:var(--soft);font-size:18px;line-height:1}
+.icon:hover{color:var(--teal);border-color:var(--line)}
 
-.app{display:grid;grid-template-columns:290px minmax(0,1fr);height:100vh}
-aside{background:var(--plane);display:flex;flex-direction:column;min-height:0}
-.brand{padding:20px 20px 14px}
-.brand h1{margin:0;font-size:22px;line-height:1.1;font-weight:700}
-.brand p{margin:6px 0 10px;color:var(--soft);font-size:14px}
-.track{height:6px;background:var(--plane2)}
-.track i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
-#list{overflow-y:auto;padding:0 10px 24px;flex:1}
-#list h3{font-size:13px;font-weight:700;color:var(--soft);margin:18px 10px 4px}
+/* ---------- layout: three resizable, collapsible columns ---------- */
+.app{display:grid;grid-template-columns:270px 6px 440px 6px minmax(0,1fr);height:100vh}
+.gut{cursor:col-resize;background:var(--line);position:relative;touch-action:none}
+.gut::after{content:"";position:absolute;inset:0 -4px}
+.gut:hover,.gut.drag{background:var(--teal)}
+.gut.off{visibility:hidden;pointer-events:none}
+.rail{display:none;height:100%;padding-top:10px;justify-items:center;align-content:start}
+.rail button{writing-mode:vertical-rl;min-height:auto;width:30px;padding:12px 0;font-size:13px;color:var(--soft)}
+.rail button:hover{color:var(--teal)}
+.folded>.panel{display:none}
+.folded>.rail{display:grid}
+.panel{display:flex;flex-direction:column;height:100%;min-height:0}
+
+/* ---------- sidebar ---------- */
+#side{background:var(--side);min-height:0}
+.brand{padding:14px 12px 10px 16px}
+.brand .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand h1{margin:0;font-size:18px;line-height:1.1;font-weight:700}
+.brand p{margin:4px 0 8px;color:var(--soft);font-size:13px}
+.track{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+#list{overflow-y:auto;padding:4px 8px 24px;flex:1}
+#list h3{font-size:12px;font-weight:700;color:var(--soft);margin:14px 8px 2px}
 #list ul{list-style:none;margin:0;padding:0}
-#list a{display:flex;align-items:center;gap:10px;padding:7px 10px;text-decoration:none;font-size:15px;line-height:1.3}
-#list a:hover{background:var(--plane2)}
-#list a.on{background:var(--bg);font-weight:500}
+#list a{display:flex;align-items:center;gap:9px;padding:5px 8px;text-decoration:none;font-size:14px;line-height:1.3;border-radius:5px;border-left:3px solid transparent}
+#list a:hover{background:var(--plane)}
+#list a.on{background:var(--bg);border-left-color:var(--teal);font-weight:500}
 #list .t{flex:1}
-.mark{flex:none;width:12px;height:12px;border:1.5px solid var(--soft);border-radius:50%}
-.mark.tried{border-color:var(--ink);background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
-.mark.done{border-color:var(--good);background:var(--good)}
+#list a.ref{margin:6px 0 2px;background:var(--teal-soft);font-weight:500}
+#list a.ref.on{background:var(--bg)}
+.mark{flex:none;width:11px;height:11px;border:1.5px solid var(--soft);border-radius:50%}
+.mark.tried{border-color:var(--teal);background:linear-gradient(90deg,var(--teal) 50%,transparent 50%)}
+.mark.done{border-color:var(--teal);background:var(--teal)}
 .d{font-size:12px;font-weight:500}
 .d.easy{color:var(--good)}.d.medium{color:var(--warn)}.d.hard{color:var(--bad)}
 #pick{display:none}
 
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0}
-#info{overflow-y:auto;padding:28px 32px 48px;border-right:1px solid var(--line)}
-#pn{margin:0;font-size:clamp(28px,3vw,40px);line-height:1.05;font-weight:700}
-#meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 18px;font-size:14px;color:var(--soft)}
-#desc p{margin:0 0 12px;max-width:68ch}
-#desc h4,#ans h4{margin:18px 0 6px;font-size:15px}
-.ex pre{margin:0;background:var(--plane2);padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre-wrap}
-.cons{margin:0;padding-left:20px}
-.small{font-size:14px;color:var(--soft)}
-#ansBtn{margin-top:22px}
-#ans{margin-top:18px;border-top:3px solid var(--ink);padding-top:4px}
-#ans p{max-width:68ch;margin:0 0 10px}
-.cx{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0}
-.cx span{display:block;font-size:13px;color:var(--soft)}
-.cx b{font-family:var(--mono);font-size:15px;font-weight:500}
+/* ---------- problem description ---------- */
+#info{min-height:0}
+#info .panel{overflow-y:auto;padding:16px 20px 40px;display:block}
+.ihead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#pn{margin:0;font-size:clamp(22px,2.2vw,28px);line-height:1.15;font-weight:700}
+#meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 14px;font-size:13px;color:var(--soft)}
+#meta a{color:var(--teal)}
+#desc p{margin:0 0 10px;max-width:68ch}
+#desc h4,#ans h4{margin:14px 0 5px;font-size:14px}
+#desc code,#ans p code{background:var(--plane);padding:1px 4px;border-radius:3px}
+.ex pre{margin:0;background:var(--plane);padding:10px 12px;font:13px/1.55 var(--mono);white-space:pre-wrap;border-radius:6px;border-left:3px solid var(--line)}
+.cons{margin:0;padding-left:18px;font-size:14px}
+.small{font-size:13px;color:var(--soft)}
+#ansBtn{margin-top:18px}
+#ans{margin-top:14px;border-top:2px solid var(--teal);padding-top:2px}
+#ans p{max-width:68ch;margin:0 0 8px}
+.cx{display:flex;gap:24px;flex-wrap:wrap;margin:8px 0}
+.cx span{display:block;font-size:12px;color:var(--soft)}
+.cx b{font-family:var(--mono);font-size:14px;font-weight:500}
 .codehead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.sol{margin:6px 0 0;background:var(--plane2);padding:14px;font:13.5px/1.55 var(--mono);tab-size:4}
+.sol{margin:6px 0 0;background:var(--plane);padding:12px;font:13px/1.55 var(--mono);tab-size:4;border-radius:6px}
 
+/* ---------- editor and results ---------- */
 #work{display:flex;flex-direction:column;min-height:0}
-.tools{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-#run{background:var(--yellow);border-color:#111;color:#111;font-weight:700}
+.tools{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--plane)}
+#run{background:var(--teal);border-color:var(--teal);color:var(--on-teal);font-weight:700}
+#run:hover{filter:brightness(1.08)}
 #reset.armed{border-color:var(--bad);color:var(--bad)}
-.tools .k{margin-left:auto;font-size:13px;color:var(--soft)}
-#editor{flex:1 1 55%;min-height:260px;position:relative}
-#editor textarea{width:100%;height:100%;border:0;resize:none;padding:14px 16px;background:var(--bg);color:var(--ink);font:14px/1.55 var(--mono);tab-size:4;outline:none;white-space:pre}
-.loading{padding:20px;color:var(--soft)}
-#results{flex:0 1 45%;overflow-y:auto;border-top:1px solid var(--line);padding:14px 16px 28px;background:var(--plane2)}
+#focus.on{background:var(--teal-soft);border-color:var(--teal)}
+.tools .k{margin-left:auto;font-size:12px;color:var(--soft)}
+.split{flex:1;display:flex;flex-direction:column;min-height:0}
+#editor{flex:1 1 auto;min-height:120px;position:relative}
+#editor textarea{width:100%;height:100%;border:0;resize:none;padding:12px 14px;background:var(--bg);color:var(--ink);font:14px/1.55 var(--mono);tab-size:4;outline:none;white-space:pre}
+.loading{padding:16px;color:var(--soft)}
+.hgut{height:6px;cursor:row-resize;background:var(--line);flex:none;position:relative;touch-action:none}
+.hgut::after{content:"";position:absolute;inset:-4px 0}
+.hgut:hover,.hgut.drag{background:var(--teal)}
+.hgut.off{display:none}
+#out{flex:none;height:34%;display:flex;flex-direction:column;min-height:0;background:var(--plane)}
+#out.folded{height:auto!important}
+#out.folded #results{display:none}
+.outhead{display:flex;align-items:center;gap:8px;padding:3px 8px 3px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--soft)}
+.outhead span{flex:1}
+#out.folded #outFold{transform:rotate(180deg)}
+#results{flex:1;overflow-y:auto;padding:10px 12px 24px}
 .hint{margin:0;color:var(--soft)}
-.sum{padding:12px 14px;margin-bottom:12px;background:var(--bg);border-left:6px solid}
-.sum b{display:block;font-size:18px}
-.sum span{font-size:14px;color:var(--soft)}
-.sum pre{margin:6px 0 0;font:13px/1.5 var(--mono);white-space:pre-wrap}
+.sum{padding:10px 12px;margin-bottom:10px;background:var(--bg);border-left:5px solid;border-radius:4px}
+.sum b{display:block;font-size:16px}
+.sum span{font-size:13px;color:var(--soft)}
+.sum pre{margin:6px 0 0;font:12.5px/1.5 var(--mono);white-space:pre-wrap}
 .sum.good{border-color:var(--good)}.sum.good b{color:var(--good)}
 .sum.bad{border-color:var(--bad)}.sum.bad b{color:var(--bad)}
-.row{background:var(--bg);margin-bottom:6px}
-.row summary{cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:10px;min-height:44px}
-.pill{font-size:12px;font-weight:700;padding:2px 8px;border:1.5px solid}
+.row{background:var(--bg);margin-bottom:5px;border-radius:4px}
+.row summary{cursor:pointer;padding:6px 10px;display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px}
+.pill{font-size:11px;font-weight:700;padding:1px 7px;border:1.5px solid;border-radius:10px}
 .pass .pill{color:var(--good)}.fail .pill{color:var(--bad)}.skip .pill{color:var(--soft)}
 .ms{margin-left:auto;font-size:12px;color:var(--soft)}
-.row dl{margin:0;padding:0 12px 12px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:14px}
+.row dl{margin:0;padding:0 10px 10px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;font-size:13px}
 .row dt{color:var(--soft)}.row dd{margin:0}
-.row dd pre{margin:0;font:13px/1.5 var(--mono);white-space:pre-wrap}
+.row dd pre{margin:0;font:12.5px/1.5 var(--mono);white-space:pre-wrap}
 .err code{color:var(--bad)}
-.logs h5{margin:0 0 4px;font-size:13px;color:var(--soft)}.logs pre{margin:0 0 12px;font:13px/1.5 var(--mono);background:var(--bg);padding:10px}
+.logs h5{margin:0 0 4px;font-size:12px;color:var(--soft)}.logs pre{margin:0 0 10px;font:12.5px/1.5 var(--mono);background:var(--bg);padding:8px;border-radius:4px}
 
-@media(max-width:1180px){
-  main{grid-template-columns:minmax(0,1fr);overflow-y:auto}
-  #info{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}
-  #work{min-height:auto}
-  #editor{flex:none;height:460px}
-  #results{flex:none;overflow:visible}
-}
-@media(max-width:760px){
-  .app{grid-template-columns:minmax(0,1fr);height:auto}
-  aside{position:sticky;top:0;z-index:5}
+/* ---------- TypeScript quick reference ---------- */
+#ref{grid-column:3 / -1;overflow-y:auto;padding:0 clamp(16px,3vw,40px) 60px;min-height:0}
+#ref[hidden]{display:none}
+.refmode #info,.refmode #work,.refmode #gut2{display:none}
+#ref h2{margin:20px 0 0;font-size:clamp(22px,2.4vw,30px);line-height:1.15}
+#ref .lead{margin:4px 0 6px;color:var(--soft);max-width:72ch}
+.toc{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);z-index:2}
+.toc button{min-height:30px;padding:0 10px;font-size:13px;border-radius:15px;background:var(--plane)}
+.toc button:hover{background:var(--teal-soft)}
+#ref section{scroll-margin-top:var(--tocH,70px)}
+#ref h3{margin:24px 0 10px;font-size:19px;border-left:4px solid var(--teal);padding-left:10px}
+.qi{margin:0 0 14px}
+.qi h4{margin:0 0 5px;font-size:14px}
+.qi .pair{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}
+.code{background:var(--plane);border-radius:6px;overflow:hidden}
+.code .lbl{font-size:11px;font-weight:700;color:var(--soft);padding:5px 10px 0}
+.code.ts .lbl{color:var(--teal)}
+.code pre{margin:0;padding:6px 10px 10px;font:12.5px/1.55 var(--mono);tab-size:4}
+
+@media(max-width:900px){
+  .app{display:block;height:auto}
+  .gut,.hgut,.rail,.fold,#outFold{display:none!important}
+  .folded>.panel{display:flex}
+  #side{position:sticky;top:0;z-index:5}
   #list{display:none}
-  .brand{padding:12px 16px 10px}
-  .brand p{margin:4px 0 8px}
-  #pick{display:block;width:100%;min-height:44px;font-size:16px;margin-top:8px;background:var(--bg);border:1px solid var(--ink);padding:0 10px}
-  #info{padding:20px 16px 32px}
-  #editor{height:380px}
+  #pick{display:block;width:100%;min-height:44px;font-size:16px;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 10px}
+  #info .panel{height:auto;overflow:visible;padding:16px 16px 24px;border-bottom:1px solid var(--line)}
+  #work{min-height:auto}
+  #editor{flex:none;height:420px}
+  #out,#out.folded{height:auto!important}
+  #out.folded #results{display:block}
+  #results{overflow:visible}
   .tools .k{display:none}
+  #ref{padding:0 16px 40px;overflow:visible}
+  .toc{top:120px}
+  .qi .pair{grid-template-columns:minmax(0,1fr)}
+  button{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="app">
-  <aside>
-    <div class="brand">
-      <h1>LeetCode practice</h1>
-      <p id="count">30 problems</p>
-      <div class="track"><i id="bar"></i></div>
-      <select id="pick" aria-label="Choose a problem"></select>
+<div class="app" id="app">
+  <aside id="side">
+    <div class="rail"><button data-unfold="side" title="Show the problem list">Problems</button></div>
+    <div class="panel">
+      <div class="brand">
+        <div class="top"><h1>LeetCode practice</h1><button class="icon fold" data-fold="side" title="Collapse the problem list" aria-label="Collapse the problem list">&#x2039;</button></div>
+        <p id="count">30 problems</p>
+        <div class="track"><i id="bar"></i></div>
+        <select id="pick" aria-label="Choose a problem"></select>
+      </div>
+      <nav id="list" aria-label="Problems"></nav>
     </div>
-    <nav id="list" aria-label="Problems"></nav>
   </aside>
-  <main>
-    <section id="info">
-      <h2 id="pn">Loading…</h2>
+  <div class="gut" id="gut1" role="separator" aria-orientation="vertical" aria-label="Resize the problem list" tabindex="0"></div>
+  <section id="info">
+    <div class="rail"><button data-unfold="info" title="Show the problem description">Description</button></div>
+    <div class="panel">
+      <div class="ihead"><h2 id="pn">Loading…</h2><button class="icon fold" data-fold="info" title="Collapse the description" aria-label="Collapse the description">&#x2039;</button></div>
       <div id="meta"></div>
       <div id="desc"></div>
       <button id="ansBtn">Show answer</button>
       <div id="ans" hidden></div>
-    </section>
-    <section id="work">
-      <div class="tools">
-        <button id="run">Run tests</button>
-        <button id="reset">Reset code</button>
-        <span class="k">Ctrl/Cmd + Enter runs the tests</span>
-      </div>
+    </div>
+  </section>
+  <div class="gut" id="gut2" role="separator" aria-orientation="vertical" aria-label="Resize the description" tabindex="0"></div>
+  <section id="work">
+    <div class="tools">
+      <button id="run">Run tests</button>
+      <button id="reset">Reset code</button>
+      <button id="focus" class="fold" title="Collapse or restore the side panels">Focus editor</button>
+      <span class="k">Ctrl/Cmd + Enter runs the tests</span>
+    </div>
+    <div class="split">
       <div id="editor"><p class="loading">Loading the editor…</p></div>
-      <div id="results"></div>
-    </section>
-  </main>
+      <div class="hgut" id="gut3" role="separator" aria-orientation="horizontal" aria-label="Resize the test results" tabindex="0"></div>
+      <div id="out">
+        <div class="outhead"><span>Test results</span><button class="icon" id="outFold" title="Collapse the test results" aria-label="Collapse the test results">&#x2304;</button></div>
+        <div id="results"></div>
+      </div>
+    </div>
+  </section>
+  <section id="ref" hidden></section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
 <script>
@@ -1359,6 +1430,560 @@ function makeStub(p) {
   return comment + "\n\n" + body;
 }
 
+// TypeScript quick reference for someone who knows Java.
+// Each item: h (heading), ts (TypeScript code), optional java (the Java you'd write), optional note.
+const QUICKREF = [
+{
+  id: "types", title: "Variables and types",
+  items: [
+    { h: "Declaring variables", java: `int n = 5;
+final String name = "a";
+var list = new ArrayList<Integer>();`, ts: `let n = 5;             // can be reassigned
+const name = "a";      // can't be reassigned (contents of objects/arrays still can change)
+let total: number = 0; // type written explicitly
+// never use var: it ignores block scope` },
+    { h: "Basic types", java: `int, long, double  ->  one type
+char               ->  no char type
+boolean, String`, ts: `number    // every int, long and double (64-bit float)
+string    // a "char" is just a string of length 1
+boolean
+bigint    // 123n, for exact huge integers
+null, undefined
+any       // turns type checking off; avoid
+unknown   // like Object: check the type before using it` },
+    { h: "Array, tuple and type aliases", ts: `const nums: number[] = [1, 2, 3];
+const grid: number[][] = [[1, 2], [3, 4]];
+const pair: [number, string] = [1, "a"];   // tuple: fixed length and types
+type Point = [number, number];
+type Id = number | string;                 // union: either one` }
+  ]
+},
+{
+  id: "arrays", title: "Arrays (ArrayList)",
+  items: [
+    { h: "Creating", java: `int[] a = new int[n];            // zeros
+List<Integer> list = new ArrayList<>();
+int[][] g = new int[r][c];`, ts: `const a = new Array<number>(n).fill(0);
+const list: number[] = [];
+const g = Array.from({ length: r }, () => new Array<number>(c).fill(0));
+// NOT new Array(r).fill([]): every row would be the SAME array
+const lists: number[][] = Array.from({ length: n }, () => []);
+const range = Array.from({ length: 5 }, (_, i) => i);   // [0,1,2,3,4]` },
+    { h: "Adding, removing, reading", java: `list.add(x);  list.get(i);  list.size();
+list.remove(list.size() - 1);
+list.add(0, x);`, ts: `a.push(x);          // add to end (returns new length)
+a.pop();            // remove from end, returns it (undefined if empty)
+a.unshift(x);       // add to front   (O(n))
+a.shift();          // remove from front (O(n))
+a[i];  a.length;
+a.at(-1);           // last element
+a.splice(i, 1);     // remove 1 element at index i
+a.splice(i, 0, x);  // insert x at index i` },
+    { h: "Searching and checking", java: `list.contains(x);  list.indexOf(x);`, ts: `a.includes(x);               // boolean
+a.indexOf(x);                // -1 if missing
+a.find(v => v > 3);          // first match or undefined
+a.findIndex(v => v > 3);     // -1 if none
+a.some(v => v < 0);          // any match?
+a.every(v => v >= 0);        // all match?` },
+    { h: "Copying and slicing", java: `Arrays.copyOfRange(a, l, r);
+new ArrayList<>(list);`, ts: `a.slice(l, r);       // copy of [l, r)
+a.slice();           // full copy
+[...a];              // full copy
+a.concat(b);  [...a, ...b];   // join two arrays
+a.reverse();         // reverses IN PLACE
+a.toReversed();      // returns a reversed copy` },
+    { h: "Streams equivalents", java: `list.stream().map(x -> x * 2).collect(...)
+list.stream().filter(x -> x > 0)...
+list.stream().mapToInt(i->i).sum();`, ts: `a.map(x => x * 2);
+a.filter(x => x > 0);
+a.reduce((sum, x) => sum + x, 0);    // always give the start value
+a.forEach((x, i) => { /* ... */ });
+a.join(",");                          // "1,2,3"
+a.flat();                             // [[1],[2,3]] -> [1,2,3]` }
+  ]
+},
+{
+  id: "stack-queue", title: "Stack, queue and deque",
+  items: [
+    { h: "Stack: just an array", java: `Deque<Integer> st = new ArrayDeque<>();
+st.push(x); st.pop(); st.peek(); st.isEmpty();`, ts: `const st: number[] = [];
+st.push(x);
+st.pop();             // undefined if empty
+st[st.length - 1];    // peek  (or st.at(-1))
+st.length === 0;      // isEmpty` },
+    { h: "Queue for BFS", java: `Queue<Integer> q = new ArrayDeque<>();
+q.offer(x); q.poll();`, ts: `// Simple and fine for small inputs (shift is O(n)):
+const q = [start];
+while (q.length) {
+    const node = q.shift()!;
+}
+
+// Fast version: keep a head index instead of shifting
+const queue = [start];
+for (let head = 0; head < queue.length; head++) {
+    const node = queue[head];
+    queue.push(...neighbours(node));
+}
+
+// Or process level by level
+let level = [root];
+while (level.length) {
+    const next: TreeNode[] = [];
+    for (const n of level) { /* push children into next */ }
+    level = next;
+}` },
+    { h: "Deque", ts: `// No built-in deque. push/pop at the back are O(1);
+// unshift/shift at the front are O(n).
+// For a monotonic deque (sliding window max), store indexes in an array
+// and move a head pointer forward instead of calling shift().` }
+  ]
+},
+{
+  id: "maps", title: "Map (HashMap)",
+  items: [
+    { h: "Basics", java: `Map<String, Integer> m = new HashMap<>();
+m.put(k, v); m.get(k); m.containsKey(k);
+m.remove(k); m.size();
+m.getOrDefault(k, 0);`, ts: `const m = new Map<string, number>();
+m.set(k, v);          // returns the map, so you can chain .set().set()
+m.get(k);             // value or undefined (never throws)
+m.has(k);
+m.delete(k);
+m.size;               // a property, not a method
+m.get(k) ?? 0;        // getOrDefault` },
+    { h: "Counting and grouping", java: `m.merge(k, 1, Integer::sum);
+m.computeIfAbsent(k, x -> new ArrayList<>()).add(v);`, ts: `m.set(k, (m.get(k) ?? 0) + 1);            // count
+
+if (!groups.has(k)) groups.set(k, []);    // group
+groups.get(k)!.push(v);                   // ! = "I know it's there"` },
+    { h: "Looping", java: `for (Map.Entry<K,V> e : m.entrySet())
+for (K k : m.keySet())`, ts: `for (const [k, v] of m) { }          // same as m.entries()
+for (const k of m.keys()) { }
+for (const v of m.values()) { }
+[...m.values()];                      // to an array
+[...m].sort((a, b) => b[1] - a[1]);   // entries sorted by value, descending
+new Map([["a", 1], ["b", 2]]);        // from pairs
+// Map remembers insertion order` },
+    { h: "Keys are compared like ===", ts: `const m = new Map<number[], number>();
+m.set([1, 2], 5);
+m.get([1, 2]);        // undefined! a different array object
+
+// Use a string key for pairs, coordinates and sorted letters
+const key = r + "," + c;        // or \`\${r},\${c}\`
+const seen = new Map<string, number>();` }
+  ]
+},
+{
+  id: "sets", title: "Set (HashSet)",
+  items: [
+    { h: "Basics", java: `Set<Integer> s = new HashSet<>();
+s.add(x); s.contains(x); s.remove(x); s.size();`, ts: `const s = new Set<number>();
+s.add(x);  s.has(x);  s.delete(x);  s.size;
+const fromArr = new Set(nums);          // removes duplicates
+const back = [...fromArr];              // to array
+for (const x of s) { }
+// add() returns the set, not a boolean. To check "was it new?":
+if (s.has(x)) return true; s.add(x);` },
+    { h: "Visited grid cells", ts: `const visited = new Set<string>();
+visited.add(\`\${r},\${c}\`);
+visited.has(\`\${r},\${c}\`);
+// or a number key: r * cols + c` }
+  ]
+},
+{
+  id: "heap", title: "Heap / priority queue",
+  items: [
+    { h: "There's no built-in PriorityQueue", java: `PriorityQueue<Integer> pq = new PriorityQueue<>();
+PriorityQueue<int[]> pq = new PriorityQueue<>((a,b) -> a[0]-b[0]);`, ts: `// Options, easiest first:
+// 1. Small inputs: sort an array and take from the end
+// 2. Bucket sort when values are bounded (Top K Frequent)
+// 3. On LeetCode itself these are available without imports:
+const pq = new MinPriorityQueue<number>();          // also MaxPriorityQueue
+pq.enqueue(5); pq.dequeue(); pq.front(); pq.size(); pq.isEmpty();
+const byDist = new PriorityQueue<number[]>((a, b) => a[0] - b[0]);
+// (they are NOT available on this practice page)` },
+    { h: "A small MinHeap you can paste", ts: `class MinHeap<T> {
+    private a: T[] = [];
+    constructor(private less: (x: T, y: T) => boolean) {}
+    get size() { return this.a.length; }
+    peek(): T | undefined { return this.a[0]; }
+    push(v: T): void {
+        const a = this.a; a.push(v);
+        let i = a.length - 1;
+        while (i > 0) {
+            const p = (i - 1) >> 1;
+            if (!this.less(a[i], a[p])) break;
+            [a[i], a[p]] = [a[p], a[i]]; i = p;
+        }
+    }
+    pop(): T | undefined {
+        const a = this.a; if (!a.length) return undefined;
+        const top = a[0], last = a.pop()!;
+        if (a.length) {
+            a[0] = last;
+            let i = 0;
+            while (true) {
+                const l = 2 * i + 1, r = l + 1; let m = i;
+                if (l < a.length && this.less(a[l], a[m])) m = l;
+                if (r < a.length && this.less(a[r], a[m])) m = r;
+                if (m === i) break;
+                [a[i], a[m]] = [a[m], a[i]]; i = m;
+            }
+        }
+        return top;
+    }
+}
+const h = new MinHeap<number>((x, y) => x < y);     // max-heap: x > y` }
+  ]
+},
+{
+  id: "strings", title: "Strings and characters",
+  items: [
+    { h: "Reading", java: `s.length(); s.charAt(i);
+s.substring(l, r); s.toCharArray();`, ts: `s.length;               // property
+s[i];  s.charAt(i);     // a 1-letter string
+s.slice(l, r);          // [l, r), negatives count from the end
+s.substring(l, r);
+[...s];  s.split("");   // to array of characters
+s.indexOf("ab");  s.includes("ab");
+s.startsWith("a");  s.endsWith("z");` },
+    { h: "Building and changing", java: `StringBuilder sb = new StringBuilder();
+sb.append(x); sb.reverse(); sb.toString();`, ts: `// Strings are immutable: s[i] = "x" silently does nothing
+const parts: string[] = [];
+parts.push("a"); parts.push("b");
+parts.join("");                 // the StringBuilder pattern
+[...s].reverse().join("");      // reverse a string
+s.toLowerCase();  s.toUpperCase();  s.trim();
+s.replaceAll("a", "b");
+s.repeat(3);  s.padStart(5, "0");
+\`total: \${n}\`;                 // template string (backticks)` },
+    { h: "char arithmetic", java: `char c = s.charAt(i);
+int idx = c - 'a';
+char next = (char)(c + 1);
+Character.isDigit(c);`, ts: `const idx = s.charCodeAt(i) - 97;          // 'a' is 97
+const next = String.fromCharCode(c.charCodeAt(0) + 1);
+const counts = new Array(26).fill(0);
+counts[ch.charCodeAt(0) - 97]++;
+/[0-9]/.test(c);   /[a-z]/i.test(c);   /[a-z0-9]/i.test(c);
+Number("42");  parseInt("42", 10);  String(42);
++"7";              // unary plus: "7" -> 7` },
+    { h: "Comparing", java: `a.equals(b);  a.compareTo(b);`, ts: `a === b;               // compares content for strings
+a < b;                 // works, by UTF-16 code
+a.localeCompare(b);    // -1, 0, 1: use in sort` }
+  ]
+},
+{
+  id: "loops", title: "Loops",
+  items: [
+    { h: "The for forms", java: `for (int i = 0; i < n; i++)
+for (int x : arr)`, ts: `for (let i = 0; i < n; i++) { }
+for (const x of arr) { }              // values: use this one
+for (const [i, x] of arr.entries()) { } // index and value
+for (const ch of s) { }               // characters of a string
+for (const [k, v] of map) { }
+for (const key in obj) { }            // keys of a plain object only
+// for...in on an array gives STRING indexes "0","1"... avoid it` },
+    { h: "while, break, labels", ts: `while (lo <= hi) { }
+do { } while (cond);
+outer: for (const row of grid) {
+    for (const cell of row) {
+        if (cell === 0) continue outer;
+        if (cell === 9) break outer;
+    }
+}` }
+  ]
+},
+{
+  id: "spread", title: "Spread, rest and destructuring",
+  items: [
+    { h: "Spread ...", ts: `const copy = [...arr];
+const merged = [...a, ...b, 99];
+const chars = [...s];                    // string -> characters
+const unique = [...new Set(arr)];
+const values = [...map.values()];
+const big = Math.max(...arr);            // fine up to ~100k elements
+const o2 = { ...o, name: "new" };        // copy object, override a field` },
+    { h: "Destructuring", ts: `const [a, b] = pair;
+const [first, ...rest] = arr;            // rest is an array
+[a, b] = [b, a];                         // swap, no temp
+const { val, next } = node;
+for (const [start, end] of intervals) { }
+const [r, c] = queue[head];` },
+    { h: "Rest parameters and defaults", java: `int sum(int... nums)`, ts: `function sum(...nums: number[]): number { return nums.reduce((s, x) => s + x, 0); }
+function dfs(node: TreeNode | null, depth = 0) { }   // default value` }
+  ]
+},
+{
+  id: "sorting", title: "Sorting",
+  items: [
+    { h: "Always pass a comparator for numbers", java: `Arrays.sort(a);
+list.sort((x, y) -> y - x);
+Collections.sort(list);`, ts: `[10, 9, 1].sort();               // [1, 10, 9] !! sorts as strings
+nums.sort((a, b) => a - b);      // ascending (sorts IN PLACE)
+nums.sort((a, b) => b - a);      // descending
+words.sort();                    // strings: fine without one
+words.sort((a, b) => a.localeCompare(b));
+const sorted = nums.toSorted((a, b) => a - b);   // copy, original unchanged` },
+    { h: "By field or several keys", java: `Arrays.sort(iv, (x, y) -> x[0] - y[0]);
+Comparator.comparing(...).thenComparing(...)`, ts: `intervals.sort((x, y) => x[0] - y[0]);
+people.sort((a, b) => a.age - b.age || a.name.localeCompare(b.name));
+// || moves on to the next key when the first gives 0
+[...s].sort().join("");          // sort letters of a word` }
+  ]
+},
+{
+  id: "objects", title: "Objects and Record",
+  items: [
+    { h: "Plain object as a dictionary", ts: `const pairs: Record<string, string> = { ")": "(", "]": "[" };
+pairs[")"];                       // "("
+")" in pairs;                     // has key
+Object.keys(o);  Object.values(o);  Object.entries(o);
+// Keys are always strings. For counting and lookups in algorithms,
+// prefer Map: any key type, .size, no surprise inherited keys.` }
+  ]
+},
+{
+  id: "functions", title: "Functions and closures",
+  items: [
+    { h: "Ways to write a function", java: `static int add(int a, int b) { ... }
+(a, b) -> a + b`, ts: `function add(a: number, b: number): number { return a + b; }
+const add2 = (a: number, b: number) => a + b;      // arrow function
+const square = (x: number): number => { return x * x; };` },
+    { h: "Helper inside a function (DFS)", ts: `function numIslands(grid: string[][]): number {
+    const rows = grid.length;            // the helper can see these
+    function dfs(r: number, c: number): void {
+        if (r < 0 || r >= rows) return;
+        dfs(r + 1, c);
+    }
+    let count = 0;
+    // ...
+    return count;
+}` },
+    { h: "Memoised recursion", ts: `const memo = new Map<number, number>();
+function ways(n: number): number {
+    if (n <= 1) return 1;
+    if (memo.has(n)) return memo.get(n)!;
+    const res = ways(n - 1) + ways(n - 2);
+    memo.set(n, res);
+    return res;
+}` }
+  ]
+},
+{
+  id: "classes", title: "Classes, interfaces and generics",
+  items: [
+    { h: "Class", java: `class Node {
+    int val; Node next;
+    Node(int val) { this.val = val; }
+}`, ts: `class Node {
+    val: number;
+    next: Node | null = null;
+    constructor(val: number) { this.val = val; }
+}
+// Shorthand: parameter properties
+class Point {
+    constructor(public x: number, private y: number) {}
+}
+// Always this.x inside methods; there's no implicit this` },
+    { h: "Interface and type", java: `interface Shape { double area(); }`, ts: `interface Edge { to: number; weight: number; optional?: string; }
+type Pair = [number, number];
+const e: Edge = { to: 3, weight: 7 };   // no class needed: shapes are structural` },
+    { h: "Generics", java: `<T> T first(List<T> list)`, ts: `function first<T>(arr: T[]): T | undefined { return arr[0]; }
+const m = new Map<string, number[]>();
+class Box<T> { constructor(public value: T) {} }` },
+    { h: "ListNode and TreeNode (as on LeetCode)", ts: `class ListNode {
+    val: number; next: ListNode | null;
+    constructor(val?: number, next?: ListNode | null) {
+        this.val = val ?? 0; this.next = next ?? null;
+    }
+}
+class TreeNode {
+    val: number; left: TreeNode | null; right: TreeNode | null;
+    constructor(val?: number, left?: TreeNode | null, right?: TreeNode | null) {
+        this.val = val ?? 0; this.left = left ?? null; this.right = right ?? null;
+    }
+}
+const dummy = new ListNode(0, head);` }
+  ]
+},
+{
+  id: "null", title: "null, undefined, ?. and ??",
+  items: [
+    { h: "The operators", java: `if (node != null && node.left != null)
+x != null ? x : 0`, ts: `node?.left?.val;           // undefined instead of a NullPointerException
+x ?? 0;                    // 0 only when x is null or undefined
+x || 0;                    // 0 when x is ANY falsy value (0, "", NaN too)
+m.get(k)!;                 // ! tells TS "not null here"; no runtime check
+let maybe: number | null = null;
+function f(opt?: number) { }   // opt is number | undefined` },
+    { h: "Truthy and falsy", ts: `// Falsy: false, 0, -0, "", null, undefined, NaN. Everything else is truthy.
+if (count) { }        // false when count is 0! Use count > 0 if 0 matters
+if (node) { }         // fine for objects
+if (arr.length) { }   // fine: "not empty"
+if (!m.get(k)) { }    // true for missing AND for 0` }
+  ]
+},
+{
+  id: "numbers", title: "Numbers and math",
+  items: [
+    { h: "Integer division and rounding", java: `int mid = (lo + hi) / 2;
+a % b;`, ts: `const mid = Math.floor((lo + hi) / 2);   // 7 / 2 is 3.5 in TS!
+(lo + hi) >> 1;                            // also works for non-negative ints
+Math.trunc(-7 / 2);                        // -3 (rounds toward 0, like Java)
+Math.floor(-7 / 2);                        // -4
+-7 % 3;                                    // -1 (same sign as Java)
+((x % n) + n) % n;                         // always non-negative` },
+    { h: "Limits and overflow", java: `Integer.MAX_VALUE; Long.MAX_VALUE;`, ts: `Infinity;  -Infinity;               // handy starting values for min/max
+Number.MAX_SAFE_INTEGER;             // 2^53 - 1: integers are exact up to here
+// No int overflow wrap-around: 2**31 is just 2147483648
+// Past 2^53 you lose precision; use bigint: 2n ** 64n
+Number.isInteger(x);  isNaN(x);
+(1 << 31);                            // bitwise ops work on 32-bit ints: -2147483648` },
+    { h: "Math", ts: `Math.max(a, b, c);  Math.min(...arr);
+Math.abs(x);  Math.sqrt(x);  x ** 2;  Math.pow(x, 2);
+Math.floor(x);  Math.ceil(x);  Math.round(x);
+Math.random();                        // [0, 1)
+(0.1 + 0.2).toFixed(2);               // "0.30"` }
+  ]
+},
+{
+  id: "linked-lists", title: "Linked lists",
+  items: [
+    { h: "Walking a list", java: `ListNode cur = head;
+while (cur != null) { cur = cur.next; }`, ts: `let cur = head;                    // type: ListNode | null
+while (cur) {                      // stops at null
+    console.log(cur.val);
+    cur = cur.next;
+}
+let len = 0;
+for (let n = head; n; n = n.next) len++;` },
+    { h: "Dummy head (merging, removing)", ts: `const dummy = new ListNode(0, head);   // a node before the real head
+let tail: ListNode = dummy;             // annotate so it can hold any node
+tail.next = new ListNode(5);
+tail = tail.next;
+return dummy.next;                       // the real head, even if it changed` },
+    { h: "Reverse in place", ts: `let prev: ListNode | null = null, cur = head;
+while (cur) {
+    const next = cur.next;
+    cur.next = prev;
+    prev = cur;
+    cur = next;
+}
+return prev;` },
+    { h: "Fast and slow pointers", ts: `let slow = head, fast = head;
+while (fast && fast.next) {
+    slow = slow!.next;          // ! because TS can't tell slow isn't null
+    fast = fast.next.next;
+    if (slow === fast) return true;   // === compares node identity
+}
+// Remove nth from end: move one pointer n steps ahead, then move both
+node.next = node.next!.next;          // skip a node` }
+  ]
+},
+{
+  id: "trees", title: "Binary trees",
+  items: [
+    { h: "Recursive DFS", java: `int depth(TreeNode n) {
+    if (n == null) return 0;
+    return 1 + Math.max(depth(n.left), depth(n.right));
+}`, ts: `function depth(n: TreeNode | null): number {
+    if (!n) return 0;
+    return 1 + Math.max(depth(n.left), depth(n.right));
+}
+// swap children
+[root.left, root.right] = [root.right, root.left];
+// pass limits down (validate BST)
+function ok(n: TreeNode | null, lo: number, hi: number): boolean {
+    if (!n) return true;
+    return lo < n.val && n.val < hi && ok(n.left, lo, n.val) && ok(n.right, n.val, hi);
+}
+ok(root, -Infinity, Infinity);` },
+    { h: "BFS level by level", ts: `const levels: number[][] = [];
+let level: TreeNode[] = root ? [root] : [];
+while (level.length) {
+    levels.push(level.map(n => n.val));
+    level = level.flatMap(n => [n.left, n.right])
+                 .filter((c): c is TreeNode => c !== null);
+}` },
+    { h: "Iterative DFS with a stack", ts: `const stack: TreeNode[] = root ? [root] : [];
+while (stack.length) {
+    const n = stack.pop()!;
+    if (n.right) stack.push(n.right);
+    if (n.left) stack.push(n.left);
+}` }
+  ]
+},
+{
+  id: "grids", title: "2D grids and graphs",
+  items: [
+    { h: "Grid basics", java: `char[][] grid; grid.length; grid[0].length;
+int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};`, ts: `const rows = grid.length, cols = grid[0].length;
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+for (const [dr, dc] of DIRS) {
+    const r2 = r + dr, c2 = c + dc;
+    if (r2 < 0 || c2 < 0 || r2 >= rows || c2 >= cols) continue;
+}
+grid[r][c] = "0";                  // grid cells here are strings: "1" / "0"
+const seen = Array.from({ length: rows }, () => new Array<boolean>(cols).fill(false));` },
+    { h: "Adjacency list", java: `List<List<Integer>> adj = new ArrayList<>();
+for (int i = 0; i < n; i++) adj.add(new ArrayList<>());`, ts: `const adj: number[][] = Array.from({ length: n }, () => []);
+for (const [a, b] of edges) adj[a].push(b);
+const indegree = new Array<number>(n).fill(0);
+if (--indegree[next] === 0) ready.push(next);   // ++ / -- work like Java` }
+  ]
+},
+{
+  id: "patterns", title: "Binary search, backtracking and DP",
+  items: [
+    { h: "Binary search", ts: `let lo = 0, hi = nums.length - 1;
+while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);     // not (lo + hi) / 2
+    if (nums[mid] === target) return mid;
+    if (nums[mid] < target) lo = mid + 1; else hi = mid - 1;
+}
+return -1;` },
+    { h: "Backtracking", ts: `const result: number[][] = [];
+const path: number[] = [];
+function explore(start: number, remaining: number): void {
+    if (remaining === 0) { result.push([...path]); return; }   // copy! not path itself
+    for (let i = start; i < nums.length; i++) {
+        path.push(nums[i]);
+        explore(i, remaining - nums[i]);
+        path.pop();                                            // undo the choice
+    }
+}` },
+    { h: "DP table", java: `int[] dp = new int[n + 1];
+Arrays.fill(dp, Integer.MAX_VALUE);`, ts: `const dp = new Array<number>(amount + 1).fill(Infinity);
+dp[0] = 0;
+for (let a = 1; a <= amount; a++)
+    for (const c of coins)
+        if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);
+return dp[amount] === Infinity ? -1 : dp[amount];
+// rolling variables when only the last two values matter
+let prev = 0, prev2 = 0;
+[prev2, prev] = [prev, Math.max(prev, prev2 + x)];` }
+  ]
+},
+{
+  id: "gotchas", title: "Gotchas coming from Java",
+  items: [
+    { h: "Things that bite", ts: `// 1. === not ==. == converts types: 0 == "" is true.
+// 2. Arrays/objects compare by reference: [1] === [1] is false.
+//    Compare with JSON.stringify(a) === JSON.stringify(b) or a loop.
+// 3. No int: 5 / 2 is 2.5. Use Math.floor.
+// 4. sort() without a comparator sorts numbers as strings.
+// 5. Strings are immutable and s[i] = "x" fails silently.
+// 6. new Array(n).fill([]) shares ONE inner array.
+// 7. Reading past the end gives undefined, not an exception: a[99].
+// 8. Map.get on a missing key is undefined; m.get(k) + 1 is NaN.
+// 9. array.shift() is O(n): use a head index for big BFS queues.
+// 10. for...in gives keys as strings; use for...of for values.
+// 11. Types are erased at run time: no overloading, no instanceof on interfaces.
+// 12. typeof x === "number" / "string" / "object" (null is "object" too).` }
+  ]
+}
+];
+
 const HARNESS = "// Runs inside a Web Worker, before the user's code. Every name starts with __ so it\n// can't clash with what the user writes. ListNode and TreeNode are attached to self.\nself.ListNode = class ListNode {\n  constructor(val, next) { this.val = val === undefined ? 0 : val; this.next = next === undefined ? null : next; }\n};\nself.TreeNode = class TreeNode {\n  constructor(val, left, right) {\n    this.val = val === undefined ? 0 : val;\n    this.left = left === undefined ? null : left;\n    this.right = right === undefined ? null : right;\n  }\n};\n\nvar __logs = [];\nvar __fmt = function (v) {\n  if (v === undefined) return \"undefined\";\n  if (typeof v === \"number\" && !isFinite(v)) return String(v);\n  try {\n    return JSON.stringify(v, function (k, x) {\n      if (x instanceof Map) return Object.fromEntries(x);\n      if (x instanceof Set) return Array.from(x);\n      if (x === undefined) return null;\n      if (typeof x === \"number\" && !isFinite(x)) return String(x);\n      return x;\n    });\n  } catch (e) { return String(v); }\n};\n(function () {\n  var cap = function () {\n    if (__logs.length < 50) __logs.push(Array.prototype.map.call(arguments, function (a) { return typeof a === \"string\" ? a : __fmt(a); }).join(\" \"));\n  };\n  console.log = cap; console.info = cap; console.warn = cap; console.error = cap; console.debug = cap;\n})();\n\nvar __toList = function (arr) {\n  var head = null;\n  for (var i = arr.length - 1; i >= 0; i--) head = new self.ListNode(arr[i], head);\n  return head;\n};\nvar __fromList = function (head) {\n  if (head !== null && (typeof head !== \"object\" || !(\"val\" in head))) return head;\n  var out = [], n = head;\n  while (n) {\n    out.push(n.val);\n    if (out.length > 10000) { out.push(\"... (list never ends: is there a cycle?)\"); break; }\n    n = n.next;\n  }\n  return out;\n};\nvar __toTree = function (arr) {\n  if (!arr.length || arr[0] === null) return null;\n  var root = new self.TreeNode(arr[0]), queue = [root], i = 1;\n  while (queue.length && i < arr.length) {\n    var node = queue.shift();\n    if (i < arr.length && arr[i] !== null) { node.left = new self.TreeNode(arr[i]); queue.push(node.left); }\n    i++;\n    if (i < arr.length && arr[i] !== null) { node.right = new self.TreeNode(arr[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n};\nvar __fromTree = function (root) {\n  if (root !== null && (typeof root !== \"object\" || !(\"val\" in root))) return root;\n  var out = [], queue = [root];\n  while (queue.length) {\n    var node = queue.shift();\n    if (node) { out.push(node.val); queue.push(node.left, node.right); }\n    else out.push(null);\n    if (out.length > 20000) break;\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nvar __cycleList = function (vals, pos) {\n  var head = __toList(vals);\n  if (pos < 0) return head;\n  var tail = head, target = null, i = 0;\n  while (tail) { if (i === pos) target = tail; if (!tail.next) break; tail = tail.next; i++; }\n  if (tail) tail.next = target;\n  return head;\n};\n\nvar __key = function (v) { return JSON.stringify(v); };\nvar __byKey = function (a, b) { var x = __key(a), y = __key(b); return x < y ? -1 : x > y ? 1 : 0; };\nvar __norm = function (v, cmp) {\n  if (!Array.isArray(v)) return v;\n  if (cmp === \"sort\") return v.slice().sort(__byKey);\n  if (cmp === \"groups\") return v.map(function (g) { return Array.isArray(g) ? g.slice().sort(__byKey) : g; }).sort(__byKey);\n  return v;\n};\nvar __same = function (a, b) {\n  if (a === b) return true;\n  if (Array.isArray(a) && Array.isArray(b)) {\n    if (a.length !== b.length) return false;\n    for (var i = 0; i < a.length; i++) if (!__same(a[i], b[i])) return false;\n    return true;\n  }\n  return false;\n};\n\nvar __call = function (fn, cfg, args) {\n  var types = cfg.args || [];\n  if (cfg.adapter === \"cycle\") return fn(__cycleList(args[0], args[1]));\n  var real = args.map(function (a, i) {\n    if (types[i] === \"list\") return __toList(a);\n    if (types[i] === \"tree\") return __toTree(a);\n    return a;\n  });\n  var got = fn.apply(null, real);\n  if (cfg.out === \"list\") return __fromList(got === undefined ? undefined : got);\n  if (cfg.out === \"tree\") return __fromTree(got === undefined ? undefined : got);\n  return got;\n};\n\nvar __run = function (fn, cfg) {\n  var setupLogs = __logs;\n  if (typeof fn !== \"function\") {\n    postMessage({ type: \"fatal\", msg: \"There's no function named \" + cfg.fn + \". Keep the function name from the starter code.\" });\n    return;\n  }\n  postMessage({ type: \"setup\", logs: setupLogs });\n  cfg.tests.forEach(function (t, i) {\n    __logs = [];\n    var got, err = null, pass = false, t0 = Date.now();\n    try {\n      got = __call(fn, cfg, JSON.parse(JSON.stringify(t.a)));\n      pass = __same(__norm(got, cfg.cmp), __norm(t.e, cfg.cmp));\n    } catch (e) {\n      err = e && e.name ? e.name + \": \" + e.message : String(e);\n      if (e instanceof RangeError && /call stack/i.test(e.message)) err += \" (recursion too deep: check your base case)\";\n    }\n    postMessage({ type: \"test\", i: i, pass: pass, got: err ? null : __fmt(got), err: err, logs: __logs, ms: Date.now() - t0 });\n  });\n  postMessage({ type: \"done\" });\n};\n";
 {
 // ---------- storage (progress lives in this browser's localStorage) ----------
@@ -1387,16 +2012,18 @@ PROBLEMS.forEach((p, i) => {
   if (!g) groups.push(g = { name: p.pattern, items: [] });
   g.items.push(p);
 });
+const REF = "ts-quickref";
+let view = "problem";   // "problem" or "ref"
 function renderList() {
-  $("list").innerHTML = groups.map(g => `
+  $("list").innerHTML = `<a href="#${REF}" data-slug="${REF}" class="ref ${view === "ref" ? "on" : ""}"><span class="t">TypeScript quick reference</span></a>` + groups.map(g => `
     <h3>${esc(g.name)}</h3>
     <ul>${g.items.map(p => `
-      <li><a href="#${p.slug}" data-slug="${p.slug}" class="${p === cur ? "on" : ""}">
+      <li><a href="#${p.slug}" data-slug="${p.slug}" class="${view === "problem" && p === cur ? "on" : ""}">
         <span class="mark ${solved.has(p.slug) ? "done" : tried.has(p.slug) ? "tried" : ""}" title="${solved.has(p.slug) ? "Solved" : tried.has(p.slug) ? "Started" : "Not started"}"></span>
         <span class="t">${p.n}. ${esc(p.title)}</span>
         <span class="d ${p.diff.toLowerCase()}">${p.diff}</span>
       </a></li>`).join("")}</ul>`).join("");
-  $("pick").innerHTML = PROBLEMS.map(p => `<option value="${p.slug}" ${p === cur ? "selected" : ""}>${solved.has(p.slug) ? "✓ " : ""}${p.n}. ${esc(p.title)}</option>`).join("");
+  $("pick").innerHTML = `<option value="${REF}" ${view === "ref" ? "selected" : ""}>TypeScript quick reference</option>` + PROBLEMS.map(p => `<option value="${p.slug}" ${view === "problem" && p === cur ? "selected" : ""}>${solved.has(p.slug) ? "✓ " : ""}${p.n}. ${esc(p.title)}</option>`).join("");
   $("count").textContent = `${solved.size} of ${PROBLEMS.length} solved`;
   $("bar").style.width = (solved.size / PROBLEMS.length * 100) + "%";
 }
@@ -1425,14 +2052,19 @@ function renderProblem(p) {
     setTimeout(() => { if ($("copyAns")) $("copyAns").textContent = "Copy"; }, 1500);
   };
   $("results").innerHTML = `<p class="hint">Press <b>Run tests</b> to check your code against ${p.tests.length} hidden tests.</p>`;
-  $("desc").parentElement.scrollTop = 0;
+  document.querySelector("#info .panel").scrollTop = 0;
 }
 
 function select(slug, fromHash) {
+  if (slug === REF) return showRef(fromHash);
   const p = PROBLEMS.find(x => x.slug === slug) || PROBLEMS[0];
   if (cur && cur !== p) editor.save();
+  view = "problem";
+  $("app").classList.remove("refmode");
+  $("ref").hidden = true;
   cur = p;
   store.set("lc-last", p.slug);
+  store.set("lc-last-problem", p.slug);
   if (!fromHash && location.hash !== "#" + p.slug) history.replaceState(null, "", "#" + p.slug);
   renderList();
   renderProblem(p);
@@ -1549,9 +2181,11 @@ function startMonaco() {
       moduleDetection: 3 // every file is its own module, so problems don't clash
     });
     tsd.addExtraLib(LIB, "file:///lc-globals.d.ts");
+    monaco.editor.defineTheme("lc-light", { base: "vs", inherit: true, rules: [], colors: { "editor.background": "#ffffff", "editorLineNumber.foreground": "#9aa6a9", "editor.lineHighlightBackground": "#eef4f3", "editorCursor.foreground": "#0d7a70" } });
+    monaco.editor.defineTheme("lc-dark", { base: "vs-dark", inherit: true, rules: [], colors: { "editor.background": "#15191b", "editorLineNumber.foreground": "#56666a", "editor.lineHighlightBackground": "#1c2528", "editorCursor.foreground": "#2fcbb6" } });
     $("editor").innerHTML = "";
     editor.ed = monaco.editor.create($("editor"), {
-      theme: isDark() ? "vs-dark" : "vs",
+      theme: isDark() ? "lc-dark" : "lc-light",
       automaticLayout: true, fontSize: 14, fontFamily: "'JetBrains Mono', ui-monospace, monospace",
       minimap: { enabled: false }, scrollBeyondLastLine: false, tabSize: 4, padding: { top: 12 }
     });
@@ -1559,7 +2193,8 @@ function startMonaco() {
     editor.kind = "monaco";
     editor.open(cur);
     monaco.editor.colorize(cur.ans, "typescript", { tabSize: 4 }).then(html => { $("sol").innerHTML = html; });
-    const theme = () => monaco.editor.setTheme(isDark() ? "vs-dark" : "vs");
+    if (view === "ref") colorRef();
+    const theme = () => { monaco.editor.setTheme(isDark() ? "lc-dark" : "lc-light"); if (view === "ref") colorRef(); };
     new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", theme);
   }, () => { clearTimeout(fallback); startPlain(); });
@@ -1568,7 +2203,7 @@ function startMonaco() {
 // ---------- running the hidden tests in a Web Worker ----------
 let running = null;
 async function run() {
-  if (running || editor.kind === "loading") return;
+  if (running || editor.kind === "loading" || view === "ref") return;
   const p = cur;
   editor.save();
   $("run").disabled = true;
@@ -1664,12 +2299,126 @@ $("list").addEventListener("click", e => {
   select(a.dataset.slug);
 });
 $("pick").onchange = e => select(e.target.value);
-addEventListener("hashchange", () => { const s = location.hash.slice(1); if (s && (!cur || s !== cur.slug)) select(s, true); });
+addEventListener("hashchange", () => {
+  const s = location.hash.slice(1);
+  if (s === REF ? view !== "ref" : s && (view === "ref" || !cur || s !== cur.slug)) select(s, true);
+});
 addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && editor.kind === "plain") { e.preventDefault(); run(); } });
 addEventListener("pagehide", () => editor.save());
 
+// ---------- TypeScript quick reference ----------
+let refBuilt = false;
+function buildRef() {
+  $("ref").innerHTML = `
+    <h2>TypeScript quick reference</h2>
+    <p class="lead">Syntax for the things you already know from Java. Jump to a topic, find the structure you need, copy the line.</p>
+    <nav class="toc" aria-label="Topics">${QUICKREF.map(s => `<button data-go="q-${s.id}">${esc(s.title)}</button>`).join("")}</nav>
+    ${QUICKREF.map(s => `<section id="q-${s.id}"><h3>${esc(s.title)}</h3>${s.items.map(it => `
+      <div class="qi"><h4>${esc(it.h)}</h4>
+        <div class="${it.java ? "pair" : "solo"}">
+          ${it.java ? `<div class="code java"><div class="lbl">Java</div><pre data-lang="java">${esc(it.java)}</pre></div>` : ""}
+          <div class="code ts"><div class="lbl">TypeScript</div><pre data-lang="typescript">${esc(it.ts)}</pre></div>
+        </div>
+      </div>`).join("")}</section>`).join("")}`;
+  $("ref").querySelector(".toc").addEventListener("click", e => {
+    const b = e.target.closest("button[data-go]");
+    if (!b) return;
+    const sec = document.getElementById(b.dataset.go);
+    $("ref").style.setProperty("--tocH", ($("ref").querySelector(".toc").offsetHeight + 8) + "px");
+    sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
+  refBuilt = true;
+  colorRef();
+}
+function colorRef() {
+  if (!window.monaco || !refBuilt) return;
+  $("ref").querySelectorAll("pre[data-lang]").forEach(pre => {
+    const text = pre.dataset.raw || pre.textContent;
+    pre.dataset.raw = text;
+    monaco.editor.colorize(text, pre.dataset.lang, { tabSize: 4 }).then(html => { pre.innerHTML = html; });
+  });
+}
+function showRef(fromHash) {
+  if (cur) editor.save();
+  view = "ref";
+  if (!refBuilt) buildRef();
+  $("app").classList.add("refmode");
+  $("ref").hidden = false;
+  if (!fromHash && location.hash !== "#" + REF) history.replaceState(null, "", "#" + REF);
+  store.set("lc-last", REF);
+  renderList();
+}
+
+// ---------- layout: collapse and resize the panels ----------
+const layout = Object.assign({ side: 270, info: 440, out: 34, sideFold: false, infoFold: false, outFold: false }, store.get("lc-layout", {}));
+const wide = () => matchMedia("(min-width: 901px)").matches;
+function applyLayout() {
+  const a = $("app");
+  const sideW = layout.sideFold ? 44 : layout.side;
+  const infoW = layout.infoFold ? 44 : layout.info;
+  a.style.gridTemplateColumns = wide() ? `${sideW}px 6px ${infoW}px 6px minmax(0,1fr)` : "";
+  $("side").classList.toggle("folded", layout.sideFold);
+  $("info").classList.toggle("folded", layout.infoFold);
+  $("gut1").classList.toggle("off", layout.sideFold);
+  $("gut2").classList.toggle("off", layout.infoFold);
+  $("out").classList.toggle("folded", layout.outFold);
+  $("out").style.height = layout.outFold ? "" : layout.out + "%";
+  $("gut3").classList.toggle("off", layout.outFold);
+  $("outFold").title = $("outFold").ariaLabel = layout.outFold ? "Show the test results" : "Collapse the test results";
+  const focused = layout.sideFold && layout.infoFold;
+  $("focus").classList.toggle("on", focused);
+  $("focus").textContent = focused ? "Show panels" : "Focus editor";
+  store.set("lc-layout", layout);
+}
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-fold]"), u = e.target.closest("[data-unfold]");
+  if (f) { layout[f.dataset.fold + "Fold"] = true; applyLayout(); }
+  if (u) { layout[u.dataset.unfold + "Fold"] = false; applyLayout(); }
+});
+$("focus").onclick = () => {
+  const focused = layout.sideFold && layout.infoFold;
+  layout.sideFold = layout.infoFold = !focused;
+  applyLayout();
+};
+$("outFold").onclick = () => { layout.outFold = !layout.outFold; applyLayout(); };
+
+// Drag a gutter to resize. Arrow keys work too when it has focus.
+function gutter(el, apply) {
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add("drag");
+    const move = ev => apply(ev);
+    const up = () => { el.classList.remove("drag"); el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); store.set("lc-layout", layout); };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+  });
+}
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+gutter($("gut1"), e => { layout.side = clamp(e.clientX, 180, 480); applyLayout(); });
+gutter($("gut2"), e => {
+  const left = $("info").getBoundingClientRect().left;
+  layout.info = clamp(e.clientX - left, 260, Math.max(300, innerWidth - left - 320));
+  applyLayout();
+});
+gutter($("gut3"), e => {
+  const box = document.querySelector("#work .split").getBoundingClientRect();
+  layout.out = clamp((box.bottom - e.clientY) / box.height * 100, 12, 85);
+  applyLayout();
+});
+const keyStep = (key, fn) => e => { if (key[e.key] !== undefined) { e.preventDefault(); fn(key[e.key]); applyLayout(); } };
+$("gut1").addEventListener("keydown", keyStep({ ArrowLeft: -20, ArrowRight: 20 }, d => layout.side = clamp(layout.side + d, 180, 480)));
+$("gut2").addEventListener("keydown", keyStep({ ArrowLeft: -20, ArrowRight: 20 }, d => layout.info = clamp(layout.info + d, 260, 1000)));
+$("gut3").addEventListener("keydown", keyStep({ ArrowUp: 4, ArrowDown: -4 }, d => layout.out = clamp(layout.out + d, 12, 85)));
+addEventListener("resize", applyLayout);
+applyLayout();
+
 // ---------- start ----------
-select(location.hash.slice(1) || store.get("lc-last", PROBLEMS[0].slug), true);
+{
+  const first = location.hash.slice(1) || store.get("lc-last", PROBLEMS[0].slug);
+  if (first === REF) { select(store.get("lc-last-problem", PROBLEMS[0].slug), true); select(REF, true); }  // a problem is loaded underneath
+  else select(first, true);
+}
 if (window.require && window.require.config) startMonaco(); else startPlain();
 }
 

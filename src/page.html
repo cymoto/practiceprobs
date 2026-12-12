@@ -4,144 +4,215 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LeetCode practice</title>
-<meta name="claude:search" content="A coding practice page for 30 common interview problems, from Two Sum to Coin Change, grouped by pattern. Pick a problem from the list on the left to read it, write a TypeScript solution in the built-in editor, and run hidden tests that show pass or fail for each case. Each problem has a show-answer panel with a reference solution, its time and space cost and the key idea. Progress is saved in the browser. Similar to LeetCode or a coding-interview trainer.">
+<meta name="claude:search" content="A coding practice page for 30 common interview problems, from Two Sum to Coin Change, grouped by pattern, plus a TypeScript quick reference for Java developers. Pick a problem from the list on the left to read it, write a TypeScript solution in the built-in editor, and run hidden tests that show pass or fail for each case. Panels collapse and resize so the editor can fill the screen. Gray and teal, like a LeetCode or coding-interview trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#efefea);--soft:light-dark(#5b5b57,#a9a9a2);
-  --plane:light-dark(#d8d8d4,#2a2a28);--plane2:light-dark(#ececea,#222220);--line:light-dark(#c4c4bf,#3a3a37);
-  --yellow:#ffe600;--good:light-dark(#17703a,#7ad69a);--bad:light-dark(#b3261e,#ff8f86);--warn:light-dark(#8a6100,#f0c36a);
+  --bg:light-dark(#ffffff,#15191b);--side:light-dark(#e4e9e9,#1b2124);--plane:light-dark(#f1f4f4,#1e2427);
+  --ink:light-dark(#1b2326,#e3eaea);--soft:light-dark(#5a666a,#93a2a5);--line:light-dark(#d3dbdb,#2c3539);
+  --teal:light-dark(#0d7a70,#2fcbb6);--on-teal:light-dark(#ffffff,#08201e);--teal-soft:light-dark(#d4eeea,#143633);
+  --good:light-dark(#17703a,#6fd38f);--bad:light-dark(#b3261e,#ff8f86);--warn:light-dark(#8a5d00,#e9bd62);
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.88em}
 a{color:inherit}
 button,select{font:inherit;color:inherit}
-button{min-height:44px;padding:0 18px;border:1px solid var(--ink);background:transparent;border-radius:0;cursor:pointer;font-weight:500}
-button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button{min-height:36px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:500}
+button:hover{border-color:var(--teal)}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,.gut:focus-visible,.hgut:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 button:disabled{opacity:.6;cursor:default}
-.ghost{min-height:36px;padding:0 12px;font-size:14px}
+.icon{min-height:30px;width:30px;padding:0;display:grid;place-items:center;border-color:transparent;background:transparent;color:var(--soft);font-size:18px;line-height:1}
+.icon:hover{color:var(--teal);border-color:var(--line)}
 
-.app{display:grid;grid-template-columns:290px minmax(0,1fr);height:100vh}
-aside{background:var(--plane);display:flex;flex-direction:column;min-height:0}
-.brand{padding:20px 20px 14px}
-.brand h1{margin:0;font-size:22px;line-height:1.1;font-weight:700}
-.brand p{margin:6px 0 10px;color:var(--soft);font-size:14px}
-.track{height:6px;background:var(--plane2)}
-.track i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
-#list{overflow-y:auto;padding:0 10px 24px;flex:1}
-#list h3{font-size:13px;font-weight:700;color:var(--soft);margin:18px 10px 4px}
+/* ---------- layout: three resizable, collapsible columns ---------- */
+.app{display:grid;grid-template-columns:270px 6px 440px 6px minmax(0,1fr);height:100vh}
+.gut{cursor:col-resize;background:var(--line);position:relative;touch-action:none}
+.gut::after{content:"";position:absolute;inset:0 -4px}
+.gut:hover,.gut.drag{background:var(--teal)}
+.gut.off{visibility:hidden;pointer-events:none}
+.rail{display:none;height:100%;padding-top:10px;justify-items:center;align-content:start}
+.rail button{writing-mode:vertical-rl;min-height:auto;width:30px;padding:12px 0;font-size:13px;color:var(--soft)}
+.rail button:hover{color:var(--teal)}
+.folded>.panel{display:none}
+.folded>.rail{display:grid}
+.panel{display:flex;flex-direction:column;height:100%;min-height:0}
+
+/* ---------- sidebar ---------- */
+#side{background:var(--side);min-height:0}
+.brand{padding:14px 12px 10px 16px}
+.brand .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand h1{margin:0;font-size:18px;line-height:1.1;font-weight:700}
+.brand p{margin:4px 0 8px;color:var(--soft);font-size:13px}
+.track{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+#list{overflow-y:auto;padding:4px 8px 24px;flex:1}
+#list h3{font-size:12px;font-weight:700;color:var(--soft);margin:14px 8px 2px}
 #list ul{list-style:none;margin:0;padding:0}
-#list a{display:flex;align-items:center;gap:10px;padding:7px 10px;text-decoration:none;font-size:15px;line-height:1.3}
-#list a:hover{background:var(--plane2)}
-#list a.on{background:var(--bg);font-weight:500}
+#list a{display:flex;align-items:center;gap:9px;padding:5px 8px;text-decoration:none;font-size:14px;line-height:1.3;border-radius:5px;border-left:3px solid transparent}
+#list a:hover{background:var(--plane)}
+#list a.on{background:var(--bg);border-left-color:var(--teal);font-weight:500}
 #list .t{flex:1}
-.mark{flex:none;width:12px;height:12px;border:1.5px solid var(--soft);border-radius:50%}
-.mark.tried{border-color:var(--ink);background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
-.mark.done{border-color:var(--good);background:var(--good)}
+#list a.ref{margin:6px 0 2px;background:var(--teal-soft);font-weight:500}
+#list a.ref.on{background:var(--bg)}
+.mark{flex:none;width:11px;height:11px;border:1.5px solid var(--soft);border-radius:50%}
+.mark.tried{border-color:var(--teal);background:linear-gradient(90deg,var(--teal) 50%,transparent 50%)}
+.mark.done{border-color:var(--teal);background:var(--teal)}
 .d{font-size:12px;font-weight:500}
 .d.easy{color:var(--good)}.d.medium{color:var(--warn)}.d.hard{color:var(--bad)}
 #pick{display:none}
 
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0}
-#info{overflow-y:auto;padding:28px 32px 48px;border-right:1px solid var(--line)}
-#pn{margin:0;font-size:clamp(28px,3vw,40px);line-height:1.05;font-weight:700}
-#meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 18px;font-size:14px;color:var(--soft)}
-#desc p{margin:0 0 12px;max-width:68ch}
-#desc h4,#ans h4{margin:18px 0 6px;font-size:15px}
-.ex pre{margin:0;background:var(--plane2);padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre-wrap}
-.cons{margin:0;padding-left:20px}
-.small{font-size:14px;color:var(--soft)}
-#ansBtn{margin-top:22px}
-#ans{margin-top:18px;border-top:3px solid var(--ink);padding-top:4px}
-#ans p{max-width:68ch;margin:0 0 10px}
-.cx{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0}
-.cx span{display:block;font-size:13px;color:var(--soft)}
-.cx b{font-family:var(--mono);font-size:15px;font-weight:500}
+/* ---------- problem description ---------- */
+#info{min-height:0}
+#info .panel{overflow-y:auto;padding:16px 20px 40px;display:block}
+.ihead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#pn{margin:0;font-size:clamp(22px,2.2vw,28px);line-height:1.15;font-weight:700}
+#meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 14px;font-size:13px;color:var(--soft)}
+#meta a{color:var(--teal)}
+#desc p{margin:0 0 10px;max-width:68ch}
+#desc h4,#ans h4{margin:14px 0 5px;font-size:14px}
+#desc code,#ans p code{background:var(--plane);padding:1px 4px;border-radius:3px}
+.ex pre{margin:0;background:var(--plane);padding:10px 12px;font:13px/1.55 var(--mono);white-space:pre-wrap;border-radius:6px;border-left:3px solid var(--line)}
+.cons{margin:0;padding-left:18px;font-size:14px}
+.small{font-size:13px;color:var(--soft)}
+#ansBtn{margin-top:18px}
+#ans{margin-top:14px;border-top:2px solid var(--teal);padding-top:2px}
+#ans p{max-width:68ch;margin:0 0 8px}
+.cx{display:flex;gap:24px;flex-wrap:wrap;margin:8px 0}
+.cx span{display:block;font-size:12px;color:var(--soft)}
+.cx b{font-family:var(--mono);font-size:14px;font-weight:500}
 .codehead{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.sol{margin:6px 0 0;background:var(--plane2);padding:14px;font:13.5px/1.55 var(--mono);tab-size:4}
+.sol{margin:6px 0 0;background:var(--plane);padding:12px;font:13px/1.55 var(--mono);tab-size:4;border-radius:6px}
 
+/* ---------- editor and results ---------- */
 #work{display:flex;flex-direction:column;min-height:0}
-.tools{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-#run{background:var(--yellow);border-color:#111;color:#111;font-weight:700}
+.tools{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--plane)}
+#run{background:var(--teal);border-color:var(--teal);color:var(--on-teal);font-weight:700}
+#run:hover{filter:brightness(1.08)}
 #reset.armed{border-color:var(--bad);color:var(--bad)}
-.tools .k{margin-left:auto;font-size:13px;color:var(--soft)}
-#editor{flex:1 1 55%;min-height:260px;position:relative}
-#editor textarea{width:100%;height:100%;border:0;resize:none;padding:14px 16px;background:var(--bg);color:var(--ink);font:14px/1.55 var(--mono);tab-size:4;outline:none;white-space:pre}
-.loading{padding:20px;color:var(--soft)}
-#results{flex:0 1 45%;overflow-y:auto;border-top:1px solid var(--line);padding:14px 16px 28px;background:var(--plane2)}
+#focus.on{background:var(--teal-soft);border-color:var(--teal)}
+.tools .k{margin-left:auto;font-size:12px;color:var(--soft)}
+.split{flex:1;display:flex;flex-direction:column;min-height:0}
+#editor{flex:1 1 auto;min-height:120px;position:relative}
+#editor textarea{width:100%;height:100%;border:0;resize:none;padding:12px 14px;background:var(--bg);color:var(--ink);font:14px/1.55 var(--mono);tab-size:4;outline:none;white-space:pre}
+.loading{padding:16px;color:var(--soft)}
+.hgut{height:6px;cursor:row-resize;background:var(--line);flex:none;position:relative;touch-action:none}
+.hgut::after{content:"";position:absolute;inset:-4px 0}
+.hgut:hover,.hgut.drag{background:var(--teal)}
+.hgut.off{display:none}
+#out{flex:none;height:34%;display:flex;flex-direction:column;min-height:0;background:var(--plane)}
+#out.folded{height:auto!important}
+#out.folded #results{display:none}
+.outhead{display:flex;align-items:center;gap:8px;padding:3px 8px 3px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--soft)}
+.outhead span{flex:1}
+#out.folded #outFold{transform:rotate(180deg)}
+#results{flex:1;overflow-y:auto;padding:10px 12px 24px}
 .hint{margin:0;color:var(--soft)}
-.sum{padding:12px 14px;margin-bottom:12px;background:var(--bg);border-left:6px solid}
-.sum b{display:block;font-size:18px}
-.sum span{font-size:14px;color:var(--soft)}
-.sum pre{margin:6px 0 0;font:13px/1.5 var(--mono);white-space:pre-wrap}
+.sum{padding:10px 12px;margin-bottom:10px;background:var(--bg);border-left:5px solid;border-radius:4px}
+.sum b{display:block;font-size:16px}
+.sum span{font-size:13px;color:var(--soft)}
+.sum pre{margin:6px 0 0;font:12.5px/1.5 var(--mono);white-space:pre-wrap}
 .sum.good{border-color:var(--good)}.sum.good b{color:var(--good)}
 .sum.bad{border-color:var(--bad)}.sum.bad b{color:var(--bad)}
-.row{background:var(--bg);margin-bottom:6px}
-.row summary{cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:10px;min-height:44px}
-.pill{font-size:12px;font-weight:700;padding:2px 8px;border:1.5px solid}
+.row{background:var(--bg);margin-bottom:5px;border-radius:4px}
+.row summary{cursor:pointer;padding:6px 10px;display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px}
+.pill{font-size:11px;font-weight:700;padding:1px 7px;border:1.5px solid;border-radius:10px}
 .pass .pill{color:var(--good)}.fail .pill{color:var(--bad)}.skip .pill{color:var(--soft)}
 .ms{margin-left:auto;font-size:12px;color:var(--soft)}
-.row dl{margin:0;padding:0 12px 12px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:14px}
+.row dl{margin:0;padding:0 10px 10px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;font-size:13px}
 .row dt{color:var(--soft)}.row dd{margin:0}
-.row dd pre{margin:0;font:13px/1.5 var(--mono);white-space:pre-wrap}
+.row dd pre{margin:0;font:12.5px/1.5 var(--mono);white-space:pre-wrap}
 .err code{color:var(--bad)}
-.logs h5{margin:0 0 4px;font-size:13px;color:var(--soft)}.logs pre{margin:0 0 12px;font:13px/1.5 var(--mono);background:var(--bg);padding:10px}
+.logs h5{margin:0 0 4px;font-size:12px;color:var(--soft)}.logs pre{margin:0 0 10px;font:12.5px/1.5 var(--mono);background:var(--bg);padding:8px;border-radius:4px}
 
-@media(max-width:1180px){
-  main{grid-template-columns:minmax(0,1fr);overflow-y:auto}
-  #info{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}
-  #work{min-height:auto}
-  #editor{flex:none;height:460px}
-  #results{flex:none;overflow:visible}
-}
-@media(max-width:760px){
-  .app{grid-template-columns:minmax(0,1fr);height:auto}
-  aside{position:sticky;top:0;z-index:5}
+/* ---------- TypeScript quick reference ---------- */
+#ref{grid-column:3 / -1;overflow-y:auto;padding:0 clamp(16px,3vw,40px) 60px;min-height:0}
+#ref[hidden]{display:none}
+.refmode #info,.refmode #work,.refmode #gut2{display:none}
+#ref h2{margin:20px 0 0;font-size:clamp(22px,2.4vw,30px);line-height:1.15}
+#ref .lead{margin:4px 0 6px;color:var(--soft);max-width:72ch}
+.toc{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);z-index:2}
+.toc button{min-height:30px;padding:0 10px;font-size:13px;border-radius:15px;background:var(--plane)}
+.toc button:hover{background:var(--teal-soft)}
+#ref section{scroll-margin-top:var(--tocH,70px)}
+#ref h3{margin:24px 0 10px;font-size:19px;border-left:4px solid var(--teal);padding-left:10px}
+.qi{margin:0 0 14px}
+.qi h4{margin:0 0 5px;font-size:14px}
+.qi .pair{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}
+.code{background:var(--plane);border-radius:6px;overflow:hidden}
+.code .lbl{font-size:11px;font-weight:700;color:var(--soft);padding:5px 10px 0}
+.code.ts .lbl{color:var(--teal)}
+.code pre{margin:0;padding:6px 10px 10px;font:12.5px/1.55 var(--mono);tab-size:4}
+
+@media(max-width:900px){
+  .app{display:block;height:auto}
+  .gut,.hgut,.rail,.fold,#outFold{display:none!important}
+  .folded>.panel{display:flex}
+  #side{position:sticky;top:0;z-index:5}
   #list{display:none}
-  .brand{padding:12px 16px 10px}
-  .brand p{margin:4px 0 8px}
-  #pick{display:block;width:100%;min-height:44px;font-size:16px;margin-top:8px;background:var(--bg);border:1px solid var(--ink);padding:0 10px}
-  #info{padding:20px 16px 32px}
-  #editor{height:380px}
+  #pick{display:block;width:100%;min-height:44px;font-size:16px;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 10px}
+  #info .panel{height:auto;overflow:visible;padding:16px 16px 24px;border-bottom:1px solid var(--line)}
+  #work{min-height:auto}
+  #editor{flex:none;height:420px}
+  #out,#out.folded{height:auto!important}
+  #out.folded #results{display:block}
+  #results{overflow:visible}
   .tools .k{display:none}
+  #ref{padding:0 16px 40px;overflow:visible}
+  .toc{top:120px}
+  .qi .pair{grid-template-columns:minmax(0,1fr)}
+  button{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="app">
-  <aside>
-    <div class="brand">
-      <h1>LeetCode practice</h1>
-      <p id="count">30 problems</p>
-      <div class="track"><i id="bar"></i></div>
-      <select id="pick" aria-label="Choose a problem"></select>
+<div class="app" id="app">
+  <aside id="side">
+    <div class="rail"><button data-unfold="side" title="Show the problem list">Problems</button></div>
+    <div class="panel">
+      <div class="brand">
+        <div class="top"><h1>LeetCode practice</h1><button class="icon fold" data-fold="side" title="Collapse the problem list" aria-label="Collapse the problem list">&#x2039;</button></div>
+        <p id="count">30 problems</p>
+        <div class="track"><i id="bar"></i></div>
+        <select id="pick" aria-label="Choose a problem"></select>
+      </div>
+      <nav id="list" aria-label="Problems"></nav>
     </div>
-    <nav id="list" aria-label="Problems"></nav>
   </aside>
-  <main>
-    <section id="info">
-      <h2 id="pn">Loading…</h2>
+  <div class="gut" id="gut1" role="separator" aria-orientation="vertical" aria-label="Resize the problem list" tabindex="0"></div>
+  <section id="info">
+    <div class="rail"><button data-unfold="info" title="Show the problem description">Description</button></div>
+    <div class="panel">
+      <div class="ihead"><h2 id="pn">Loading…</h2><button class="icon fold" data-fold="info" title="Collapse the description" aria-label="Collapse the description">&#x2039;</button></div>
       <div id="meta"></div>
       <div id="desc"></div>
       <button id="ansBtn">Show answer</button>
       <div id="ans" hidden></div>
-    </section>
-    <section id="work">
-      <div class="tools">
-        <button id="run">Run tests</button>
-        <button id="reset">Reset code</button>
-        <span class="k">Ctrl/Cmd + Enter runs the tests</span>
-      </div>
+    </div>
+  </section>
+  <div class="gut" id="gut2" role="separator" aria-orientation="vertical" aria-label="Resize the description" tabindex="0"></div>
+  <section id="work">
+    <div class="tools">
+      <button id="run">Run tests</button>
+      <button id="reset">Reset code</button>
+      <button id="focus" class="fold" title="Collapse or restore the side panels">Focus editor</button>
+      <span class="k">Ctrl/Cmd + Enter runs the tests</span>
+    </div>
+    <div class="split">
       <div id="editor"><p class="loading">Loading the editor…</p></div>
-      <div id="results"></div>
-    </section>
-  </main>
+      <div class="hgut" id="gut3" role="separator" aria-orientation="horizontal" aria-label="Resize the test results" tabindex="0"></div>
+      <div id="out">
+        <div class="outhead"><span>Test results</span><button class="icon" id="outFold" title="Collapse the test results" aria-label="Collapse the test results">&#x2304;</button></div>
+        <div id="results"></div>
+      </div>
+    </div>
+  </section>
+  <section id="ref" hidden></section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
 <script>

@@ -7,6 +7,8 @@ A LeetCode practice page for 30 common interview problems (Two Sum to Coin Chang
 - **Run tests** (or Ctrl/Cmd + Enter) runs hidden test cases in a Web Worker, so tests never live in your code. Infinite loops stop after 5 seconds.
 - **Show answer** reveals a reference solution, its time and space complexity, and the key idea.
 - Your code and which problems you've solved are saved in your browser's localStorage. **Reset code** restores the starter code for one problem.
+- Collapse the problem list or the problem panel with their « buttons, or drag the bars between panels to resize them. **Focus editor** collapses both at once. The layout is saved too.
+- **TypeScript quick reference** at the top of the list gives TS syntax for Java users: arrays, stacks, queues, maps, sets, heaps, strings, loops, spread, sorting and more, with a table of contents. It covers everything the 30 answers use.
 
 ## Open it
 
@@ -20,6 +22,7 @@ The page is built from the files in `src/`:
 | File | What it holds |
 |---|---|
 | `src/problems1.js`, `src/problems2.js` | Each problem: statement, examples, hidden tests, answer |
+| `src/quickref.js` | The TypeScript quick reference |
 | `src/stub.js` | Builds the starter code shown in the editor |
 | `src/harness.js` | Runs inside the Web Worker: builds lists and trees, calls your function, compares results |
 | `src/app.js` | The page: sidebar, editor, running tests, saving progress |
