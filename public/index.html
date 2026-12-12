@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeetCode practice</title>
+<meta name="claude:search" content="A coding practice page for 30 common interview problems, from Two Sum to Coin Change, grouped by pattern. Pick a problem from the list on the left to read it, write a TypeScript solution in the built-in editor, and run hidden tests that show pass or fail for each case. Each problem has a show-answer panel with a reference solution, its time and space cost and the key idea. Progress is saved in the browser. Similar to LeetCode or a coding-interview trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#efefea);--soft:light-dark(#5b5b57,#a9a9a2);
+  --plane:light-dark(#d8d8d4,#2a2a28);--plane2:light-dark(#ececea,#222220);--line:light-dark(#c4c4bf,#3a3a37);
+  --yellow:#ffe600;--good:light-dark(#17703a,#7ad69a);--bad:light-dark(#b3261e,#ff8f86);--warn:light-dark(#8a6100,#f0c36a);
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--mono);font-size:.88em}
+a{color:inherit}
+button,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border:1px solid var(--ink);background:transparent;border-radius:0;cursor:pointer;font-weight:500}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button:disabled{opacity:.6;cursor:default}
+.ghost{min-height:36px;padding:0 12px;font-size:14px}
+
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);height:100vh}
+aside{background:var(--plane);display:flex;flex-direction:column;min-height:0}
+.brand{padding:20px 20px 14px}
+.brand h1{margin:0;font-size:22px;line-height:1.1;font-weight:700}
+.brand p{margin:6px 0 10px;color:var(--soft);font-size:14px}
+.track{height:6px;background:var(--plane2)}
+.track i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+#list{overflow-y:auto;padding:0 10px 24px;flex:1}
+#list h3{font-size:13px;font-weight:700;color:var(--soft);margin:18px 10px 4px}
+#list ul{list-style:none;margin:0;padding:0}
+#list a{display:flex;align-items:center;gap:10px;padding:7px 10px;text-decoration:none;font-size:15px;line-height:1.3}
+#list a:hover{background:var(--plane2)}
+#list a.on{background:var(--bg);font-weight:500}
+#list .t{flex:1}
+.mark{flex:none;width:12px;height:12px;border:1.5px solid var(--soft);border-radius:50%}
+.mark.tried{border-color:var(--ink);background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+.mark.done{border-color:var(--good);background:var(--good)}
+.d{font-size:12px;font-weight:500}
+.d.easy{color:var(--good)}.d.medium{color:var(--warn)}.d.hard{color:var(--bad)}
+#pick{display:none}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:0}
+#info{overflow-y:auto;padding:28px 32px 48px;border-right:1px solid var(--line)}
+#pn{margin:0;font-size:clamp(28px,3vw,40px);line-height:1.05;font-weight:700}
+#meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 18px;font-size:14px;color:var(--soft)}
+#desc p{margin:0 0 12px;max-width:68ch}
+#desc h4,#ans h4{margin:18px 0 6px;font-size:15px}
+.ex pre{margin:0;background:var(--plane2);padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre-wrap}
+.cons{margin:0;padding-left:20px}
+.small{font-size:14px;color:var(--soft)}
+#ansBtn{margin-top:22px}
+#ans{margin-top:18px;border-top:3px solid var(--ink);padding-top:4px}
+#ans p{max-width:68ch;margin:0 0 10px}
+.cx{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0}
+.cx span{display:block;font-size:13px;color:var(--soft)}
+.cx b{font-family:var(--mono);font-size:15px;font-weight:500}
+.codehead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sol{margin:6px 0 0;background:var(--plane2);padding:14px;font:13.5px/1.55 var(--mono);tab-size:4}
+
+#work{display:flex;flex-direction:column;min-height:0}
+.tools{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#run{background:var(--yellow);border-color:#111;color:#111;font-weight:700}
+#reset.armed{border-color:var(--bad);color:var(--bad)}
+.tools .k{margin-left:auto;font-size:13px;color:var(--soft)}
+#editor{flex:1 1 55%;min-height:260px;position:relative}
+#editor textarea{width:100%;height:100%;border:0;resize:none;padding:14px 16px;background:var(--bg);color:var(--ink);font:14px/1.55 var(--mono);tab-size:4;outline:none;white-space:pre}
+.loading{padding:20px;color:var(--soft)}
+#results{flex:0 1 45%;overflow-y:auto;border-top:1px solid var(--line);padding:14px 16px 28px;background:var(--plane2)}
+.hint{margin:0;color:var(--soft)}
+.sum{padding:12px 14px;margin-bottom:12px;background:var(--bg);border-left:6px solid}
+.sum b{display:block;font-size:18px}
+.sum span{font-size:14px;color:var(--soft)}
+.sum pre{margin:6px 0 0;font:13px/1.5 var(--mono);white-space:pre-wrap}
+.sum.good{border-color:var(--good)}.sum.good b{color:var(--good)}
+.sum.bad{border-color:var(--bad)}.sum.bad b{color:var(--bad)}
+.row{background:var(--bg);margin-bottom:6px}
+.row summary{cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:10px;min-height:44px}
+.pill{font-size:12px;font-weight:700;padding:2px 8px;border:1.5px solid}
+.pass .pill{color:var(--good)}.fail .pill{color:var(--bad)}.skip .pill{color:var(--soft)}
+.ms{margin-left:auto;font-size:12px;color:var(--soft)}
+.row dl{margin:0;padding:0 12px 12px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:14px}
+.row dt{color:var(--soft)}.row dd{margin:0}
+.row dd pre{margin:0;font:13px/1.5 var(--mono);white-space:pre-wrap}
+.err code{color:var(--bad)}
+.logs h5{margin:0 0 4px;font-size:13px;color:var(--soft)}.logs pre{margin:0 0 12px;font:13px/1.5 var(--mono);background:var(--bg);padding:10px}
+
+@media(max-width:1180px){
+  main{grid-template-columns:minmax(0,1fr);overflow-y:auto}
+  #info{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}
+  #work{min-height:auto}
+  #editor{flex:none;height:460px}
+  #results{flex:none;overflow:visible}
+}
+@media(max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr);height:auto}
+  aside{position:sticky;top:0;z-index:5}
+  #list{display:none}
+  .brand{padding:12px 16px 10px}
+  .brand p{margin:4px 0 8px}
+  #pick{display:block;width:100%;min-height:44px;font-size:16px;margin-top:8px;background:var(--bg);border:1px solid var(--ink);padding:0 10px}
+  #info{padding:20px 16px 32px}
+  #editor{height:380px}
+  .tools .k{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <h1>LeetCode practice</h1>
+      <p id="count">30 problems</p>
+      <div class="track"><i id="bar"></i></div>
+      <select id="pick" aria-label="Choose a problem"></select>
+    </div>
+    <nav id="list" aria-label="Problems"></nav>
+  </aside>
+  <main>
+    <section id="info">
+      <h2 id="pn">Loading…</h2>
+      <div id="meta"></div>
+      <div id="desc"></div>
+      <button id="ansBtn">Show answer</button>
+      <div id="ans" hidden></div>
+    </section>
+    <section id="work">
+      <div class="tools">
+        <button id="run">Run tests</button>
+        <button id="reset">Reset code</button>
+        <span class="k">Ctrl/Cmd + Enter runs the tests</span>
+      </div>
+      <div id="editor"><p class="loading">Loading the editor…</p></div>
+      <div id="results"></div>
+    </section>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script>
+// Problems 1-15. Each test is [args, expected].
+// cmp: "exact" (default), "sort" (any order at the top level), "groups" (any order inside and outside).
+const PROBLEMS_A = [
+{
+  lc: 1, slug: "two-sum", title: "Two Sum", diff: "Easy", pattern: "Arrays & Hashing",
+  fn: "twoSum", params: "nums: number[], target: number", ret: "number[]", def: "[]",
+  desc: [
+    "You're given an array of integers `nums` and an integer `target`. Return the indices of the two numbers that add up to `target`.",
+    "Every input has exactly one valid pair, and you can't use the same element twice. The two indices can come back in either order."
+  ],
+  ex: [
+    ["nums = [2,7,11,15], target = 9", "[0,1]", "nums[0] + nums[1] = 2 + 7 = 9"],
+    ["nums = [3,2,4], target = 6", "[1,2]"],
+    ["nums = [3,3], target = 6", "[0,1]"]
+  ],
+  cons: ["2 <= nums.length <= 10^4", "-10^9 <= nums[i], target <= 10^9", "Exactly one answer exists."],
+  cmp: "sort",
+  tests: [
+    [[[2,7,11,15], 9], [0,1]],
+    [[[3,2,4], 6], [1,2]],
+    [[[3,3], 6], [0,1]],
+    [[[-1,-2,-3,-4,-5], -8], [2,4]],
+    [[[0,4,3,0], 0], [0,3]],
+    [[[1,5,9,13], 22], [2,3]],
+    [[[5,75,25], 100], [1,2]],
+    [[[-3,4,3,90], 0], [0,2]]
+  ],
+  time: "O(n)", space: "O(n)",
+  idea: "Walk the array once and keep a map from each value you've seen to its index. For each number, the partner you need is `target - num`. If that partner is already in the map, you've found the pair; otherwise store the current number and keep going.",
+  ans: `function twoSum(nums: number[], target: number): number[] {
+    const seen = new Map<number, number>(); // value -> index
+
+    for (let i = 0; i < nums.length; i++) {
+        const need = target - nums[i];
+        if (seen.has(need)) return [seen.get(need)!, i];
+        seen.set(nums[i], i);
+    }
+    return []; // never reached: the problem promises one answer
+}`
+},
+{
+  lc: 217, slug: "contains-duplicate", title: "Contains Duplicate", diff: "Easy", pattern: "Arrays & Hashing",
+  fn: "containsDuplicate", params: "nums: number[]", ret: "boolean", def: "false",
+  desc: [
+    "Given an integer array `nums`, return `true` if any value shows up at least twice, and `false` if every value is different."
+  ],
+  ex: [
+    ["nums = [1,2,3,1]", "true", "1 appears twice"],
+    ["nums = [1,2,3,4]", "false"],
+    ["nums = [1,1,1,3,3,4,3,2,4,2]", "true"]
+  ],
+  cons: ["1 <= nums.length <= 10^5", "-10^9 <= nums[i] <= 10^9"],
+  tests: [
+    [[[1,2,3,1]], true],
+    [[[1,2,3,4]], false],
+    [[[1,1,1,3,3,4,3,2,4,2]], true],
+    [[[7]], false],
+    [[[-1,-1]], true],
+    [[[0,1,-1,2,-2]], false],
+    [[[1,2,3,4,5,6,7,8,9,1]], true],
+    [[[100000,-100000]], false]
+  ],
+  time: "O(n)", space: "O(n)",
+  idea: "Put each number into a `Set` as you go. If a number is already in the set before you add it, you've found a duplicate. Sorting and checking neighbours also works in O(n log n) with less memory.",
+  ans: `function containsDuplicate(nums: number[]): boolean {
+    const seen = new Set<number>();
+    for (const n of nums) {
+        if (seen.has(n)) return true;
+        seen.add(n);
+    }
+    return false;
+}`
+},
+{
+  lc: 242, slug: "valid-anagram", title: "Valid Anagram", diff: "Easy", pattern: "Arrays & Hashing",
+  fn: "isAnagram", params: "s: string, t: string", ret: "boolean", def: "false",
+  desc: [
+    "Given two strings `s` and `t`, return `true` if `t` is an anagram of `s`: it uses exactly the same letters, each the same number of times, in any order."
+  ],
+  ex: [
+    ["s = \"anagram\", t = \"nagaram\"", "true"],
+    ["s = \"rat\", t = \"car\"", "false"]
+  ],
+  cons: ["1 <= s.length, t.length <= 5 * 10^4", "s and t contain only lowercase English letters."],
+  tests: [
+    [["anagram", "nagaram"], true],
+    [["rat", "car"], false],
+    [["a", "ab"], false],
+    [["aab", "abb"], false],
+    [["listen", "silent"], true],
+    [["x", "x"], true],
+    [["abc", "cba"], true],
+    [["ab", "a"], false],
+    [["aacc", "ccac"], false]
+  ],
+  time: "O(n)", space: "O(1), at most 26 letters",
+  idea: "Anagrams have identical letter counts. Count the letters of `s`, then use them up with `t`. If the lengths match and no count ever drops below zero, every count ends at zero.",
+  ans: `function isAnagram(s: string, t: string): boolean {
+    if (s.length !== t.length) return false;
+
+    const counts = new Map<string, number>();
+    for (const ch of s) counts.set(ch, (counts.get(ch) ?? 0) + 1);
+
+    for (const ch of t) {
+        const c = counts.get(ch);
+        if (!c) return false;      // letter missing or already used up
+        counts.set(ch, c - 1);
+    }
+    return true;
+}`
+},
+{
+  lc: 49, slug: "group-anagrams", title: "Group Anagrams", diff: "Medium", pattern: "Arrays & Hashing",
+  fn: "groupAnagrams", params: "strs: string[]", ret: "string[][]", def: "[]",
+  desc: [
+    "Given an array of strings `strs`, group the words that are anagrams of each other.",
+    "The groups, and the words inside each group, can be returned in any order."
+  ],
+  ex: [
+    ["strs = [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]", "[[\"bat\"],[\"nat\",\"tan\"],[\"ate\",\"eat\",\"tea\"]]"],
+    ["strs = [\"\"]", "[[\"\"]]"],
+    ["strs = [\"a\"]", "[[\"a\"]]"]
+  ],
+  cons: ["1 <= strs.length <= 10^4", "0 <= strs[i].length <= 100", "Only lowercase English letters."],
+  cmp: "groups",
+  tests: [
+    [[["eat","tea","tan","ate","nat","bat"]], [["bat"],["nat","tan"],["ate","eat","tea"]]],
+    [[[""]], [[""]]],
+    [[["a"]], [["a"]]],
+    [[["abc","def","ghi"]], [["abc"],["def"],["ghi"]]],
+    [[["abc","bca","cab"]], [["abc","bca","cab"]]],
+    [[["a","a","b"]], [["a","a"],["b"]]],
+    [[["",""]], [["",""]]],
+    [[["ab","ba","abc","cab","x"]], [["ab","ba"],["abc","cab"],["x"]]],
+    [[["ddddddddddg","dgggggggggg"]], [["ddddddddddg"],["dgggggggggg"]]]
+  ],
+  time: "O(n · k log k), k = longest word", space: "O(n · k)",
+  idea: "Give every word a key that all its anagrams share: its letters sorted (\"tea\" becomes \"aet\"). Use a `Map` from key to a list of words, push each word into its key's list, and return the map's values.",
+  ans: `function groupAnagrams(strs: string[]): string[][] {
+    const groups = new Map<string, string[]>();
+
+    for (const word of strs) {
+        const key = [...word].sort().join("");  // "tea" -> "aet"
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key)!.push(word);
+    }
+    return [...groups.values()];
+}`
+},
+{
+  lc: 347, slug: "top-k-frequent-elements", title: "Top K Frequent Elements", diff: "Medium", pattern: "Arrays & Hashing",
+  fn: "topKFrequent", params: "nums: number[], k: number", ret: "number[]", def: "[]",
+  desc: [
+    "Given an integer array `nums` and an integer `k`, return the `k` values that appear most often. You can return them in any order.",
+    "The answer is guaranteed to be unique. Try to beat O(n log n)."
+  ],
+  ex: [
+    ["nums = [1,1,1,2,2,3], k = 2", "[1,2]"],
+    ["nums = [1], k = 1", "[1]"]
+  ],
+  cons: ["1 <= nums.length <= 10^5", "-10^4 <= nums[i] <= 10^4", "k is between 1 and the number of distinct values."],
+  cmp: "sort",
+  tests: [
+    [[[1,1,1,2,2,3], 2], [1,2]],
+    [[[1], 1], [1]],
+    [[[4,4,4,5,5,6,6,6,6], 1], [6]],
+    [[[1,2], 2], [1,2]],
+    [[[-1,-1,2,2,2,3], 2], [2,-1]],
+    [[[5,3,1,1,1,3,73,1], 1], [1]],
+    [[[1,2,2,3,3,3,4,4,4,4], 3], [4,3,2]]
+  ],
+  time: "O(n)", space: "O(n)",
+  idea: "Count every value with a map. Then use bucket sort: make an array where index `f` holds the values that appear exactly `f` times. Walk the buckets from the highest frequency down and collect values until you have `k`.",
+  ans: `function topKFrequent(nums: number[], k: number): number[] {
+    const count = new Map<number, number>();
+    for (const n of nums) count.set(n, (count.get(n) ?? 0) + 1);
+
+    // buckets[f] = values that appear exactly f times
+    const buckets: number[][] = Array.from({ length: nums.length + 1 }, () => []);
+    for (const [value, freq] of count) buckets[freq].push(value);
+
+    const result: number[] = [];
+    for (let f = buckets.length - 1; f > 0 && result.length < k; f--) {
+        result.push(...buckets[f]);
+    }
+    return result.slice(0, k);
+}`
+},
+{
+  lc: 238, slug: "product-of-array-except-self", title: "Product of Array Except Self", diff: "Medium", pattern: "Arrays & Hashing",
+  fn: "productExceptSelf", params: "nums: number[]", ret: "number[]", def: "[]",
+  desc: [
+    "Given an integer array `nums`, return an array `answer` where `answer[i]` is the product of every element of `nums` except `nums[i]`.",
+    "Do it in O(n) time without using division."
+  ],
+  ex: [
+    ["nums = [1,2,3,4]", "[24,12,8,6]"],
+    ["nums = [-1,1,0,-3,3]", "[0,0,9,0,0]"]
+  ],
+  cons: ["2 <= nums.length <= 10^5", "-30 <= nums[i] <= 30", "Every product fits in a 32-bit integer."],
+  tests: [
+    [[[1,2,3,4]], [24,12,8,6]],
+    [[[-1,1,0,-3,3]], [0,0,9,0,0]],
+    [[[2,3]], [3,2]],
+    [[[0,0]], [0,0]],
+    [[[5,0,2]], [0,10,0]],
+    [[[1,1,1,1]], [1,1,1,1]],
+    [[[-2,-3,4]], [-12,-8,6]]
+  ],
+  time: "O(n)", space: "O(1) extra, not counting the output",
+  idea: "The answer at `i` is (product of everything to the left) times (product of everything to the right). Fill the output with left products in one pass, then sweep from the right keeping a running right product and multiply it in.",
+  ans: `function productExceptSelf(nums: number[]): number[] {
+    const n = nums.length;
+    const answer = new Array<number>(n).fill(1);
+
+    let left = 1;                      // product of nums[0..i-1]
+    for (let i = 0; i < n; i++) {
+        answer[i] = left;
+        left *= nums[i];
+    }
+
+    let right = 1;                     // product of nums[i+1..n-1]
+    for (let i = n - 1; i >= 0; i--) {
+        answer[i] *= right;
+        right *= nums[i];
+    }
+    return answer;
+}`
+},
+{
+  lc: 128, slug: "longest-consecutive-sequence", title: "Longest Consecutive Sequence", diff: "Medium", pattern: "Arrays & Hashing",
+  fn: "longestConsecutive", params: "nums: number[]", ret: "number", def: "0",
+  desc: [
+    "Given an unsorted integer array `nums`, return the length of the longest run of consecutive integers (like 1, 2, 3, 4) that can be built from its values.",
+    "The values don't have to be next to each other in the array. Aim for O(n)."
+  ],
+  ex: [
+    ["nums = [100,4,200,1,3,2]", "4", "the run is 1, 2, 3, 4"],
+    ["nums = [0,3,7,2,5,8,4,6,0,1]", "9"]
+  ],
+  cons: ["0 <= nums.length <= 10^5", "-10^9 <= nums[i] <= 10^9"],
+  tests: [
+    [[[100,4,200,1,3,2]], 4],
+    [[[0,3,7,2,5,8,4,6,0,1]], 9],
+    [[[]], 0],
+    [[[1,0,1,2]], 3],
+    [[[5]], 1],
+    [[[9,1,4,7,3,-1,0,5,8,-1,6]], 7],
+    [[[10,30,20]], 1],
+    [[[1,2,0,1]], 3]
+  ],
+  time: "O(n)", space: "O(n)",
+  idea: "Put every value in a `Set`. A number starts a run only if `num - 1` isn't in the set. From each start, count upward while `num + 1` is in the set. Each number is visited at most twice, so it's linear.",
+  ans: `function longestConsecutive(nums: number[]): number {
+    const set = new Set(nums);
+    let best = 0;
+
+    for (const n of set) {
+        if (set.has(n - 1)) continue;   // not the start of a run
+        let length = 1;
+        while (set.has(n + length)) length++;
+        best = Math.max(best, length);
+    }
+    return best;
+}`
+},
+{
+  lc: 53, slug: "maximum-subarray", title: "Maximum Subarray", diff: "Medium", pattern: "Arrays & Hashing",
+  fn: "maxSubArray", params: "nums: number[]", ret: "number", def: "0",
+  desc: [
+    "Given an integer array `nums`, find the contiguous subarray (at least one element) with the largest sum, and return that sum."
+  ],
+  ex: [
+    ["nums = [-2,1,-3,4,-1,2,1,-5,4]", "6", "[4,-1,2,1] sums to 6"],
+    ["nums = [1]", "1"],
+    ["nums = [5,4,-1,7,8]", "23"]
+  ],
+  cons: ["1 <= nums.length <= 10^5", "-10^4 <= nums[i] <= 10^4"],
+  tests: [
+    [[[-2,1,-3,4,-1,2,1,-5,4]], 6],
+    [[[1]], 1],
+    [[[5,4,-1,7,8]], 23],
+    [[[-3,-1,-2]], -1],
+    [[[-5]], -5],
+    [[[2,-1,2]], 3],
+    [[[1,-3,5,-2,9,-8,-6,4]], 12],
+    [[[0,0,0]], 0]
+  ],
+  time: "O(n)", space: "O(1)",
+  idea: "Kadane's algorithm. Keep the best sum of a subarray that ends at the current index: either extend the previous one or start fresh here, whichever is bigger. Track the best value you ever see.",
+  ans: `function maxSubArray(nums: number[]): number {
+    let current = nums[0];   // best sum ending at i
+    let best = nums[0];
+
+    for (let i = 1; i < nums.length; i++) {
+        current = Math.max(nums[i], current + nums[i]);
+        best = Math.max(best, current);
+    }
+    return best;
+}`
+},
+{
+  lc: 125, slug: "valid-palindrome", title: "Valid Palindrome", diff: "Easy", pattern: "Two Pointers",
+  fn: "isPalindrome", params: "s: string", ret: "boolean", def: "false",
+  desc: [
+    "Return `true` if `s` reads the same forward and backward after you lowercase it and drop every character that isn't a letter or a digit.",
+    "An empty string (after cleaning) counts as a palindrome."
+  ],
+  ex: [
+    ["s = \"A man, a plan, a canal: Panama\"", "true", "it becomes \"amanaplanacanalpanama\""],
+    ["s = \"race a car\"", "false"],
+    ["s = \" \"", "true"]
+  ],
+  cons: ["1 <= s.length <= 2 * 10^5", "s is printable ASCII."],
+  tests: [
+    [["A man, a plan, a canal: Panama"], true],
+    [["race a car"], false],
+    [[" "], true],
+    [["0P"], false],
+    [["ab_a"], true],
+    [["Madam"], true],
+    [[".,"], true],
+    [["a1b2b1a"], true],
+    [["12321"], true],
+    [["123"], false]
+  ],
+  time: "O(n)", space: "O(1)",
+  idea: "Put one pointer at each end. Skip anything that isn't a letter or digit, compare the two characters in lowercase, and move both pointers inward. Any mismatch means it isn't a palindrome.",
+  ans: `function isPalindrome(s: string): boolean {
+    const isAlnum = (c: string) => /[a-z0-9]/i.test(c);
+    let left = 0, right = s.length - 1;
+
+    while (left < right) {
+        if (!isAlnum(s[left])) { left++; continue; }
+        if (!isAlnum(s[right])) { right--; continue; }
+        if (s[left].toLowerCase() !== s[right].toLowerCase()) return false;
+        left++;
+        right--;
+    }
+    return true;
+}`
+},
+{
+  lc: 15, slug: "3sum", title: "3Sum", diff: "Medium", pattern: "Two Pointers",
+  fn: "threeSum", params: "nums: number[]", ret: "number[][]", def: "[]",
+  desc: [
+    "Given an integer array `nums`, return every triplet `[a, b, c]` of values at three different positions where `a + b + c == 0`.",
+    "Don't return the same triplet twice. The triplets, and the numbers inside each one, can be in any order."
+  ],
+  ex: [
+    ["nums = [-1,0,1,2,-1,-4]", "[[-1,-1,2],[-1,0,1]]"],
+    ["nums = [0,1,1]", "[]"],
+    ["nums = [0,0,0]", "[[0,0,0]]"]
+  ],
+  cons: ["3 <= nums.length <= 3000", "-10^5 <= nums[i] <= 10^5"],
+  cmp: "groups",
+  tests: [
+    [[[-1,0,1,2,-1,-4]], [[-1,-1,2],[-1,0,1]]],
+    [[[0,1,1]], []],
+    [[[0,0,0]], [[0,0,0]]],
+    [[[0,0,0,0]], [[0,0,0]]],
+    [[[-2,0,1,1,2]], [[-2,0,2],[-2,1,1]]],
+    [[[1,2,-2,-1]], []],
+    [[[3,0,-2,-1,1,2]], [[-2,-1,3],[-2,0,2],[-1,0,1]]]
+  ],
+  time: "O(n²)", space: "O(1) extra, apart from sorting",
+  idea: "Sort first. Fix each number as the first of the triplet (skipping repeats), then solve Two Sum on the rest with two pointers: move the left one up if the sum is too small and the right one down if it's too big. After a hit, skip repeated values on both sides.",
+  ans: `function threeSum(nums: number[]): number[][] {
+    nums.sort((a, b) => a - b);
+    const result: number[][] = [];
+
+    for (let i = 0; i < nums.length - 2; i++) {
+        if (i > 0 && nums[i] === nums[i - 1]) continue;   // same first number again
+        let lo = i + 1, hi = nums.length - 1;
+
+        while (lo < hi) {
+            const sum = nums[i] + nums[lo] + nums[hi];
+            if (sum < 0) lo++;
+            else if (sum > 0) hi--;
+            else {
+                result.push([nums[i], nums[lo], nums[hi]]);
+                lo++;
+                hi--;
+                while (lo < hi && nums[lo] === nums[lo - 1]) lo++;
+                while (lo < hi && nums[hi] === nums[hi + 1]) hi--;
+            }
+        }
+    }
+    return result;
+}`
+},
+{
+  lc: 11, slug: "container-with-most-water", title: "Container With Most Water", diff: "Medium", pattern: "Two Pointers",
+  fn: "maxArea", params: "height: number[]", ret: "number", def: "0",
+  desc: [
+    "`height[i]` is the height of a vertical line standing at position `i`. Choose two lines that, together with the x-axis, hold the most water.",
+    "The water is as high as the shorter line and as wide as the distance between them. Return that largest amount."
+  ],
+  ex: [
+    ["height = [1,8,6,2,5,4,8,3,7]", "49", "lines at index 1 and 8: min(8,7) × 7 = 49"],
+    ["height = [1,1]", "1"]
+  ],
+  cons: ["2 <= height.length <= 10^5", "0 <= height[i] <= 10^4"],
+  tests: [
+    [[[1,8,6,2,5,4,8,3,7]], 49],
+    [[[1,1]], 1],
+    [[[4,3,2,1,4]], 16],
+    [[[1,2,1]], 2],
+    [[[1,2,4,3]], 4],
+    [[[2,3,4,5,18,17,6]], 17],
+    [[[0,0]], 0]
+  ],
+  time: "O(n)", space: "O(1)",
+  idea: "Start with the widest pair: one pointer at each end. The shorter line limits the water, and moving the taller one inward can never help, so always move the pointer at the shorter line. Track the best area as you go.",
+  ans: `function maxArea(height: number[]): number {
+    let left = 0, right = height.length - 1, best = 0;
+
+    while (left < right) {
+        const water = Math.min(height[left], height[right]) * (right - left);
+        best = Math.max(best, water);
+        if (height[left] < height[right]) left++;
+        else right--;
+    }
+    return best;
+}`
+},
+{
+  lc: 121, slug: "best-time-to-buy-and-sell-stock", title: "Best Time to Buy and Sell Stock", diff: "Easy", pattern: "Sliding Window",
+  fn: "maxProfit", params: "prices: number[]", ret: "number", def: "0",
+  desc: [
+    "`prices[i]` is a stock's price on day `i`. Pick one day to buy and a later day to sell.",
+    "Return the biggest profit you can make, or `0` if no trade makes money."
+  ],
+  ex: [
+    ["prices = [7,1,5,3,6,4]", "5", "buy at 1 on day 1, sell at 6 on day 4"],
+    ["prices = [7,6,4,3,1]", "0"]
+  ],
+  cons: ["1 <= prices.length <= 10^5", "0 <= prices[i] <= 10^4"],
+  tests: [
+    [[[7,1,5,3,6,4]], 5],
+    [[[7,6,4,3,1]], 0],
+    [[[1]], 0],
+    [[[2,4,1]], 2],
+    [[[3,2,6,5,0,3]], 4],
+    [[[1,2]], 1],
+    [[[2,1,2,1,0,1,2]], 2]
+  ],
+  time: "O(n)", space: "O(1)",
+  idea: "Walk through the days keeping the lowest price seen so far. Each day, the best you could do by selling today is today's price minus that lowest price. Keep the largest such profit.",
+  ans: `function maxProfit(prices: number[]): number {
+    let lowest = Infinity, best = 0;
+
+    for (const price of prices) {
+        lowest = Math.min(lowest, price);
+        best = Math.max(best, price - lowest);
+    }
+    return best;
+}`
+},
+{
+  lc: 3, slug: "longest-substring-without-repeating-characters", title: "Longest Substring Without Repeating Characters", diff: "Medium", pattern: "Sliding Window",
+  fn: "lengthOfLongestSubstring", params: "s: string", ret: "number", def: "0",
+  desc: [
+    "Given a string `s`, return the length of the longest substring (a contiguous piece) in which no character appears twice."
+  ],
+  ex: [
+    ["s = \"abcabcbb\"", "3", "\"abc\""],
+    ["s = \"bbbbb\"", "1"],
+    ["s = \"pwwkew\"", "3", "\"wke\"; \"pwke\" doesn't count because it isn't contiguous"]
+  ],
+  cons: ["0 <= s.length <= 5 * 10^4", "s has letters, digits, symbols and spaces."],
+  tests: [
+    [["abcabcbb"], 3],
+    [["bbbbb"], 1],
+    [["pwwkew"], 3],
+    [[""], 0],
+    [[" "], 1],
+    [["dvdf"], 3],
+    [["abba"], 2],
+    [["au"], 2],
+    [["tmmzuxt"], 5]
+  ],
+  time: "O(n)", space: "O(k), k = distinct characters",
+  idea: "Slide a window over the string. Remember the last index where each character appeared. When the next character already appears inside the window, jump the window's left edge just past that earlier copy. The window never holds a repeat, so track its largest size.",
+  ans: `function lengthOfLongestSubstring(s: string): number {
+    const lastSeen = new Map<string, number>();
+    let start = 0, best = 0;
+
+    for (let i = 0; i < s.length; i++) {
+        const prev = lastSeen.get(s[i]);
+        if (prev !== undefined && prev >= start) start = prev + 1;
+        lastSeen.set(s[i], i);
+        best = Math.max(best, i - start + 1);
+    }
+    return best;
+}`
+},
+{
+  lc: 20, slug: "valid-parentheses", title: "Valid Parentheses", diff: "Easy", pattern: "Stack",
+  fn: "isValid", params: "s: string", ret: "boolean", def: "false",
+  desc: [
+    "Given a string `s` made only of the characters `(`, `)`, `[`, `]`, `{` and `}`, return `true` if every opening bracket is closed by the same type of bracket, in the correct order."
+  ],
+  ex: [
+    ["s = \"()[]{}\"", "true"],
+    ["s = \"(]\"", "false"],
+    ["s = \"([])\"", "true"]
+  ],
+  cons: ["1 <= s.length <= 10^4", "s contains only ()[]{}"],
+  tests: [
+    [["()"], true],
+    [["()[]{}"], true],
+    [["(]"], false],
+    [["([])"], true],
+    [["([)]"], false],
+    [["{[]}"], true],
+    [["("], false],
+    [[")"], false],
+    [["(("], false],
+    [["){"], false],
+    [["[({})]()"], true]
+  ],
+  time: "O(n)", space: "O(n)",
+  idea: "Push each opening bracket onto a stack. On a closing bracket, the top of the stack must be its matching opener; pop it, or fail if it doesn't match or the stack is empty. At the end the stack must be empty.",
+  ans: `function isValid(s: string): boolean {
+    const pairs: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
+    const stack: string[] = [];
+
+    for (const ch of s) {
+        if (ch in pairs) {
+            if (stack.pop() !== pairs[ch]) return false;
+        } else {
+            stack.push(ch);
+        }
+    }
+    return stack.length === 0;
+}`
+},
+{
+  lc: 33, slug: "search-in-rotated-sorted-array", title: "Search in Rotated Sorted Array", diff: "Medium", pattern: "Binary Search",
+  fn: "search", params: "nums: number[], target: number", ret: "number", def: "-1",
+  desc: [
+    "A sorted array of distinct integers was rotated at an unknown point, so `[0,1,2,4,5,6,7]` might now be `[4,5,6,7,0,1,2]`.",
+    "Return the index of `target` in `nums`, or `-1` if it isn't there. Your solution must run in O(log n)."
+  ],
+  ex: [
+    ["nums = [4,5,6,7,0,1,2], target = 0", "4"],
+    ["nums = [4,5,6,7,0,1,2], target = 3", "-1"],
+    ["nums = [1], target = 0", "-1"]
+  ],
+  cons: ["1 <= nums.length <= 5000", "All values are distinct.", "nums was sorted ascending, then possibly rotated."],
+  tests: [
+    [[[4,5,6,7,0,1,2], 0], 4],
+    [[[4,5,6,7,0,1,2], 3], -1],
+    [[[1], 0], -1],
+    [[[1], 1], 0],
+    [[[3,1], 1], 1],
+    [[[5,1,3], 5], 0],
+    [[[1,3,5], 5], 2],
+    [[[6,7,8,1,2,3,4,5], 8], 2],
+    [[[6,7,8,1,2,3,4,5], 4], 6]
+  ],
+  time: "O(log n)", space: "O(1)",
+  idea: "Binary search still works because at least one half around `mid` is always properly sorted. Check which half is sorted, then check whether the target falls inside that half's range. If it does, search there; otherwise search the other half.",
+  ans: `function search(nums: number[], target: number): number {
+    let lo = 0, hi = nums.length - 1;
+
+    while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (nums[mid] === target) return mid;
+
+        if (nums[lo] <= nums[mid]) {
+            // left half [lo..mid] is sorted
+            if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;
+            else lo = mid + 1;
+        } else {
+            // right half [mid..hi] is sorted
+            if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;
+            else hi = mid - 1;
+        }
+    }
+    return -1;
+}`
+}
+];
+
+// Problems 16-30.
+// args: how each argument is built before your function gets it ("list" = ListNode, "tree" = TreeNode).
+// out: how your return value is turned back into plain data for comparing.
+// adapter "cycle": the test gives [values, pos] and your function gets a list whose tail links back to index pos.
+const LIST_NOTE = [
+  "ListNode is already defined for you (you don't need to write it):",
+  "  class ListNode { val: number; next: ListNode | null }",
+  "  new ListNode(val?, next?)"
+];
+const TREE_NOTE = [
+  "TreeNode is already defined for you (you don't need to write it):",
+  "  class TreeNode { val: number; left: TreeNode | null; right: TreeNode | null }",
+  "  new TreeNode(val?, left?, right?)",
+  "Trees in the examples are written level by level, with null for a missing child."
+];
+
+const PROBLEMS_B = [
+{
+  lc: 206, slug: "reverse-linked-list", title: "Reverse Linked List", diff: "Easy", pattern: "Linked List",
+  fn: "reverseList", params: "head: ListNode | null", ret: "ListNode | null", def: "null",
+  note: LIST_NOTE, args: ["list"], out: "list",
+  desc: [
+    "Given the `head` of a singly linked list, reverse the list and return the new head."
+  ],
+  ex: [
+    ["head = [1,2,3,4,5]", "[5,4,3,2,1]"],
+    ["head = [1,2]", "[2,1]"],
+    ["head = []", "[]"]
+  ],
+  cons: ["0 <= number of nodes <= 5000", "-5000 <= Node.val <= 5000"],
+  tests: [
+    [[[1,2,3,4,5]], [5,4,3,2,1]],
+    [[[1,2]], [2,1]],
+    [[[]], []],
+    [[[7]], [7]],
+    [[[1,1,2]], [2,1,1]]
+  ],
+  time: "O(n)", space: "O(1)",
+  idea: "Walk the list once with two references: `prev` (the part already reversed) and `curr`. For each node, remember its `next`, point it back at `prev`, then step both forward. When `curr` runs out, `prev` is the new head.",
+  ans: `function reverseList(head: ListNode | null): ListNode | null {
+    let prev: ListNode | null = null;
+    let curr = head;
+
+    while (curr) {
+        const next = curr.next;  // remember the rest of the list
+        curr.next = prev;        // flip this node's pointer
+        prev = curr;
+        curr = next;
+    }
+    return prev;
+}`
+},
+{
+  lc: 21, slug: "merge-two-sorted-lists", title: "Merge Two Sorted Lists", diff: "Easy", pattern: "Linked List",
+  fn: "mergeTwoLists", params: "list1: ListNode | null, list2: ListNode | null", ret: "ListNode | null", def: "null",
+  note: LIST_NOTE, args: ["list", "list"], out: "list",
+  desc: [
+    "You get the heads of two linked lists, each sorted in ascending order. Merge them into one sorted list by linking their nodes together, and return its head."
+  ],
+  ex: [
+    ["list1 = [1,2,4], list2 = [1,3,4]", "[1,1,2,3,4,4]"],
+    ["list1 = [], list2 = []", "[]"],
+    ["list1 = [], list2 = [0]", "[0]"]
+  ],
+  cons: ["0 <= nodes in each list <= 50", "-100 <= Node.val <= 100", "Both lists are sorted ascending."],
+  tests: [
+    [[[1,2,4], [1,3,4]], [1,1,2,3,4,4]],
+    [[[], []], []],
+    [[[], [0]], [0]],
+    [[[5], [1,2,3]], [1,2,3,5]],
+    [[[1,3,5], [2,4,6]], [1,2,3,4,5,6]],
+    [[[-3,0], [-2,10]], [-3,-2,0,10]]
+  ],
+  time: "O(n + m)", space: "O(1)",
+  idea: "Start from a dummy node so you never have to special-case the head. Repeatedly attach the smaller of the two front nodes and advance that list. When one list runs out, attach the rest of the other.",
+  ans: `function mergeTwoLists(list1: ListNode | null, list2: ListNode | null): ListNode | null {
+    const dummy = new ListNode();
+    let tail = dummy;
+
+    while (list1 && list2) {
+        if (list1.val <= list2.val) {
+            tail.next = list1;
+            list1 = list1.next;
+        } else {
+            tail.next = list2;
+            list2 = list2.next;
+        }
+        tail = tail.next;
+    }
+    tail.next = list1 ?? list2;   // whatever is left is already sorted
+    return dummy.next;
+}`
+},
+{
+  lc: 141, slug: "linked-list-cycle", title: "Linked List Cycle", diff: "Easy", pattern: "Linked List",
+  fn: "hasCycle", params: "head: ListNode | null", ret: "boolean", def: "false",
+  note: LIST_NOTE, adapter: "cycle", inNames: ["head", "pos"],
+  desc: [
+    "Given the `head` of a linked list, return `true` if some node's `next` pointer leads back to an earlier node, forming a cycle.",
+    "In the examples, `pos` is the index the last node links back to (`-1` means no cycle). Your function only receives `head`. Bonus: use O(1) extra memory."
+  ],
+  ex: [
+    ["head = [3,2,0,-4], pos = 1", "true", "the last node links back to the node at index 1"],
+    ["head = [1,2], pos = 0", "true"],
+    ["head = [1], pos = -1", "false"]
+  ],
+  cons: ["0 <= number of nodes <= 10^4", "-10^5 <= Node.val <= 10^5"],
+  tests: [
+    [[[3,2,0,-4], 1], true],
+    [[[1,2], 0], true],
+    [[[1], -1], false],
+    [[[], -1], false],
+    [[[1,2,3,4,5], -1], false],
+    [[[1], 0], true],
+    [[[1,2,3,4,5,6], 5], true]
+  ],
+  time: "O(n)", space: "O(1)",
+  idea: "Floyd's tortoise and hare: move `slow` one step and `fast` two steps at a time. Without a cycle, `fast` reaches the end. With one, `fast` laps `slow` and the two meet.",
+  ans: `function hasCycle(head: ListNode | null): boolean {
+    let slow = head, fast = head;
+
+    while (fast && fast.next) {
+        slow = slow!.next;
+        fast = fast.next.next;
+        if (slow === fast) return true;
+    }
+    return false;
+}`
+},
+{
+  lc: 19, slug: "remove-nth-node-from-end-of-list", title: "Remove Nth Node From End of List", diff: "Medium", pattern: "Linked List",
+  fn: "removeNthFromEnd", params: "head: ListNode | null, n: number", ret: "ListNode | null", def: "null",
+  note: LIST_NOTE, args: ["list", ""], out: "list",
+  desc: [
+    "Given the `head` of a linked list, remove the `n`th node counting from the end, and return the head.",
+    "Try to do it in a single pass."
+  ],
+  ex: [
+    ["head = [1,2,3,4,5], n = 2", "[1,2,3,5]"],
+    ["head = [1], n = 1", "[]"],
+    ["head = [1,2], n = 1", "[1]"]
+  ],
+  cons: ["1 <= number of nodes <= 30", "1 <= n <= number of nodes"],
+  tests: [
+    [[[1,2,3,4,5], 2], [1,2,3,5]],
+    [[[1], 1], []],
+    [[[1,2], 1], [1]],
+    [[[1,2], 2], [2]],
+    [[[1,2,3], 3], [2,3]],
+    [[[10,20,30,40], 1], [10,20,30]]
+  ],
+  time: "O(n)", space: "O(1)",
+  idea: "Use two pointers with a gap of `n` nodes between them, both starting at a dummy node before the head. Move them together until the front one hits the last node; the back one now sits just before the node to remove, so skip over it.",
+  ans: `function removeNthFromEnd(head: ListNode | null, n: number): ListNode | null {
+    const dummy = new ListNode(0, head);
+    let front: ListNode = dummy, back: ListNode = dummy;
+
+    for (let i = 0; i < n; i++) front = front.next!;   // open a gap of n
+    while (front.next) {
+        front = front.next;
+        back = back.next!;
+    }
+    back.next = back.next!.next;   // skip the nth node from the end
+    return dummy.next;
+}`
+},
+{
+  lc: 226, slug: "invert-binary-tree", title: "Invert Binary Tree", diff: "Easy", pattern: "Trees",
+  fn: "invertTree", params: "root: TreeNode | null", ret: "TreeNode | null", def: "null",
+  note: TREE_NOTE, args: ["tree"], out: "tree",
+  desc: [
+    "Given the `root` of a binary tree, mirror it by swapping every node's left and right children, and return the root."
+  ],
+  ex: [
+    ["root = [4,2,7,1,3,6,9]", "[4,7,2,9,6,3,1]"],
+    ["root = [2,1,3]", "[2,3,1]"],
+    ["root = []", "[]"]
+  ],
+  cons: ["0 <= number of nodes <= 100", "-100 <= Node.val <= 100"],
+  tests: [
+    [[[4,2,7,1,3,6,9]], [4,7,2,9,6,3,1]],
+    [[[2,1,3]], [2,3,1]],
+    [[[]], []],
+    [[[1]], [1]],
+    [[[1,2]], [1,null,2]],
+    [[[1,null,2]], [1,2]],
+    [[[1,2,3,4,null,null,5]], [1,3,2,5,null,null,4]]
+  ],
+  time: "O(n)", space: "O(h), h = tree height (recursion)",
+  idea: "Recursion: an empty tree stays empty. Otherwise invert the left and right subtrees, then swap them. Every node is visited once.",
+  ans: `function invertTree(root: TreeNode | null): TreeNode | null {
+    if (!root) return null;
+    const left = invertTree(root.left);
+    const right = invertTree(root.right);
+    root.left = right;
+    root.right = left;
+    return root;
+}`
+},
+{
+  lc: 104, slug: "maximum-depth-of-binary-tree", title: "Maximum Depth of Binary Tree", diff: "Easy", pattern: "Trees",
+  fn: "maxDepth", params: "root: TreeNode | null", ret: "number", def: "0",
+  note: TREE_NOTE, args: ["tree"],
+  desc: [
+    "Given the `root` of a binary tree, return its maximum depth: the number of nodes on the longest path from the root down to a leaf."
+  ],
+  ex: [
+    ["root = [3,9,20,null,null,15,7]", "3"],
+    ["root = [1,null,2]", "2"]
+  ],
+  cons: ["0 <= number of nodes <= 10^4", "-100 <= Node.val <= 100"],
+  tests: [
+    [[[3,9,20,null,null,15,7]], 3],
+    [[[1,null,2]], 2],
+    [[[]], 0],
+    [[[0]], 1],
+    [[[1,2,3,4,null,null,5,6]], 4],
+    [[[1,2,null,3,null,4,null,5]], 5]
+  ],
+  time: "O(n)", space: "O(h)",
+  idea: "The depth of a tree is 1 (for the root) plus the larger depth of its two subtrees. An empty tree has depth 0.",
+  ans: `function maxDepth(root: TreeNode | null): number {
+    if (!root) return 0;
+    return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+}`
+},
+{
+  lc: 102, slug: "binary-tree-level-order-traversal", title: "Binary Tree Level Order Traversal", diff: "Medium", pattern: "Trees",
+  fn: "levelOrder", params: "root: TreeNode | null", ret: "number[][]", def: "[]",
+  note: TREE_NOTE, args: ["tree"],
+  desc: [
+    "Given the `root` of a binary tree, return its values level by level: one list per level, each read from left to right."
+  ],
+  ex: [
+    ["root = [3,9,20,null,null,15,7]", "[[3],[9,20],[15,7]]"],
+    ["root = [1]", "[[1]]"],
+    ["root = []", "[]"]
+  ],
+  cons: ["0 <= number of nodes <= 2000", "-1000 <= Node.val <= 1000"],
+  tests: [
+    [[[3,9,20,null,null,15,7]], [[3],[9,20],[15,7]]],
+    [[[1]], [[1]]],
+    [[[]], []],
+    [[[1,2,3,4,null,null,5]], [[1],[2,3],[4,5]]],
+    [[[1,null,2,null,3]], [[1],[2],[3]]]
+  ],
+  time: "O(n)", space: "O(n)",
+  idea: "Breadth-first search with a queue. At the start of each round, the queue holds exactly one level: take that many nodes off, record their values, and add their children for the next round.",
+  ans: `function levelOrder(root: TreeNode | null): number[][] {
+    const result: number[][] = [];
+    let level: TreeNode[] = root ? [root] : [];
+
+    while (level.length > 0) {
+        result.push(level.map(node => node.val));
+        const next: TreeNode[] = [];
+        for (const node of level) {
+            if (node.left) next.push(node.left);
+            if (node.right) next.push(node.right);
+        }
+        level = next;
+    }
+    return result;
+}`
+},
+{
+  lc: 98, slug: "validate-binary-search-tree", title: "Validate Binary Search Tree", diff: "Medium", pattern: "Trees",
+  fn: "isValidBST", params: "root: TreeNode | null", ret: "boolean", def: "false",
+  note: TREE_NOTE, args: ["tree"],
+  desc: [
+    "Given the `root` of a binary tree, return `true` if it's a valid binary search tree.",
+    "In a valid BST, every value in a node's left subtree is strictly smaller than the node, every value in its right subtree is strictly larger, and both subtrees are valid BSTs too."
+  ],
+  ex: [
+    ["root = [2,1,3]", "true"],
+    ["root = [5,1,4,null,null,3,6]", "false", "4 is in 5's right subtree but is smaller than 5"]
+  ],
+  cons: ["1 <= number of nodes <= 10^4", "-2^31 <= Node.val <= 2^31 - 1"],
+  tests: [
+    [[[2,1,3]], true],
+    [[[5,1,4,null,null,3,6]], false],
+    [[[5,4,6,null,null,3,7]], false],
+    [[[2,2,2]], false],
+    [[[1]], true],
+    [[[0,-1]], true],
+    [[[10,5,15,null,null,6,20]], false],
+    [[[3,1,5,0,2,4,6]], true],
+    [[[2147483647]], true],
+    [[[1,1]], false]
+  ],
+  time: "O(n)", space: "O(h)",
+  idea: "Checking only a node against its direct children misses deeper mistakes. Instead pass down the allowed range: going left, the node's value becomes the new upper limit; going right, it becomes the new lower limit. Every value must fall strictly inside its range.",
+  ans: `function isValidBST(root: TreeNode | null): boolean {
+    function check(node: TreeNode | null, low: number, high: number): boolean {
+        if (!node) return true;
+        if (node.val <= low || node.val >= high) return false;
+        return check(node.left, low, node.val) && check(node.right, node.val, high);
+    }
+    return check(root, -Infinity, Infinity);
+}`
+},
+{
+  lc: 56, slug: "merge-intervals", title: "Merge Intervals", diff: "Medium", pattern: "Intervals",
+  fn: "merge", params: "intervals: number[][]", ret: "number[][]", def: "[]",
+  desc: [
+    "Given an array of intervals where `intervals[i] = [start, end]`, merge every group of overlapping intervals and return the resulting non-overlapping intervals.",
+    "Intervals that only touch, like `[1,4]` and `[4,5]`, count as overlapping. The result can be in any order."
+  ],
+  ex: [
+    ["intervals = [[1,3],[2,6],[8,10],[15,18]]", "[[1,6],[8,10],[15,18]]"],
+    ["intervals = [[1,4],[4,5]]", "[[1,5]]"]
+  ],
+  cons: ["1 <= intervals.length <= 10^4", "0 <= start <= end <= 10^4"],
+  cmp: "sort",
+  tests: [
+    [[[[1,3],[2,6],[8,10],[15,18]]], [[1,6],[8,10],[15,18]]],
+    [[[[1,4],[4,5]]], [[1,5]]],
+    [[[[1,4],[0,4]]], [[0,4]]],
+    [[[[1,4],[2,3]]], [[1,4]]],
+    [[[[1,4]]], [[1,4]]],
+    [[[[4,7],[1,4]]], [[1,7]]],
+    [[[[1,2],[3,4],[5,6]]], [[1,2],[3,4],[5,6]]],
+    [[[[2,3],[4,5],[6,7],[8,9],[1,10]]], [[1,10]]]
+  ],
+  time: "O(n log n)", space: "O(n)",
+  idea: "Sort by start. Then each interval either overlaps the last one you kept (its start is at most that one's end), in which case you stretch the kept interval's end, or it starts a new interval.",
+  ans: `function merge(intervals: number[][]): number[][] {
+    intervals.sort((a, b) => a[0] - b[0]);
+    const result: number[][] = [];
+
+    for (const [start, end] of intervals) {
+        const last = result[result.length - 1];
+        if (last && start <= last[1]) {
+            last[1] = Math.max(last[1], end);   // overlaps: extend
+        } else {
+            result.push([start, end]);          // gap: new interval
+        }
+    }
+    return result;
+}`
+},
+{
+  lc: 200, slug: "number-of-islands", title: "Number of Islands", diff: "Medium", pattern: "Graphs",
+  fn: "numIslands", params: "grid: string[][]", ret: "number", def: "0",
+  desc: [
+    "You get a grid where `\"1\"` is land and `\"0\"` is water. Return the number of islands.",
+    "An island is a group of land cells joined horizontally or vertically (not diagonally). Everything outside the grid is water."
+  ],
+  ex: [
+    ["grid = [[\"1\",\"1\",\"1\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"1\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"0\",\"0\"]]", "1"],
+    ["grid = [[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"1\",\"1\",\"0\",\"0\",\"0\"],[\"0\",\"0\",\"1\",\"0\",\"0\"],[\"0\",\"0\",\"0\",\"1\",\"1\"]]", "3"]
+  ],
+  cons: ["1 <= rows, cols <= 300", "grid[i][j] is \"0\" or \"1\""],
+  tests: [
+    [[[["1","1","1","1","0"],["1","1","0","1","0"],["1","1","0","0","0"],["0","0","0","0","0"]]], 1],
+    [[[["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]]], 3],
+    [[[["0"]]], 0],
+    [[[["1"]]], 1],
+    [[[["1","0","1"],["0","1","0"],["1","0","1"]]], 5],
+    [[[["1","1","1"],["0","1","0"],["1","1","1"]]], 1],
+    [[[["1","0","1","1","0","1","1"]]], 3]
+  ],
+  time: "O(rows × cols)", space: "O(rows × cols) worst case for the recursion",
+  idea: "Scan every cell. When you find land, count one island and flood it: a DFS that turns that cell and all connected land into water, so you never count it again.",
+  ans: `function numIslands(grid: string[][]): number {
+    const rows = grid.length, cols = grid[0].length;
+
+    function sink(r: number, c: number): void {
+        if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] !== "1") return;
+        grid[r][c] = "0";              // mark as visited
+        sink(r + 1, c);
+        sink(r - 1, c);
+        sink(r, c + 1);
+        sink(r, c - 1);
+    }
+
+    let islands = 0;
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (grid[r][c] === "1") {
+                islands++;
+                sink(r, c);
+            }
+        }
+    }
+    return islands;
+}`
+},
+{
+  lc: 207, slug: "course-schedule", title: "Course Schedule", diff: "Medium", pattern: "Graphs",
+  fn: "canFinish", params: "numCourses: number, prerequisites: number[][]", ret: "boolean", def: "false",
+  desc: [
+    "There are `numCourses` courses numbered `0` to `numCourses - 1`. Each pair `[a, b]` in `prerequisites` means you must take course `b` before course `a`.",
+    "Return `true` if you can finish every course. That's only impossible when the prerequisites form a cycle."
+  ],
+  ex: [
+    ["numCourses = 2, prerequisites = [[1,0]]", "true", "take 0, then 1"],
+    ["numCourses = 2, prerequisites = [[1,0],[0,1]]", "false", "each course needs the other first"]
+  ],
+  cons: ["1 <= numCourses <= 2000", "0 <= prerequisites.length <= 5000", "All pairs are unique."],
+  tests: [
+    [[2, [[1,0]]], true],
+    [[2, [[1,0],[0,1]]], false],
+    [[1, []], true],
+    [[3, [[1,0],[2,1]]], true],
+    [[3, [[0,1],[1,2],[2,0]]], false],
+    [[4, [[1,0],[2,0],[3,1],[3,2]]], true],
+    [[5, [[1,4],[2,4],[3,1],[3,2]]], true],
+    [[3, [[1,0],[1,2],[0,1]]], false]
+  ],
+  time: "O(V + E)", space: "O(V + E)",
+  idea: "Kahn's topological sort. Count how many prerequisites each course still waits on. Start with every course that waits on nothing, and each time you take one, lower the count of the courses that depend on it. If you manage to take all of them, there's no cycle.",
+  ans: `function canFinish(numCourses: number, prerequisites: number[][]): boolean {
+    const unlocks: number[][] = Array.from({ length: numCourses }, () => []);
+    const waitingOn = new Array<number>(numCourses).fill(0);
+
+    for (const [course, pre] of prerequisites) {
+        unlocks[pre].push(course);
+        waitingOn[course]++;
+    }
+
+    const ready: number[] = [];
+    for (let c = 0; c < numCourses; c++) if (waitingOn[c] === 0) ready.push(c);
+
+    let taken = 0;
+    while (ready.length > 0) {
+        const c = ready.pop()!;
+        taken++;
+        for (const next of unlocks[c]) {
+            if (--waitingOn[next] === 0) ready.push(next);
+        }
+    }
+    return taken === numCourses;
+}`
+},
+{
+  lc: 39, slug: "combination-sum", title: "Combination Sum", diff: "Medium", pattern: "Backtracking",
+  fn: "combinationSum", params: "candidates: number[], target: number", ret: "number[][]", def: "[]",
+  desc: [
+    "Given an array of distinct positive integers `candidates` and a `target`, return every unique combination of candidates that adds up to `target`.",
+    "You may use the same number as many times as you like. Two combinations are the same if they use the same numbers the same number of times. Any order is fine."
+  ],
+  ex: [
+    ["candidates = [2,3,6,7], target = 7", "[[2,2,3],[7]]"],
+    ["candidates = [2,3,5], target = 8", "[[2,2,2,2],[2,3,3],[3,5]]"],
+    ["candidates = [2], target = 1", "[]"]
+  ],
+  cons: ["1 <= candidates.length <= 30", "2 <= candidates[i] <= 40, all distinct", "1 <= target <= 40"],
+  cmp: "groups",
+  tests: [
+    [[[2,3,6,7], 7], [[2,2,3],[7]]],
+    [[[2,3,5], 8], [[2,2,2,2],[2,3,3],[3,5]]],
+    [[[2], 1], []],
+    [[[1], 2], [[1,1]]],
+    [[[8,7,4,3], 11], [[3,4,4],[3,8],[4,7]]],
+    [[[3,5,8], 11], [[3,3,5],[3,8]]],
+    [[[5], 5], [[5]]]
+  ],
+  time: "O(n^(t/m)) roughly, t = target, m = smallest candidate", space: "O(t/m) for the recursion",
+  idea: "Backtracking. Build a combination one number at a time, only ever choosing candidates at or after the current index, so the same combination is never built in two orders. Record it when the remaining target hits 0, and stop a branch when it goes below 0.",
+  ans: `function combinationSum(candidates: number[], target: number): number[][] {
+    const result: number[][] = [];
+    const combo: number[] = [];
+
+    function explore(start: number, remaining: number): void {
+        if (remaining === 0) {
+            result.push([...combo]);
+            return;
+        }
+        for (let i = start; i < candidates.length; i++) {
+            if (candidates[i] > remaining) continue;
+            combo.push(candidates[i]);
+            explore(i, remaining - candidates[i]);  // i, not i + 1: reuse allowed
+            combo.pop();
+        }
+    }
+
+    explore(0, target);
+    return result;
+}`
+},
+{
+  lc: 70, slug: "climbing-stairs", title: "Climbing Stairs", diff: "Easy", pattern: "Dynamic Programming",
+  fn: "climbStairs", params: "n: number", ret: "number", def: "0",
+  desc: [
+    "You're climbing a staircase with `n` steps. Each move climbs either 1 or 2 steps.",
+    "In how many distinct ways can you reach the top?"
+  ],
+  ex: [
+    ["n = 2", "2", "1+1 or 2"],
+    ["n = 3", "3", "1+1+1, 1+2 or 2+1"]
+  ],
+  cons: ["1 <= n <= 45"],
+  tests: [
+    [[1], 1],
+    [[2], 2],
+    [[3], 3],
+    [[4], 5],
+    [[5], 8],
+    [[10], 89],
+    [[20], 10946],
+    [[45], 1836311903]
+  ],
+  time: "O(n)", space: "O(1)",
+  idea: "Your last move onto step `n` came from step `n-1` or step `n-2`, so ways(n) = ways(n-1) + ways(n-2): the Fibonacci numbers. Build up from the bottom keeping only the last two values. Plain recursion without memoising is far too slow for n = 45.",
+  ans: `function climbStairs(n: number): number {
+    let oneBack = 1, twoBack = 1;   // ways(1), ways(0)
+
+    for (let i = 2; i <= n; i++) {
+        const ways = oneBack + twoBack;
+        twoBack = oneBack;
+        oneBack = ways;
+    }
+    return oneBack;
+}`
+},
+{
+  lc: 198, slug: "house-robber", title: "House Robber", diff: "Medium", pattern: "Dynamic Programming",
+  fn: "rob", params: "nums: number[]", ret: "number", def: "0",
+  desc: [
+    "Houses stand in a row and `nums[i]` is the money in house `i`. Robbing two houses that are next to each other sets off the alarm.",
+    "Return the most money you can take without robbing two neighbours."
+  ],
+  ex: [
+    ["nums = [1,2,3,1]", "4", "houses 0 and 2: 1 + 3"],
+    ["nums = [2,7,9,3,1]", "12", "houses 0, 2 and 4: 2 + 9 + 1"]
+  ],
+  cons: ["1 <= nums.length <= 100", "0 <= nums[i] <= 400"],
+  tests: [
+    [[[1,2,3,1]], 4],
+    [[[2,7,9,3,1]], 12],
+    [[[5]], 5],
+    [[[2,1]], 2],
+    [[[2,1,1,2]], 4],
+    [[[0,0,0]], 0],
+    [[[6,7,1,30,8,2,4]], 41]
+  ],
+  time: "O(n)", space: "O(1)",
+  idea: "At each house you either skip it (keep the best so far) or rob it (its money plus the best from two houses back). best(i) = max(best(i-1), best(i-2) + nums[i]). Only the last two values are needed.",
+  ans: `function rob(nums: number[]): number {
+    let prev = 0;   // best up to house i-1
+    let prev2 = 0;  // best up to house i-2
+
+    for (const money of nums) {
+        const best = Math.max(prev, prev2 + money);
+        prev2 = prev;
+        prev = best;
+    }
+    return prev;
+}`
+},
+{
+  lc: 322, slug: "coin-change", title: "Coin Change", diff: "Medium", pattern: "Dynamic Programming",
+  fn: "coinChange", params: "coins: number[], amount: number", ret: "number", def: "0",
+  desc: [
+    "Given coin values `coins` and a total `amount`, return the fewest coins that add up to exactly `amount`. You have unlimited coins of each value.",
+    "Return `-1` if no combination works, and `0` when `amount` is 0."
+  ],
+  ex: [
+    ["coins = [1,2,5], amount = 11", "3", "5 + 5 + 1"],
+    ["coins = [2], amount = 3", "-1"],
+    ["coins = [1], amount = 0", "0"]
+  ],
+  cons: ["1 <= coins.length <= 12", "1 <= coins[i] <= 2^31 - 1", "0 <= amount <= 10^4"],
+  tests: [
+    [[[1,2,5], 11], 3],
+    [[[2], 3], -1],
+    [[[1], 0], 0],
+    [[[1], 1], 1],
+    [[[2,5,10,1], 27], 4],
+    [[[3,7], 5], -1],
+    [[[1,3,4], 6], 2],
+    [[[186,419,83,408], 6249], 20]
+  ],
+  time: "O(amount × coins)", space: "O(amount)",
+  idea: "Greedy (always take the biggest coin) fails, for example 6 with [1,3,4]. Instead build a table where `dp[a]` is the fewest coins for amount `a`: for each coin `c`, `dp[a] = min(dp[a], dp[a - c] + 1)`. Start with `dp[0] = 0` and everything else unreachable.",
+  ans: `function coinChange(coins: number[], amount: number): number {
+    const dp = new Array<number>(amount + 1).fill(Infinity);
+    dp[0] = 0;
+
+    for (let a = 1; a <= amount; a++) {
+        for (const c of coins) {
+            if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);
+        }
+    }
+    return dp[amount] === Infinity ? -1 : dp[amount];
+}`
+}
+];
+
+const PROBLEMS = [...PROBLEMS_A, ...PROBLEMS_B];
+
+// Builds the starter code for a problem: the statement in a comment, then the function stub.
+function plainText(s) {
+  return s.replace(/\*\*/g, "").replace(/`/g, "");
+}
+function wrapLines(text, width) {
+  const words = text.split(" "), lines = [];
+  let line = "";
+  for (const w of words) {
+    if (line && (line + " " + w).length > width) { lines.push(line); line = w; }
+    else line = line ? line + " " + w : w;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function makeStub(p) {
+  const c = [];
+  c.push(`${p.lc}. ${p.title} (${p.diff})`);
+  c.push(`https://leetcode.com/problems/${p.slug}/`);
+  c.push("");
+  p.desc.forEach((para, i) => {
+    if (i) c.push("");
+    c.push(...wrapLines(plainText(para), 68));
+  });
+  c.push("");
+  p.ex.forEach((e, i) => {
+    c.push(`Example ${i + 1}:  ${e[0]}`);
+    c.push(`           → ${e[1]}`);
+  });
+  c.push("");
+  c.push("Constraints:");
+  p.cons.forEach(x => c.push("  " + x));
+  if (p.note) { c.push(""); c.push(...p.note); }
+  const comment = "/*\n" + c.map(l => (" * " + l).trimEnd()).join("\n") + "\n */";
+  const body = `function ${p.fn}(${p.params}): ${p.ret} {\n    // Write your code here\n\n    return ${p.def};\n}\n`;
+  return comment + "\n\n" + body;
+}
+
+const HARNESS = "// Runs inside a Web Worker, before the user's code. Every name starts with __ so it\n// can't clash with what the user writes. ListNode and TreeNode are attached to self.\nself.ListNode = class ListNode {\n  constructor(val, next) { this.val = val === undefined ? 0 : val; this.next = next === undefined ? null : next; }\n};\nself.TreeNode = class TreeNode {\n  constructor(val, left, right) {\n    this.val = val === undefined ? 0 : val;\n    this.left = left === undefined ? null : left;\n    this.right = right === undefined ? null : right;\n  }\n};\n\nvar __logs = [];\nvar __fmt = function (v) {\n  if (v === undefined) return \"undefined\";\n  if (typeof v === \"number\" && !isFinite(v)) return String(v);\n  try {\n    return JSON.stringify(v, function (k, x) {\n      if (x instanceof Map) return Object.fromEntries(x);\n      if (x instanceof Set) return Array.from(x);\n      if (x === undefined) return null;\n      if (typeof x === \"number\" && !isFinite(x)) return String(x);\n      return x;\n    });\n  } catch (e) { return String(v); }\n};\n(function () {\n  var cap = function () {\n    if (__logs.length < 50) __logs.push(Array.prototype.map.call(arguments, function (a) { return typeof a === \"string\" ? a : __fmt(a); }).join(\" \"));\n  };\n  console.log = cap; console.info = cap; console.warn = cap; console.error = cap; console.debug = cap;\n})();\n\nvar __toList = function (arr) {\n  var head = null;\n  for (var i = arr.length - 1; i >= 0; i--) head = new self.ListNode(arr[i], head);\n  return head;\n};\nvar __fromList = function (head) {\n  if (head !== null && (typeof head !== \"object\" || !(\"val\" in head))) return head;\n  var out = [], n = head;\n  while (n) {\n    out.push(n.val);\n    if (out.length > 10000) { out.push(\"... (list never ends: is there a cycle?)\"); break; }\n    n = n.next;\n  }\n  return out;\n};\nvar __toTree = function (arr) {\n  if (!arr.length || arr[0] === null) return null;\n  var root = new self.TreeNode(arr[0]), queue = [root], i = 1;\n  while (queue.length && i < arr.length) {\n    var node = queue.shift();\n    if (i < arr.length && arr[i] !== null) { node.left = new self.TreeNode(arr[i]); queue.push(node.left); }\n    i++;\n    if (i < arr.length && arr[i] !== null) { node.right = new self.TreeNode(arr[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n};\nvar __fromTree = function (root) {\n  if (root !== null && (typeof root !== \"object\" || !(\"val\" in root))) return root;\n  var out = [], queue = [root];\n  while (queue.length) {\n    var node = queue.shift();\n    if (node) { out.push(node.val); queue.push(node.left, node.right); }\n    else out.push(null);\n    if (out.length > 20000) break;\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nvar __cycleList = function (vals, pos) {\n  var head = __toList(vals);\n  if (pos < 0) return head;\n  var tail = head, target = null, i = 0;\n  while (tail) { if (i === pos) target = tail; if (!tail.next) break; tail = tail.next; i++; }\n  if (tail) tail.next = target;\n  return head;\n};\n\nvar __key = function (v) { return JSON.stringify(v); };\nvar __byKey = function (a, b) { var x = __key(a), y = __key(b); return x < y ? -1 : x > y ? 1 : 0; };\nvar __norm = function (v, cmp) {\n  if (!Array.isArray(v)) return v;\n  if (cmp === \"sort\") return v.slice().sort(__byKey);\n  if (cmp === \"groups\") return v.map(function (g) { return Array.isArray(g) ? g.slice().sort(__byKey) : g; }).sort(__byKey);\n  return v;\n};\nvar __same = function (a, b) {\n  if (a === b) return true;\n  if (Array.isArray(a) && Array.isArray(b)) {\n    if (a.length !== b.length) return false;\n    for (var i = 0; i < a.length; i++) if (!__same(a[i], b[i])) return false;\n    return true;\n  }\n  return false;\n};\n\nvar __call = function (fn, cfg, args) {\n  var types = cfg.args || [];\n  if (cfg.adapter === \"cycle\") return fn(__cycleList(args[0], args[1]));\n  var real = args.map(function (a, i) {\n    if (types[i] === \"list\") return __toList(a);\n    if (types[i] === \"tree\") return __toTree(a);\n    return a;\n  });\n  var got = fn.apply(null, real);\n  if (cfg.out === \"list\") return __fromList(got === undefined ? undefined : got);\n  if (cfg.out === \"tree\") return __fromTree(got === undefined ? undefined : got);\n  return got;\n};\n\nvar __run = function (fn, cfg) {\n  var setupLogs = __logs;\n  if (typeof fn !== \"function\") {\n    postMessage({ type: \"fatal\", msg: \"There's no function named \" + cfg.fn + \". Keep the function name from the starter code.\" });\n    return;\n  }\n  postMessage({ type: \"setup\", logs: setupLogs });\n  cfg.tests.forEach(function (t, i) {\n    __logs = [];\n    var got, err = null, pass = false, t0 = Date.now();\n    try {\n      got = __call(fn, cfg, JSON.parse(JSON.stringify(t.a)));\n      pass = __same(__norm(got, cfg.cmp), __norm(t.e, cfg.cmp));\n    } catch (e) {\n      err = e && e.name ? e.name + \": \" + e.message : String(e);\n      if (e instanceof RangeError && /call stack/i.test(e.message)) err += \" (recursion too deep: check your base case)\";\n    }\n    postMessage({ type: \"test\", i: i, pass: pass, got: err ? null : __fmt(got), err: err, logs: __logs, ms: Date.now() - t0 });\n  });\n  postMessage({ type: \"done\" });\n};\n";
+{
+// ---------- storage (progress lives in this browser's localStorage) ----------
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} },
+  del(key) { try { localStorage.removeItem(key); } catch (e) {} }
+};
+const codeKey = p => "lc-code-" + p.slug;
+let solved = new Set(store.get("lc-solved", []));
+let tried = new Set(store.get("lc-tried", []));
+
+// ---------- small helpers ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+const paramNames = p => p.inNames || p.params.split(",").map(s => s.split(":")[0].trim());
+const showVal = v => JSON.stringify(v);
+const inputText = (p, args) => paramNames(p).map((n, i) => n + " = " + showVal(args[i])).join(", ");
+
+// ---------- sidebar ----------
+const groups = [];
+PROBLEMS.forEach((p, i) => {
+  p.n = i + 1;
+  let g = groups.find(x => x.name === p.pattern);
+  if (!g) groups.push(g = { name: p.pattern, items: [] });
+  g.items.push(p);
+});
+function renderList() {
+  $("list").innerHTML = groups.map(g => `
+    <h3>${esc(g.name)}</h3>
+    <ul>${g.items.map(p => `
+      <li><a href="#${p.slug}" data-slug="${p.slug}" class="${p === cur ? "on" : ""}">
+        <span class="mark ${solved.has(p.slug) ? "done" : tried.has(p.slug) ? "tried" : ""}" title="${solved.has(p.slug) ? "Solved" : tried.has(p.slug) ? "Started" : "Not started"}"></span>
+        <span class="t">${p.n}. ${esc(p.title)}</span>
+        <span class="d ${p.diff.toLowerCase()}">${p.diff}</span>
+      </a></li>`).join("")}</ul>`).join("");
+  $("pick").innerHTML = PROBLEMS.map(p => `<option value="${p.slug}" ${p === cur ? "selected" : ""}>${solved.has(p.slug) ? "✓ " : ""}${p.n}. ${esc(p.title)}</option>`).join("");
+  $("count").textContent = `${solved.size} of ${PROBLEMS.length} solved`;
+  $("bar").style.width = (solved.size / PROBLEMS.length * 100) + "%";
+}
+
+// ---------- problem panel ----------
+let cur = null;
+function renderProblem(p) {
+  $("pn").textContent = `${p.n}. ${p.title}`;
+  $("meta").innerHTML = `<span class="d ${p.diff.toLowerCase()}">${p.diff}</span><span>${esc(p.pattern)}</span><a href="https://leetcode.com/problems/${p.slug}/" target="_blank" rel="noopener">LeetCode ${p.lc}</a>`;
+  $("desc").innerHTML = p.desc.map(d => `<p>${md(d)}</p>`).join("") +
+    p.ex.map((e, i) => `<div class="ex"><h4>Example ${i + 1}</h4><pre><b>Input:</b> ${esc(e[0])}\n<b>Output:</b> ${esc(e[1])}${e[2] ? "\n<b>Why:</b> " + esc(e[2]) : ""}</pre></div>`).join("") +
+    `<h4>Constraints</h4><ul class="cons">${p.cons.map(c => `<li><code>${esc(c)}</code></li>`).join("")}</ul>` +
+    (p.args && p.args.includes("tree") ? `<p class="small">Trees are written level by level, with <code>null</code> for a missing child. <code>TreeNode</code> is already defined for you.</p>` : "") +
+    (p.args && p.args.includes("list") || p.adapter === "cycle" ? `<p class="small">Lists are shown as arrays. <code>ListNode</code> is already defined for you.</p>` : "");
+  $("ansBtn").textContent = "Show answer";
+  $("ans").hidden = true;
+  $("ans").innerHTML = `
+    <h4>Key idea</h4><p>${md(p.idea)}</p>
+    <div class="cx"><div><span>Time</span><b>${esc(p.time)}</b></div><div><span>Space</span><b>${esc(p.space)}</b></div></div>
+    <div class="codehead"><h4>Solution</h4><button id="copyAns" class="ghost">Copy</button></div>
+    <pre class="sol" id="sol">${esc(p.ans)}</pre>`;
+  if (window.monaco) monaco.editor.colorize(p.ans, "typescript", { tabSize: 4 }).then(html => { if (cur === p) $("sol").innerHTML = html; });
+  $("copyAns").onclick = async () => {
+    try { await navigator.clipboard.writeText(p.ans); $("copyAns").textContent = "Copied"; }
+    catch (e) { $("copyAns").textContent = "Couldn't copy"; }
+    setTimeout(() => { if ($("copyAns")) $("copyAns").textContent = "Copy"; }, 1500);
+  };
+  $("results").innerHTML = `<p class="hint">Press <b>Run tests</b> to check your code against ${p.tests.length} hidden tests.</p>`;
+  $("desc").parentElement.scrollTop = 0;
+}
+
+function select(slug, fromHash) {
+  const p = PROBLEMS.find(x => x.slug === slug) || PROBLEMS[0];
+  if (cur && cur !== p) editor.save();
+  cur = p;
+  store.set("lc-last", p.slug);
+  if (!fromHash && location.hash !== "#" + p.slug) history.replaceState(null, "", "#" + p.slug);
+  renderList();
+  renderProblem(p);
+  editor.open(p);
+  resetArm(false);
+}
+
+// ---------- editor: Monaco when it loads, a plain textarea if it doesn't ----------
+const VS = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs";
+const isDark = () => {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+};
+const LIB = `declare class ListNode { val: number; next: ListNode | null; constructor(val?: number, next?: ListNode | null); }
+declare class TreeNode { val: number; left: TreeNode | null; right: TreeNode | null; constructor(val?: number, left?: TreeNode | null, right?: TreeNode | null); }`;
+
+const editor = {
+  kind: "loading",
+  models: new Map(),
+  text(p) { return store.get(codeKey(p), null) ?? makeStub(p); },
+  open(p) {
+    if (this.kind === "monaco") {
+      let m = this.models.get(p.slug);
+      if (!m) {
+        m = monaco.editor.createModel(this.text(p), "typescript", monaco.Uri.parse(`file:///${p.slug}.ts`));
+        let t;
+        m.onDidChangeContent(() => { clearTimeout(t); t = setTimeout(() => this.saveModel(p, m), 400); });
+        this.models.set(p.slug, m);
+      }
+      this.ed.setModel(m);
+    } else if (this.kind === "plain") {
+      this.ta.value = this.text(p);
+      this.ta.dataset.slug = p.slug;
+    }
+  },
+  saveModel(p, m) {
+    const v = m.getValue();
+    if (v === makeStub(p)) store.del(codeKey(p)); else store.set(codeKey(p), v);
+    if (v !== makeStub(p) && !tried.has(p.slug)) { tried.add(p.slug); store.set("lc-tried", [...tried]); renderList(); }
+  },
+  save() {
+    if (!cur) return;
+    if (this.kind === "monaco") { const m = this.models.get(cur.slug); if (m) this.saveModel(cur, m); }
+    else if (this.kind === "plain" && this.ta.dataset.slug === cur.slug) this.saveModel(cur, { getValue: () => this.ta.value });
+  },
+  value() { return this.kind === "monaco" ? this.ed.getValue() : this.kind === "plain" ? this.ta.value : null; },
+  reset(p) {
+    store.del(codeKey(p));
+    if (this.kind === "monaco") { const m = this.models.get(p.slug); if (m) m.setValue(makeStub(p)); }
+    else if (this.kind === "plain") this.ta.value = makeStub(p);
+  },
+  async compile() {
+    const p = cur;
+    if (this.kind === "monaco") {
+      const m = this.models.get(p.slug);
+      const getWorker = await monaco.languages.typescript.getTypeScriptWorker();
+      const w = await getWorker(m.uri);
+      const syn = await w.getSyntacticDiagnostics(m.uri.toString());
+      if (syn.length) {
+        const d = syn[0], line = m.getPositionAt(d.start).lineNumber;
+        const msg = typeof d.messageText === "string" ? d.messageText : d.messageText.messageText;
+        throw new Error(`Syntax error on line ${line}: ${msg}`);
+      }
+      const out = await w.getEmitOutput(m.uri.toString());
+      return out.outputFiles[0].text;
+    }
+    if (!window.ts) await loadScript("https://cdn.jsdelivr.net/npm/typescript@5.6.3/lib/typescript.js");
+    const r = ts.transpileModule(this.ta.value, { reportDiagnostics: true, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } });
+    if (r.diagnostics && r.diagnostics.length) {
+      const d = r.diagnostics[0], line = d.file ? d.file.getLineAndCharacterOfPosition(d.start).line + 1 : "?";
+      throw new Error(`Syntax error on line ${line}: ${ts.flattenDiagnosticMessageText(d.messageText, " ")}`);
+    }
+    return r.outputText;
+  }
+};
+
+function loadScript(src) {
+  return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => fail(new Error("Couldn't load the TypeScript compiler.")); document.head.appendChild(s); });
+}
+
+function startPlain() {
+  if (editor.kind !== "loading") return;
+  editor.kind = "plain";
+  const ta = document.createElement("textarea");
+  ta.spellcheck = false;
+  ta.setAttribute("aria-label", "Code editor");
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Tab") { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText("    ", s, ta.selectionEnd, "end"); }
+  });
+  let t;
+  ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => editor.save(), 400); });
+  $("editor").innerHTML = "";
+  $("editor").appendChild(ta);
+  editor.ta = ta;
+  editor.open(cur);
+}
+
+function startMonaco() {
+  window.MonacoEnvironment = {
+    getWorkerUrl: () => URL.createObjectURL(new Blob(
+      [`self.MonacoEnvironment={baseUrl:'${VS}/../'};importScripts('${VS}/base/worker/workerMain.js');`],
+      { type: "text/javascript" }))
+  };
+  const fallback = setTimeout(startPlain, 20000);
+  require.config({ paths: { vs: VS } });
+  require(["vs/editor/editor.main"], () => {
+    if (editor.kind !== "loading") return;
+    clearTimeout(fallback);
+    const tsd = monaco.languages.typescript.typescriptDefaults;
+    tsd.setCompilerOptions({
+      target: monaco.languages.typescript.ScriptTarget.ES2022,
+      module: monaco.languages.typescript.ModuleKind.ESNext,
+      strict: true, noEmitOnError: false, allowNonTsExtensions: true,
+      moduleDetection: 3 // every file is its own module, so problems don't clash
+    });
+    tsd.addExtraLib(LIB, "file:///lc-globals.d.ts");
+    $("editor").innerHTML = "";
+    editor.ed = monaco.editor.create($("editor"), {
+      theme: isDark() ? "vs-dark" : "vs",
+      automaticLayout: true, fontSize: 14, fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+      minimap: { enabled: false }, scrollBeyondLastLine: false, tabSize: 4, padding: { top: 12 }
+    });
+    editor.ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, run);
+    editor.kind = "monaco";
+    editor.open(cur);
+    monaco.editor.colorize(cur.ans, "typescript", { tabSize: 4 }).then(html => { $("sol").innerHTML = html; });
+    const theme = () => monaco.editor.setTheme(isDark() ? "vs-dark" : "vs");
+    new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", theme);
+  }, () => { clearTimeout(fallback); startPlain(); });
+}
+
+// ---------- running the hidden tests in a Web Worker ----------
+let running = null;
+async function run() {
+  if (running || editor.kind === "loading") return;
+  const p = cur;
+  editor.save();
+  $("run").disabled = true;
+  $("run").textContent = "Running…";
+  $("results").innerHTML = `<p class="hint">Running ${p.tests.length} tests…</p>`;
+  let js;
+  try {
+    js = (await editor.compile())
+      .replace(/^export\s*\{\s*\};?\s*$/gm, "")
+      .replace(/^export\s+(default\s+)?(?=(async\s+)?(function|const|let|var|class))/gm, "");
+  } catch (e) {
+    finish(p, { fatal: e.message, tests: [] });
+    return;
+  }
+  const cfg = { fn: p.fn, cmp: p.cmp || "exact", args: p.args || [], out: p.out || "", adapter: p.adapter || "", tests: p.tests.map(t => ({ a: t[0], e: t[1] })) };
+  const src = HARNESS + "\n;\n" + js + `\n;__run(typeof ${p.fn} === "function" ? ${p.fn} : undefined, ${JSON.stringify(cfg)});`;
+  const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+  const w = new Worker(url);
+  const state = { tests: [], setup: [] };
+  running = w;
+  const stop = () => { clearTimeout(timer); w.terminate(); URL.revokeObjectURL(url); running = null; };
+  const timer = setTimeout(() => { stop(); state.timeout = true; finish(p, state); }, 5000);
+  w.onmessage = e => {
+    const m = e.data;
+    if (m.type === "setup") state.setup = m.logs;
+    else if (m.type === "test") state.tests[m.i] = m;
+    else if (m.type === "fatal") { stop(); state.fatal = m.msg; finish(p, state); }
+    else if (m.type === "done") { stop(); finish(p, state); }
+  };
+  w.onerror = e => { e.preventDefault(); stop(); state.fatal = e.message || "Your code threw an error before the tests could start."; finish(p, state); };
+}
+
+function finish(p, state) {
+  $("run").disabled = false;
+  $("run").textContent = "Run tests";
+  if (p !== cur) return;
+  const total = p.tests.length;
+  const passed = state.tests.filter(t => t && t.pass).length;
+  const all = !state.fatal && !state.timeout && passed === total;
+  if (all && !solved.has(p.slug)) { solved.add(p.slug); store.set("lc-solved", [...solved]); }
+  if (!tried.has(p.slug)) { tried.add(p.slug); store.set("lc-tried", [...tried]); }
+  renderList();
+
+  let head;
+  if (state.fatal) head = `<div class="sum bad"><b>Couldn't run your code</b><pre>${esc(state.fatal)}</pre></div>`;
+  else if (all) head = `<div class="sum good"><b>All ${total} tests passed</b><span>Solved and saved. Open Show answer to compare approaches.</span></div>`;
+  else head = `<div class="sum bad"><b>${passed} of ${total} tests passed</b>${state.timeout ? `<span>Stopped after 5 seconds: is there an infinite loop, or is it too slow?</span>` : ""}</div>`;
+
+  const setup = state.setup && state.setup.length ? `<div class="logs"><h5>Console (outside the function)</h5><pre>${esc(state.setup.join("\n"))}</pre></div>` : "";
+  const rows = state.fatal ? "" : p.tests.map((t, i) => {
+    const r = state.tests[i];
+    const status = !r ? "skip" : r.pass ? "pass" : "fail";
+    const label = !r ? (state.timeout ? "Not run" : "Not run") : r.pass ? "Pass" : "Fail";
+    const body = `<dl>
+        <dt>Input</dt><dd><code>${esc(inputText(p, t[0]))}</code></dd>
+        <dt>Expected</dt><dd><code>${esc(showVal(t[1]))}</code>${p.cmp === "sort" || p.cmp === "groups" ? ` <span class="small">(any order)</span>` : ""}</dd>
+        ${r ? (r.err ? `<dt>Error</dt><dd class="err"><code>${esc(r.err)}</code></dd>` : `<dt>Your output</dt><dd><code>${esc(r.got)}</code></dd>`) : ""}
+        ${r && r.logs.length ? `<dt>Console</dt><dd><pre>${esc(r.logs.join("\n"))}</pre></dd>` : ""}
+      </dl>`;
+    return `<details class="row ${status}" ${status === "fail" ? "open" : ""}><summary><span class="pill">${label}</span>Test ${i + 1}${r ? `<span class="ms">${r.ms} ms</span>` : ""}</summary>${body}</details>`;
+  }).join("");
+  $("results").innerHTML = head + setup + rows;
+}
+
+// ---------- buttons ----------
+let armTimer;
+function resetArm(on) {
+  clearTimeout(armTimer);
+  $("reset").classList.toggle("armed", on);
+  $("reset").textContent = on ? "Click again to reset" : "Reset code";
+  if (on) armTimer = setTimeout(() => resetArm(false), 3000);
+}
+$("reset").onclick = () => {
+  if (!$("reset").classList.contains("armed")) return resetArm(true);
+  resetArm(false);
+  editor.reset(cur);
+  solved.delete(cur.slug); tried.delete(cur.slug);
+  store.set("lc-solved", [...solved]); store.set("lc-tried", [...tried]);
+  renderList();
+  $("results").innerHTML = `<p class="hint">Starter code restored and this problem's progress cleared.</p>`;
+};
+$("run").onclick = run;
+$("ansBtn").onclick = () => {
+  const show = $("ans").hidden;
+  $("ans").hidden = !show;
+  $("ansBtn").textContent = show ? "Hide answer" : "Show answer";
+  if (show) $("ans").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+$("list").addEventListener("click", e => {
+  const a = e.target.closest("a[data-slug]");
+  if (!a) return;
+  e.preventDefault();
+  select(a.dataset.slug);
+});
+$("pick").onchange = e => select(e.target.value);
+addEventListener("hashchange", () => { const s = location.hash.slice(1); if (s && (!cur || s !== cur.slug)) select(s, true); });
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && editor.kind === "plain") { e.preventDefault(); run(); } });
+addEventListener("pagehide", () => editor.save());
+
+// ---------- start ----------
+select(location.hash.slice(1) || store.get("lc-last", PROBLEMS[0].slug), true);
+if (window.require && window.require.config) startMonaco(); else startPlain();
+}
+
+</script>
+</body>
+</html>

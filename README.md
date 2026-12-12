@@ -1,0 +1,38 @@
+# practiceprobs
+
+A LeetCode practice page for 30 common interview problems (Two Sum to Coin Change), grouped by pattern.
+
+- Pick a problem on the left to read it, with examples and constraints.
+- Write TypeScript in the editor on the right. The starter code has the problem statement in a comment and the function stub.
+- **Run tests** (or Ctrl/Cmd + Enter) runs hidden test cases in a Web Worker, so tests never live in your code. Infinite loops stop after 5 seconds.
+- **Show answer** reveals a reference solution, its time and space complexity, and the key idea.
+- Your code and which problems you've solved are saved in your browser's localStorage. **Reset code** restores the starter code for one problem.
+
+## Open it
+
+`public/index.html` is the whole site. Open it in a browser, or serve the folder (`npx serve public`).
+The editor (Monaco) and the TypeScript compiler load from jsDelivr, so it needs an internet connection.
+
+## Change it
+
+The page is built from the files in `src/`:
+
+| File | What it holds |
+|---|---|
+| `src/problems1.js`, `src/problems2.js` | Each problem: statement, examples, hidden tests, answer |
+| `src/stub.js` | Builds the starter code shown in the editor |
+| `src/harness.js` | Runs inside the Web Worker: builds lists and trees, calls your function, compares results |
+| `src/app.js` | The page: sidebar, editor, running tests, saving progress |
+| `src/page.html` | HTML and CSS |
+
+After editing, run `node build.js` to regenerate `public/index.html`, then commit both.
+
+To add a problem, copy an entry in `src/problems2.js`. Each test is `[args, expected]`. Set `cmp: "sort"` when the answer can be in any order, or `cmp: "groups"` when both the groups and their contents can be in any order.
+
+## Deploy
+
+`wrangler.jsonc` deploys `public/` as a Cloudflare Worker with static assets named `practiceprobs`, on the custom domain `practice.cycat.dev`:
+
+```
+npx wrangler deploy
+```

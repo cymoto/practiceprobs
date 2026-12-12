@@ -1,0 +1,312 @@
+{
+// ---------- storage (progress lives in this browser's localStorage) ----------
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} },
+  del(key) { try { localStorage.removeItem(key); } catch (e) {} }
+};
+const codeKey = p => "lc-code-" + p.slug;
+let solved = new Set(store.get("lc-solved", []));
+let tried = new Set(store.get("lc-tried", []));
+
+// ---------- small helpers ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+const paramNames = p => p.inNames || p.params.split(",").map(s => s.split(":")[0].trim());
+const showVal = v => JSON.stringify(v);
+const inputText = (p, args) => paramNames(p).map((n, i) => n + " = " + showVal(args[i])).join(", ");
+
+// ---------- sidebar ----------
+const groups = [];
+PROBLEMS.forEach((p, i) => {
+  p.n = i + 1;
+  let g = groups.find(x => x.name === p.pattern);
+  if (!g) groups.push(g = { name: p.pattern, items: [] });
+  g.items.push(p);
+});
+function renderList() {
+  $("list").innerHTML = groups.map(g => `
+    <h3>${esc(g.name)}</h3>
+    <ul>${g.items.map(p => `
+      <li><a href="#${p.slug}" data-slug="${p.slug}" class="${p === cur ? "on" : ""}">
+        <span class="mark ${solved.has(p.slug) ? "done" : tried.has(p.slug) ? "tried" : ""}" title="${solved.has(p.slug) ? "Solved" : tried.has(p.slug) ? "Started" : "Not started"}"></span>
+        <span class="t">${p.n}. ${esc(p.title)}</span>
+        <span class="d ${p.diff.toLowerCase()}">${p.diff}</span>
+      </a></li>`).join("")}</ul>`).join("");
+  $("pick").innerHTML = PROBLEMS.map(p => `<option value="${p.slug}" ${p === cur ? "selected" : ""}>${solved.has(p.slug) ? "✓ " : ""}${p.n}. ${esc(p.title)}</option>`).join("");
+  $("count").textContent = `${solved.size} of ${PROBLEMS.length} solved`;
+  $("bar").style.width = (solved.size / PROBLEMS.length * 100) + "%";
+}
+
+// ---------- problem panel ----------
+let cur = null;
+function renderProblem(p) {
+  $("pn").textContent = `${p.n}. ${p.title}`;
+  $("meta").innerHTML = `<span class="d ${p.diff.toLowerCase()}">${p.diff}</span><span>${esc(p.pattern)}</span><a href="https://leetcode.com/problems/${p.slug}/" target="_blank" rel="noopener">LeetCode ${p.lc}</a>`;
+  $("desc").innerHTML = p.desc.map(d => `<p>${md(d)}</p>`).join("") +
+    p.ex.map((e, i) => `<div class="ex"><h4>Example ${i + 1}</h4><pre><b>Input:</b> ${esc(e[0])}\n<b>Output:</b> ${esc(e[1])}${e[2] ? "\n<b>Why:</b> " + esc(e[2]) : ""}</pre></div>`).join("") +
+    `<h4>Constraints</h4><ul class="cons">${p.cons.map(c => `<li><code>${esc(c)}</code></li>`).join("")}</ul>` +
+    (p.args && p.args.includes("tree") ? `<p class="small">Trees are written level by level, with <code>null</code> for a missing child. <code>TreeNode</code> is already defined for you.</p>` : "") +
+    (p.args && p.args.includes("list") || p.adapter === "cycle" ? `<p class="small">Lists are shown as arrays. <code>ListNode</code> is already defined for you.</p>` : "");
+  $("ansBtn").textContent = "Show answer";
+  $("ans").hidden = true;
+  $("ans").innerHTML = `
+    <h4>Key idea</h4><p>${md(p.idea)}</p>
+    <div class="cx"><div><span>Time</span><b>${esc(p.time)}</b></div><div><span>Space</span><b>${esc(p.space)}</b></div></div>
+    <div class="codehead"><h4>Solution</h4><button id="copyAns" class="ghost">Copy</button></div>
+    <pre class="sol" id="sol">${esc(p.ans)}</pre>`;
+  if (window.monaco) monaco.editor.colorize(p.ans, "typescript", { tabSize: 4 }).then(html => { if (cur === p) $("sol").innerHTML = html; });
+  $("copyAns").onclick = async () => {
+    try { await navigator.clipboard.writeText(p.ans); $("copyAns").textContent = "Copied"; }
+    catch (e) { $("copyAns").textContent = "Couldn't copy"; }
+    setTimeout(() => { if ($("copyAns")) $("copyAns").textContent = "Copy"; }, 1500);
+  };
+  $("results").innerHTML = `<p class="hint">Press <b>Run tests</b> to check your code against ${p.tests.length} hidden tests.</p>`;
+  $("desc").parentElement.scrollTop = 0;
+}
+
+function select(slug, fromHash) {
+  const p = PROBLEMS.find(x => x.slug === slug) || PROBLEMS[0];
+  if (cur && cur !== p) editor.save();
+  cur = p;
+  store.set("lc-last", p.slug);
+  if (!fromHash && location.hash !== "#" + p.slug) history.replaceState(null, "", "#" + p.slug);
+  renderList();
+  renderProblem(p);
+  editor.open(p);
+  resetArm(false);
+}
+
+// ---------- editor: Monaco when it loads, a plain textarea if it doesn't ----------
+const VS = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs";
+const isDark = () => {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+};
+const LIB = `declare class ListNode { val: number; next: ListNode | null; constructor(val?: number, next?: ListNode | null); }
+declare class TreeNode { val: number; left: TreeNode | null; right: TreeNode | null; constructor(val?: number, left?: TreeNode | null, right?: TreeNode | null); }`;
+
+const editor = {
+  kind: "loading",
+  models: new Map(),
+  text(p) { return store.get(codeKey(p), null) ?? makeStub(p); },
+  open(p) {
+    if (this.kind === "monaco") {
+      let m = this.models.get(p.slug);
+      if (!m) {
+        m = monaco.editor.createModel(this.text(p), "typescript", monaco.Uri.parse(`file:///${p.slug}.ts`));
+        let t;
+        m.onDidChangeContent(() => { clearTimeout(t); t = setTimeout(() => this.saveModel(p, m), 400); });
+        this.models.set(p.slug, m);
+      }
+      this.ed.setModel(m);
+    } else if (this.kind === "plain") {
+      this.ta.value = this.text(p);
+      this.ta.dataset.slug = p.slug;
+    }
+  },
+  saveModel(p, m) {
+    const v = m.getValue();
+    if (v === makeStub(p)) store.del(codeKey(p)); else store.set(codeKey(p), v);
+    if (v !== makeStub(p) && !tried.has(p.slug)) { tried.add(p.slug); store.set("lc-tried", [...tried]); renderList(); }
+  },
+  save() {
+    if (!cur) return;
+    if (this.kind === "monaco") { const m = this.models.get(cur.slug); if (m) this.saveModel(cur, m); }
+    else if (this.kind === "plain" && this.ta.dataset.slug === cur.slug) this.saveModel(cur, { getValue: () => this.ta.value });
+  },
+  value() { return this.kind === "monaco" ? this.ed.getValue() : this.kind === "plain" ? this.ta.value : null; },
+  reset(p) {
+    store.del(codeKey(p));
+    if (this.kind === "monaco") { const m = this.models.get(p.slug); if (m) m.setValue(makeStub(p)); }
+    else if (this.kind === "plain") this.ta.value = makeStub(p);
+  },
+  async compile() {
+    const p = cur;
+    if (this.kind === "monaco") {
+      const m = this.models.get(p.slug);
+      const getWorker = await monaco.languages.typescript.getTypeScriptWorker();
+      const w = await getWorker(m.uri);
+      const syn = await w.getSyntacticDiagnostics(m.uri.toString());
+      if (syn.length) {
+        const d = syn[0], line = m.getPositionAt(d.start).lineNumber;
+        const msg = typeof d.messageText === "string" ? d.messageText : d.messageText.messageText;
+        throw new Error(`Syntax error on line ${line}: ${msg}`);
+      }
+      const out = await w.getEmitOutput(m.uri.toString());
+      return out.outputFiles[0].text;
+    }
+    if (!window.ts) await loadScript("https://cdn.jsdelivr.net/npm/typescript@5.6.3/lib/typescript.js");
+    const r = ts.transpileModule(this.ta.value, { reportDiagnostics: true, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } });
+    if (r.diagnostics && r.diagnostics.length) {
+      const d = r.diagnostics[0], line = d.file ? d.file.getLineAndCharacterOfPosition(d.start).line + 1 : "?";
+      throw new Error(`Syntax error on line ${line}: ${ts.flattenDiagnosticMessageText(d.messageText, " ")}`);
+    }
+    return r.outputText;
+  }
+};
+
+function loadScript(src) {
+  return new Promise((ok, fail) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => fail(new Error("Couldn't load the TypeScript compiler.")); document.head.appendChild(s); });
+}
+
+function startPlain() {
+  if (editor.kind !== "loading") return;
+  editor.kind = "plain";
+  const ta = document.createElement("textarea");
+  ta.spellcheck = false;
+  ta.setAttribute("aria-label", "Code editor");
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Tab") { e.preventDefault(); const s = ta.selectionStart; ta.setRangeText("    ", s, ta.selectionEnd, "end"); }
+  });
+  let t;
+  ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => editor.save(), 400); });
+  $("editor").innerHTML = "";
+  $("editor").appendChild(ta);
+  editor.ta = ta;
+  editor.open(cur);
+}
+
+function startMonaco() {
+  window.MonacoEnvironment = {
+    getWorkerUrl: () => URL.createObjectURL(new Blob(
+      [`self.MonacoEnvironment={baseUrl:'${VS}/../'};importScripts('${VS}/base/worker/workerMain.js');`],
+      { type: "text/javascript" }))
+  };
+  const fallback = setTimeout(startPlain, 20000);
+  require.config({ paths: { vs: VS } });
+  require(["vs/editor/editor.main"], () => {
+    if (editor.kind !== "loading") return;
+    clearTimeout(fallback);
+    const tsd = monaco.languages.typescript.typescriptDefaults;
+    tsd.setCompilerOptions({
+      target: monaco.languages.typescript.ScriptTarget.ES2022,
+      module: monaco.languages.typescript.ModuleKind.ESNext,
+      strict: true, noEmitOnError: false, allowNonTsExtensions: true,
+      moduleDetection: 3 // every file is its own module, so problems don't clash
+    });
+    tsd.addExtraLib(LIB, "file:///lc-globals.d.ts");
+    $("editor").innerHTML = "";
+    editor.ed = monaco.editor.create($("editor"), {
+      theme: isDark() ? "vs-dark" : "vs",
+      automaticLayout: true, fontSize: 14, fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+      minimap: { enabled: false }, scrollBeyondLastLine: false, tabSize: 4, padding: { top: 12 }
+    });
+    editor.ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, run);
+    editor.kind = "monaco";
+    editor.open(cur);
+    monaco.editor.colorize(cur.ans, "typescript", { tabSize: 4 }).then(html => { $("sol").innerHTML = html; });
+    const theme = () => monaco.editor.setTheme(isDark() ? "vs-dark" : "vs");
+    new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", theme);
+  }, () => { clearTimeout(fallback); startPlain(); });
+}
+
+// ---------- running the hidden tests in a Web Worker ----------
+let running = null;
+async function run() {
+  if (running || editor.kind === "loading") return;
+  const p = cur;
+  editor.save();
+  $("run").disabled = true;
+  $("run").textContent = "Running…";
+  $("results").innerHTML = `<p class="hint">Running ${p.tests.length} tests…</p>`;
+  let js;
+  try {
+    js = (await editor.compile())
+      .replace(/^export\s*\{\s*\};?\s*$/gm, "")
+      .replace(/^export\s+(default\s+)?(?=(async\s+)?(function|const|let|var|class))/gm, "");
+  } catch (e) {
+    finish(p, { fatal: e.message, tests: [] });
+    return;
+  }
+  const cfg = { fn: p.fn, cmp: p.cmp || "exact", args: p.args || [], out: p.out || "", adapter: p.adapter || "", tests: p.tests.map(t => ({ a: t[0], e: t[1] })) };
+  const src = HARNESS + "\n;\n" + js + `\n;__run(typeof ${p.fn} === "function" ? ${p.fn} : undefined, ${JSON.stringify(cfg)});`;
+  const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+  const w = new Worker(url);
+  const state = { tests: [], setup: [] };
+  running = w;
+  const stop = () => { clearTimeout(timer); w.terminate(); URL.revokeObjectURL(url); running = null; };
+  const timer = setTimeout(() => { stop(); state.timeout = true; finish(p, state); }, 5000);
+  w.onmessage = e => {
+    const m = e.data;
+    if (m.type === "setup") state.setup = m.logs;
+    else if (m.type === "test") state.tests[m.i] = m;
+    else if (m.type === "fatal") { stop(); state.fatal = m.msg; finish(p, state); }
+    else if (m.type === "done") { stop(); finish(p, state); }
+  };
+  w.onerror = e => { e.preventDefault(); stop(); state.fatal = e.message || "Your code threw an error before the tests could start."; finish(p, state); };
+}
+
+function finish(p, state) {
+  $("run").disabled = false;
+  $("run").textContent = "Run tests";
+  if (p !== cur) return;
+  const total = p.tests.length;
+  const passed = state.tests.filter(t => t && t.pass).length;
+  const all = !state.fatal && !state.timeout && passed === total;
+  if (all && !solved.has(p.slug)) { solved.add(p.slug); store.set("lc-solved", [...solved]); }
+  if (!tried.has(p.slug)) { tried.add(p.slug); store.set("lc-tried", [...tried]); }
+  renderList();
+
+  let head;
+  if (state.fatal) head = `<div class="sum bad"><b>Couldn't run your code</b><pre>${esc(state.fatal)}</pre></div>`;
+  else if (all) head = `<div class="sum good"><b>All ${total} tests passed</b><span>Solved and saved. Open Show answer to compare approaches.</span></div>`;
+  else head = `<div class="sum bad"><b>${passed} of ${total} tests passed</b>${state.timeout ? `<span>Stopped after 5 seconds: is there an infinite loop, or is it too slow?</span>` : ""}</div>`;
+
+  const setup = state.setup && state.setup.length ? `<div class="logs"><h5>Console (outside the function)</h5><pre>${esc(state.setup.join("\n"))}</pre></div>` : "";
+  const rows = state.fatal ? "" : p.tests.map((t, i) => {
+    const r = state.tests[i];
+    const status = !r ? "skip" : r.pass ? "pass" : "fail";
+    const label = !r ? (state.timeout ? "Not run" : "Not run") : r.pass ? "Pass" : "Fail";
+    const body = `<dl>
+        <dt>Input</dt><dd><code>${esc(inputText(p, t[0]))}</code></dd>
+        <dt>Expected</dt><dd><code>${esc(showVal(t[1]))}</code>${p.cmp === "sort" || p.cmp === "groups" ? ` <span class="small">(any order)</span>` : ""}</dd>
+        ${r ? (r.err ? `<dt>Error</dt><dd class="err"><code>${esc(r.err)}</code></dd>` : `<dt>Your output</dt><dd><code>${esc(r.got)}</code></dd>`) : ""}
+        ${r && r.logs.length ? `<dt>Console</dt><dd><pre>${esc(r.logs.join("\n"))}</pre></dd>` : ""}
+      </dl>`;
+    return `<details class="row ${status}" ${status === "fail" ? "open" : ""}><summary><span class="pill">${label}</span>Test ${i + 1}${r ? `<span class="ms">${r.ms} ms</span>` : ""}</summary>${body}</details>`;
+  }).join("");
+  $("results").innerHTML = head + setup + rows;
+}
+
+// ---------- buttons ----------
+let armTimer;
+function resetArm(on) {
+  clearTimeout(armTimer);
+  $("reset").classList.toggle("armed", on);
+  $("reset").textContent = on ? "Click again to reset" : "Reset code";
+  if (on) armTimer = setTimeout(() => resetArm(false), 3000);
+}
+$("reset").onclick = () => {
+  if (!$("reset").classList.contains("armed")) return resetArm(true);
+  resetArm(false);
+  editor.reset(cur);
+  solved.delete(cur.slug); tried.delete(cur.slug);
+  store.set("lc-solved", [...solved]); store.set("lc-tried", [...tried]);
+  renderList();
+  $("results").innerHTML = `<p class="hint">Starter code restored and this problem's progress cleared.</p>`;
+};
+$("run").onclick = run;
+$("ansBtn").onclick = () => {
+  const show = $("ans").hidden;
+  $("ans").hidden = !show;
+  $("ansBtn").textContent = show ? "Hide answer" : "Show answer";
+  if (show) $("ans").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+$("list").addEventListener("click", e => {
+  const a = e.target.closest("a[data-slug]");
+  if (!a) return;
+  e.preventDefault();
+  select(a.dataset.slug);
+});
+$("pick").onchange = e => select(e.target.value);
+addEventListener("hashchange", () => { const s = location.hash.slice(1); if (s && (!cur || s !== cur.slug)) select(s, true); });
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && editor.kind === "plain") { e.preventDefault(); run(); } });
+addEventListener("pagehide", () => editor.save());
+
+// ---------- start ----------
+select(location.hash.slice(1) || store.get("lc-last", PROBLEMS[0].slug), true);
+if (window.require && window.require.config) startMonaco(); else startPlain();
+}
