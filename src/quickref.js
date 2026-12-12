@@ -131,7 +131,9 @@ for (const v of m.values()) { }
 [...m.values()];                      // to an array
 [...m].sort((a, b) => b[1] - a[1]);   // entries sorted by value, descending
 new Map([["a", 1], ["b", 2]]);        // from pairs
-// Map remembers insertion order` },
+// Map remembers insertion order
+for (const [k, v] of m) if (v < 0) m.delete(k);   // deleting while looping is safe
+// (in Java this throws ConcurrentModificationException)` },
     { h: "Keys are compared like ===", ts: `const m = new Map<number[], number>();
 m.set([1, 2], 5);
 m.get([1, 2]);        // undefined! a different array object
@@ -235,6 +237,15 @@ counts[ch.charCodeAt(0) - 97]++;
 /[0-9]/.test(c);   /[a-z]/i.test(c);   /[a-z0-9]/i.test(c);
 Number("42");  parseInt("42", 10);  String(42);
 +"7";              // unary plus: "7" -> 7` },
+    { h: "Regex: match and capture groups", java: `Pattern p = Pattern.compile("(\\\\w+): (.*)");
+Matcher m = p.matcher(s);
+if (m.matches()) m.group(1);`, ts: `const re = /^(\\w+): (.*)$/;          // ^ and $ make it match the whole string
+const m = re.exec(s);                   // RegExpExecArray | null
+if (m) { m[0]; m[1]; m[2]; }            // whole match, group 1, group 2
+re.test(s);                             // just true / false
+s.match(/\\d+/g);                        // every match as string[] (or null)
+/\\d{4}-\\d{2}/                          // \\d digit, \\w word char, \\s space, {n} n times
+s.split(/\\s+/);  s.replace(/a/g, "b");` },
     { h: "Comparing", java: `a.equals(b);  a.compareTo(b);`, ts: `a === b;               // compares content for strings
 a < b;                 // works, by UTF-16 code
 a.localeCompare(b);    // -1, 0, 1: use in sort` }
@@ -353,6 +364,23 @@ class Point {
     constructor(public x: number, private y: number) {}
 }
 // Always this.x inside methods; there's no implicit this` },
+    { h: "A class with private state (design problems)", java: `class Limiter {
+    private final Map<String, Deque<Long>> log = new HashMap<>();
+    private final int limit;
+    Limiter(int limit) { this.limit = limit; }
+    boolean allow(String u, long now) { ... }
+}`, ts: `class Limiter {
+    private log = new Map<string, number[]>();   // field with an initial value
+    constructor(private limit: number) {}         // parameter property = field + assignment
+    allow(user: string, now: number): boolean {
+        const times = this.log.get(user) ?? [];
+        // ...
+        return times.length < this.limit;
+    }
+    clear(): void { this.log.clear(); }           // void: returns nothing
+}
+const lim = new Limiter(3);
+lim.allow("a", 0);` },
     { h: "Interface and type", java: `interface Shape { double area(); }`, ts: `interface Edge { to: number; weight: number; optional?: string; }
 type Pair = [number, number];
 const e: Edge = { to: 3, weight: 7 };   // no class needed: shapes are structural` },
@@ -389,6 +417,36 @@ if (count) { }        // false when count is 0! Use count > 0 if 0 matters
 if (node) { }         // fine for objects
 if (arr.length) { }   // fine: "not empty"
 if (!m.get(k)) { }    // true for missing AND for 0` }
+  ]
+},
+{
+  id: "narrowing", title: "Checking types at runtime",
+  items: [
+    { h: "typeof, Array.isArray, in", java: `if (x instanceof String s) { ... }
+if (x instanceof List<?> list) { ... }`, ts: `typeof x === "string"     // also "number", "boolean", "object", "function", "undefined"
+typeof null === "object"  // !! check x !== null too
+Array.isArray(x)          // the only reliable array check
+"key" in obj              // has this key
+x instanceof Map          // works for classes
+// After a check, TS narrows the type inside the if:
+function len(x: string | string[]): number {
+    if (typeof x === "string") return x.length;   // x: string here
+    return x.length;                              // x: string[] here
+}` },
+    { h: "unknown, as and type guards", ts: `function f(v: unknown) {
+    if (typeof v === "object" && v !== null && !Array.isArray(v)) {
+        const obj = v as Record<string, unknown>;   // as: a cast, no runtime check
+    }
+}
+// A type guard: a function whose true result narrows the type for the caller
+function isObject(v: unknown): v is Record<string, unknown> {
+    return typeof v === "object" && v !== null && !Array.isArray(v);
+}` },
+    { h: "Recursive and literal types", java: `enum State { CLOSED, OPEN }`, ts: `type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+type Nested = number | Nested[];
+type State = "closed" | "open" | "half-open";   // used like an enum
+let s: State = "open";
+s = "shut";                                     // compile error` }
   ]
 },
 {

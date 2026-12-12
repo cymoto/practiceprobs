@@ -95,12 +95,37 @@ var __same = function (a, b) {
     for (var i = 0; i < a.length; i++) if (!__same(a[i], b[i])) return false;
     return true;
   }
+  // Plain objects: same keys (in any order) and the same value for each key.
+  if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
+    var ka = Object.keys(a), kb = Object.keys(b);
+    if (ka.length !== kb.length) return false;
+    for (var j = 0; j < ka.length; j++) {
+      if (!Object.prototype.hasOwnProperty.call(b, ka[j]) || !__same(a[ka[j]], b[ka[j]])) return false;
+    }
+    return true;
+  }
   return false;
+};
+
+// Design problems: args are [ops, argLists] as on LeetCode. The first op builds the
+// class, every later op calls a method. The result is one output per op (null for the
+// constructor and for methods that return nothing).
+var __design = function (Cls, ops, argLists) {
+  var out = [], obj = null;
+  for (var i = 0; i < ops.length; i++) {
+    var a = argLists[i] || [];
+    if (i === 0) { obj = new Cls(...a); out.push(null); continue; }
+    if (typeof obj[ops[i]] !== "function") throw new TypeError("The class has no method named " + ops[i] + ". Keep the method names from the starter code.");
+    var r = obj[ops[i]].apply(obj, a);
+    out.push(r === undefined ? null : r);
+  }
+  return out;
 };
 
 var __call = function (fn, cfg, args) {
   var types = cfg.args || [];
   if (cfg.adapter === "cycle") return fn(__cycleList(args[0], args[1]));
+  if (cfg.adapter === "design") return __design(fn, args[0], args[1]);
   var real = args.map(function (a, i) {
     if (types[i] === "list") return __toList(a);
     if (types[i] === "tree") return __toTree(a);
@@ -115,7 +140,7 @@ var __call = function (fn, cfg, args) {
 var __run = function (fn, cfg) {
   var setupLogs = __logs;
   if (typeof fn !== "function") {
-    postMessage({ type: "fatal", msg: "There's no function named " + cfg.fn + ". Keep the function name from the starter code." });
+    postMessage({ type: "fatal", msg: "There's no " + (cfg.adapter === "design" ? "class" : "function") + " named " + cfg.fn + ". Keep the name from the starter code." });
     return;
   }
   postMessage({ type: "setup", logs: setupLogs });

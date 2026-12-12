@@ -6,6 +6,7 @@ const src = f => fs.readFileSync(path.join(__dirname, "src", f), "utf8");
 const script = [
   src("problems1.js"),
   src("problems2.js"),
+  src("problems3.js"),
   src("stub.js"),
   src("quickref.js"),
   "const HARNESS = " + JSON.stringify(src("harness.js")) + ";",

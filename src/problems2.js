@@ -587,4 +587,4 @@ const PROBLEMS_B = [
 }
 ];
 
-const PROBLEMS = [...PROBLEMS_A, ...PROBLEMS_B];
+

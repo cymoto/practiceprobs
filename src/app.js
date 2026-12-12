@@ -15,14 +15,21 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
 const paramNames = p => p.inNames || p.params.split(",").map(s => s.split(":")[0].trim());
 const showVal = v => JSON.stringify(v);
-const inputText = (p, args) => paramNames(p).map((n, i) => n + " = " + showVal(args[i])).join(", ");
+const argList = args => args.map(showVal).join(", ");
+const inputText = (p, args) => {
+  // Design problems show the calls in order: new Cls(...), method(...), ...
+  if (p.adapter === "design") return args[0].map((op, i) => (i === 0 ? "new " : "") + op + "(" + argList(args[1][i] || []) + ")").join("; ");
+  if (p.call) return p.fn + "(" + argList(args) + ")";
+  return paramNames(p).map((n, i) => n + " = " + showVal(args[i])).join(", ");
+};
 
 // ---------- sidebar ----------
 const groups = [];
 PROBLEMS.forEach((p, i) => {
   p.n = i + 1;
-  let g = groups.find(x => x.name === p.pattern);
-  if (!g) groups.push(g = { name: p.pattern, items: [] });
+  const name = p.group || p.pattern;
+  let g = groups.find(x => x.name === name);
+  if (!g) groups.push(g = { name, items: [] });
   g.items.push(p);
 });
 const REF = "ts-quickref";
@@ -45,7 +52,7 @@ function renderList() {
 let cur = null;
 function renderProblem(p) {
   $("pn").textContent = `${p.n}. ${p.title}`;
-  $("meta").innerHTML = `<span class="d ${p.diff.toLowerCase()}">${p.diff}</span><span>${esc(p.pattern)}</span><a href="https://leetcode.com/problems/${p.slug}/" target="_blank" rel="noopener">LeetCode ${p.lc}</a>`;
+  $("meta").innerHTML = `<span class="d ${p.diff.toLowerCase()}">${p.diff}</span><span>${esc(p.pattern)}</span><a href="${esc(sourceUrl(p))}" target="_blank" rel="noopener">${esc(sourceName(p))}</a>`;
   $("desc").innerHTML = p.desc.map(d => `<p>${md(d)}</p>`).join("") +
     p.ex.map((e, i) => `<div class="ex"><h4>Example ${i + 1}</h4><pre><b>Input:</b> ${esc(e[0])}\n<b>Output:</b> ${esc(e[1])}${e[2] ? "\n<b>Why:</b> " + esc(e[2]) : ""}</pre></div>`).join("") +
     `<h4>Constraints</h4><ul class="cons">${p.cons.map(c => `<li><code>${esc(c)}</code></li>`).join("")}</ul>` +
@@ -311,8 +318,8 @@ function resultsText(p) {
 
 function reviewText(p) {
   return [
-    `LeetCode ${p.lc}. ${p.title} (${p.diff}, ${p.pattern})`,
-    `https://leetcode.com/problems/${p.slug}/`,
+    `${p.title} (${sourceName(p)}, ${p.diff}, ${p.pattern})`,
+    sourceUrl(p),
     "",
     "Review my solution: correctness, time/space complexity, and how to improve it.",
     "",

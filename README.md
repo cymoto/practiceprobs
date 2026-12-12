@@ -1,6 +1,6 @@
 # practiceprobs
 
-A LeetCode practice page for 30 common interview problems (Two Sum to Coin Change), grouped by pattern.
+A practice page for 40 interview problems: 30 common LeetCode problems (Two Sum to Coin Change), grouped by pattern, plus 10 practical ones from outside LeetCode (classnames, deep merge, rate limiter, circuit breaker and more).
 
 - Pick a problem on the left to read it, with examples and constraints.
 - Write TypeScript in the editor on the right. The starter code has the problem statement in a comment and the function stub.
@@ -22,7 +22,8 @@ The page is built from the files in `src/`:
 
 | File | What it holds |
 |---|---|
-| `src/problems1.js`, `src/problems2.js` | Each problem: statement, examples, hidden tests, answer |
+| `src/problems1.js`, `src/problems2.js` | The 30 LeetCode problems: statement, examples, hidden tests, answer |
+| `src/problems3.js` | The 10 problems from outside LeetCode, including class-style design problems |
 | `src/quickref.js` | The TypeScript quick reference |
 | `src/stub.js` | Builds the starter code shown in the editor |
 | `src/harness.js` | Runs inside the Web Worker: builds lists and trees, calls your function, compares results |
@@ -31,7 +32,7 @@ The page is built from the files in `src/`:
 
 After editing, run `node build.js` to regenerate `public/index.html`, then commit both.
 
-To add a problem, copy an entry in `src/problems2.js`. Each test is `[args, expected]`. Set `cmp: "sort"` when the answer can be in any order, or `cmp: "groups"` when both the groups and their contents can be in any order.
+To add a problem, copy an entry in `src/problems2.js`. Each test is `[args, expected]`. For a class-style problem, set `adapter: "design"` and write each test as `[[ops, argLists], outputs]`, where the first op builds the class. Set `cmp: "sort"` when the answer can be in any order, or `cmp: "groups"` when both the groups and their contents can be in any order.
 
 ## Deploy
 
