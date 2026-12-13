@@ -195,7 +195,7 @@ function startMonaco() {
     clearTimeout(fallback);
     const tsd = monaco.languages.typescript.typescriptDefaults;
     tsd.setCompilerOptions({
-      target: monaco.languages.typescript.ScriptTarget.ES2022,
+      target: monaco.languages.typescript.ScriptTarget.ESNext, // Monaco 0.52 has no ES2022 member; a missing one falls back to ES5
       module: monaco.languages.typescript.ModuleKind.ESNext,
       strict: true, noEmitOnError: false, allowNonTsExtensions: true,
       moduleDetection: 3 // every file is its own module, so problems don't clash
