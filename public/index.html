@@ -2345,6 +2345,151 @@ function ways(n: number): number {
   ]
 },
 {
+  id: "async", title: "async / await and Promises",
+  items: [
+    { h: "Promises and async functions", java: `CompletableFuture<String> f =
+    CompletableFuture.supplyAsync(() -> "hi");
+f.thenApply(s -> s + "!")
+ .thenAccept(System.out::println);
+String s = f.join();   // blocks the thread`, ts: `// A Promise<T> is like CompletableFuture<T>: a value that arrives later.
+const p: Promise<string> = Promise.resolve("hi");
+p.then(s => s + "!").then(s => console.log(s));   // like thenApply / thenAccept
+// (.then callbacks run later, after the code below)
+
+// An async function always returns a Promise. await unwraps it like join(),
+// but it only pauses this function, never the thread.
+async function greet(name: string): Promise<string> {
+    return "hi " + name;               // wrapped in a Promise for you
+}
+const msg = await greet("ana");        // top-level await works in the Playground
+console.log(msg);                      // "hi ana"` },
+    { h: "Making a Promise: sleep and setTimeout", java: `Thread.sleep(200);
+CompletableFuture<User> f = new CompletableFuture<>();
+f.complete(user);  f.completeExceptionally(ex);`, ts: `// new Promise gives you resolve (complete) and reject (completeExceptionally)
+function sleep(ms: number): Promise<void> {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function fetchUser(id: number): Promise<{ id: number; name: string }> {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (id < 0) reject(new Error("bad id"));
+            else resolve({ id, name: "user" + id });
+        }, 100);
+    });
+}
+
+await sleep(200);                  // waits without blocking anything else
+console.log(await fetchUser(7));   // { id: 7, name: "user7" }` },
+    { h: "Errors: try/catch around await", java: `try { f.get(); }
+catch (ExecutionException e) { ... }
+f.exceptionally(e -> fallback);`, ts: `async function loadConfig(ok: boolean): Promise<string> {
+    if (!ok) throw new Error("config missing");   // a throw becomes a rejected Promise
+    return "config";
+}
+
+try {
+    const cfg = await loadConfig(false);   // the rejection is thrown here
+    console.log(cfg);
+} catch (e) {
+    // e is unknown: check it before reading .message
+    console.log(e instanceof Error ? e.message : String(e));
+} finally {
+    console.log("done either way");
+}
+
+// Without await, use .catch (like exceptionally)
+loadConfig(false).catch(e => console.log("caught:", e.message));` },
+    { h: "Sequential vs parallel", java: `// sequential
+int a = f1().join(); int b = f2().join();
+// parallel
+CompletableFuture.allOf(f1, f2).join();`, ts: `const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+async function slowDouble(n: number): Promise<number> {
+    await sleep(100);
+    return n * 2;
+}
+
+// Sequential: each await waits for the one before. About 300 ms.
+let start = Date.now();
+const a = await slowDouble(1);
+const b = await slowDouble(2);
+const c = await slowDouble(3);
+console.log([a, b, c], Date.now() - start, "ms");
+
+// Parallel: start all three, then wait for all of them. About 100 ms.
+start = Date.now();
+const [x, y, z] = await Promise.all([slowDouble(1), slowDouble(2), slowDouble(3)]);
+console.log([x, y, z], Date.now() - start, "ms");
+
+// Over an array: map starts every call at once
+const doubled = await Promise.all([1, 2, 3].map(slowDouble));
+// One at a time instead: for (const n of nums) { await slowDouble(n); }
+// arr.forEach(async n => ...) does NOT wait for anything: avoid it
+console.log(doubled);` },
+    { h: "Promise.all, allSettled, race and any", java: `CompletableFuture.allOf(a, b).join();
+CompletableFuture.anyOf(a, b).join();
+f.orTimeout(1, TimeUnit.SECONDS);`, ts: `const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+const after = async <T>(ms: number, value: T): Promise<T> => { await sleep(ms); return value; };
+const failAfter = async (ms: number): Promise<never> => { await sleep(ms); throw new Error("failed after " + ms); };
+
+// all: every result, in order. Rejects as soon as one fails.
+const both: [number, string] = await Promise.all([after(50, 1), after(10, "two")]);
+console.log(both);                     // [1, "two"]
+
+// allSettled: never rejects, and says how each one ended
+const results = await Promise.allSettled([after(10, "ok"), failAfter(20)]);
+for (const r of results) {
+    if (r.status === "fulfilled") console.log("value:", r.value);
+    else console.log("error:", r.reason.message);
+}
+
+// race: the first to finish, success or failure. Handy for timeouts.
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+    const timeout = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error(\`timed out after \${ms} ms\`)), ms));
+    return Promise.race([work, timeout]);
+}
+console.log(await withTimeout(after(10, "fast enough"), 100));
+
+// any: the first success. Rejects only if every one fails.
+console.log(await Promise.any([failAfter(5), after(20, "first success")]));` },
+    { h: "Typing async code", ts: `// An async function's return type is always Promise<...>
+async function count(): Promise<number> { return 3; }
+async function log(msg: string): Promise<void> { console.log(msg); }
+const load = async (id: number): Promise<string> => \`item \${id}\`;
+
+// Awaited<T> unwraps a Promise type
+type Count = Awaited<ReturnType<typeof count>>;   // number
+
+class Api {
+    private cache = new Map<string, string>();
+
+    async get(key: string): Promise<string> {     // async methods work the same way
+        const hit = this.cache.get(key);
+        if (hit !== undefined) return hit;
+        const value = await Promise.resolve(key.toUpperCase());   // pretend network call
+        this.cache.set(key, value);
+        return value;
+    }
+}
+
+console.log(await new Api().get("a"), await load(1), await count());
+await log("done");
+
+// A common bug: forgetting await gives you the Promise, not the value
+const oops = new Api().get("b");   // Promise<string>, not string
+console.log(oops);                 // Promise {}` },
+    { h: "One thread: what runs when", java: `// Java: real threads, synchronized, locks`, ts: `console.log("1 sync");
+setTimeout(() => console.log("4 timer"), 0);                // runs after the current work
+Promise.resolve().then(() => console.log("3 promise then")); // runs before timers
+console.log("2 sync");
+
+// JavaScript runs your code on one thread, so there's no synchronized and no locks.
+// await lets other work run in between, but never at the same time as your code.
+// A long loop blocks everything, timers and awaits included.` }
+  ]
+},
+{
   id: "classes", title: "Classes, interfaces and generics",
   items: [
     { h: "Class", java: `class Node {
