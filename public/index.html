@@ -2345,6 +2345,139 @@ function ways(n: number): number {
   ]
 },
 {
+  id: "errors", title: "Errors: try / catch / throw",
+  items: [
+    { h: "try / catch / finally", java: `try {
+    int n = Integer.parseInt(s);
+} catch (NumberFormatException e) {
+    System.out.println(e.getMessage());
+} finally {
+    cleanup();
+}`, ts: `function parse(s: string): number {
+    const n = Number(s);    // Number() and parseInt() return NaN instead of throwing
+    if (Number.isNaN(n)) throw new Error(\`not a number: \${s}\`);
+    return n;
+}
+
+try {
+    console.log(parse("42"));
+    console.log(parse("abc"));   // throws, so the next line never runs
+    console.log("not reached");
+} catch (e) {
+    // e is unknown: TS can't know what was thrown
+    if (e instanceof Error) console.log("caught:", e.message);
+} finally {
+    console.log("finally always runs");
+}` },
+    { h: "One catch block: check the type inside", java: `try { ... }
+catch (IllegalArgumentException | IllegalStateException e) { ... }
+catch (IOException e) { ... }`, ts: `function risky(kind: number): void {
+    if (kind === 1) throw new RangeError("out of range");
+    if (kind === 2) throw new TypeError("wrong type");
+    if (kind === 3) throw "a plain string";   // legal, but always throw an Error
+}
+
+for (const kind of [1, 2, 3]) {
+    try {
+        risky(kind);
+    } catch (e) {                 // only one catch, and it can't name a type
+        if (e instanceof RangeError || e instanceof TypeError) {
+            console.log("bad input:", e.message);
+        } else if (e instanceof Error) {
+            console.log("other error:", e.message);
+        } else {
+            console.log("not an Error:", e);
+        }
+    }
+}` },
+    { h: "Custom errors and rethrowing", java: `class NotFoundException extends RuntimeException {
+    final int id;
+    NotFoundException(int id) {
+        super("no item " + id);
+        this.id = id;
+    }
+}
+catch (Exception e) { throw e; }`, ts: `class NotFoundError extends Error {
+    constructor(public id: number) {
+        super(\`no item \${id}\`);
+        this.name = "NotFoundError";   // shows up in messages and logs
+    }
+}
+
+function find(id: number): string {
+    if (id !== 1) throw new NotFoundError(id);
+    return "item 1";
+}
+
+try {
+    find(7);
+} catch (e) {
+    if (e instanceof NotFoundError) console.log(e.name, e.id, e.message);
+    else throw e;                      // rethrow what you can't handle
+}` },
+    { h: "No checked exceptions", java: `void read() throws IOException { ... }
+// callers must catch or declare it`, ts: `// There's no throws clause, and nothing makes a caller catch.
+// Any function can throw, so for expected failures return a result instead:
+type Result<T> = { ok: true; value: T } | { ok: false; error: string };
+
+function safeParse(text: string): Result<unknown> {
+    try {
+        return { ok: true, value: JSON.parse(text) };   // JSON.parse does throw
+    } catch (e) {
+        return { ok: false, error: e instanceof Error ? e.message : String(e) };
+    }
+}
+
+const r = safeParse("{bad json}");
+if (r.ok) console.log(r.value);
+else console.log("failed:", r.error);   // TS knows error exists on this branch` },
+    { h: "catch without a variable, cause, and finally", java: `catch (Exception ignored) { }
+throw new RuntimeException("load failed", e);
+try { return 1; } finally { ... }`, ts: `// Leave out (e) when you don't use the error
+try { JSON.parse("{"); } catch { console.log("ignored a parse error"); }
+
+// Wrap and rethrow, keeping the original error as the cause
+function load(): void {
+    try {
+        JSON.parse("{");
+    } catch (e) {
+        throw new Error("load failed", { cause: e });
+    }
+}
+try {
+    load();
+} catch (e) {
+    if (e instanceof Error) console.log(e.message, "<-", (e.cause as Error).message);
+}
+
+// finally runs even after a return. As in Java, never return from finally.
+function f(): string {
+    try { return "from try"; } finally { console.log("finally runs first"); }
+}
+console.log(f());` },
+    { h: "try/catch vs .catch with Promises", java: `try { f.get(); } catch (ExecutionException e) { ... }
+f.exceptionally(e -> "fallback");`, ts: `const fail = async (): Promise<string> => { throw new Error("network down"); };
+
+// 1. try/catch around await reads like normal code. Use it most of the time.
+try {
+    await fail();
+} catch (e) {
+    console.log("try/catch:", e instanceof Error ? e.message : e);
+}
+
+// 2. .catch on the Promise is handy inline, for example to fall back to a value
+const value = await fail().catch(() => "fallback");
+console.log(".catch:", value);
+
+// try/catch can't catch a Promise you didn't await
+try {
+    fail();            // no await: it fails later, outside the try
+} catch {
+    console.log("never runs");   // shows up as an uncaught error instead
+}` }
+  ]
+},
+{
   id: "async", title: "async / await and Promises",
   items: [
     { h: "Promises and async functions", java: `CompletableFuture<String> f =
