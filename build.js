@@ -10,6 +10,7 @@ const script = [
   src("stub.js"),
   src("quickref.js"),
   "const HARNESS = " + JSON.stringify(src("harness.js")) + ";",
+  "const PLAY_RUNNER = " + JSON.stringify(src("playrunner.js")) + ";",
   src("app.js")
 ].join("\n");
 

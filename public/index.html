@@ -128,6 +128,12 @@ button:disabled{opacity:.6;cursor:default}
 .row dt{color:var(--soft)}.row dd{margin:0}
 .row dd pre{margin:0;font:12.5px/1.5 var(--mono);white-space:pre-wrap}
 .err code{color:var(--bad)}
+pre.console{margin:0;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+pre.console div{padding:1px 6px;border-bottom:1px solid var(--line)}
+pre.console .warn{color:var(--warn,#a86b00);background:color-mix(in srgb,#e0a800 10%,transparent)}
+pre.console .error{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.logs.types h5{color:var(--bad)}
+#list a.play{margin-top:2px}
 .logs h5{margin:0 0 4px;font-size:12px;color:var(--soft)}.logs pre{margin:0 0 10px;font:12.5px/1.5 var(--mono);background:var(--bg);padding:8px;border-radius:4px}
 
 /* ---------- TypeScript quick reference ---------- */
@@ -209,7 +215,7 @@ button:disabled{opacity:.6;cursor:default}
       <div id="editor"><p class="loading">Loading the editor…</p></div>
       <div class="hgut" id="gut3" role="separator" aria-orientation="horizontal" aria-label="Resize the test results" tabindex="0"></div>
       <div id="out">
-        <div class="outhead"><span>Test results</span><button class="icon" id="outFold" title="Collapse the test results" aria-label="Collapse the test results">&#x2304;</button></div>
+        <div class="outhead"><span id="outTitle">Test results</span><button class="icon" id="outFold" title="Collapse the test results" aria-label="Collapse the test results">&#x2304;</button></div>
         <div id="results"></div>
       </div>
     </div>
@@ -2601,6 +2607,7 @@ let prev = 0, prev2 = 0;
 ];
 
 const HARNESS = "// Runs inside a Web Worker, before the user's code. Every name starts with __ so it\n// can't clash with what the user writes. ListNode and TreeNode are attached to self.\nself.ListNode = class ListNode {\n  constructor(val, next) { this.val = val === undefined ? 0 : val; this.next = next === undefined ? null : next; }\n};\nself.TreeNode = class TreeNode {\n  constructor(val, left, right) {\n    this.val = val === undefined ? 0 : val;\n    this.left = left === undefined ? null : left;\n    this.right = right === undefined ? null : right;\n  }\n};\n\nvar __logs = [];\nvar __fmt = function (v) {\n  if (v === undefined) return \"undefined\";\n  if (typeof v === \"number\" && !isFinite(v)) return String(v);\n  try {\n    return JSON.stringify(v, function (k, x) {\n      if (x instanceof Map) return Object.fromEntries(x);\n      if (x instanceof Set) return Array.from(x);\n      if (x === undefined) return null;\n      if (typeof x === \"number\" && !isFinite(x)) return String(x);\n      return x;\n    });\n  } catch (e) { return String(v); }\n};\n(function () {\n  var cap = function () {\n    if (__logs.length < 50) __logs.push(Array.prototype.map.call(arguments, function (a) { return typeof a === \"string\" ? a : __fmt(a); }).join(\" \"));\n  };\n  console.log = cap; console.info = cap; console.warn = cap; console.error = cap; console.debug = cap;\n})();\n\nvar __toList = function (arr) {\n  var head = null;\n  for (var i = arr.length - 1; i >= 0; i--) head = new self.ListNode(arr[i], head);\n  return head;\n};\nvar __fromList = function (head) {\n  if (head !== null && (typeof head !== \"object\" || !(\"val\" in head))) return head;\n  var out = [], n = head;\n  while (n) {\n    out.push(n.val);\n    if (out.length > 10000) { out.push(\"... (list never ends: is there a cycle?)\"); break; }\n    n = n.next;\n  }\n  return out;\n};\nvar __toTree = function (arr) {\n  if (!arr.length || arr[0] === null) return null;\n  var root = new self.TreeNode(arr[0]), queue = [root], i = 1;\n  while (queue.length && i < arr.length) {\n    var node = queue.shift();\n    if (i < arr.length && arr[i] !== null) { node.left = new self.TreeNode(arr[i]); queue.push(node.left); }\n    i++;\n    if (i < arr.length && arr[i] !== null) { node.right = new self.TreeNode(arr[i]); queue.push(node.right); }\n    i++;\n  }\n  return root;\n};\nvar __fromTree = function (root) {\n  if (root !== null && (typeof root !== \"object\" || !(\"val\" in root))) return root;\n  var out = [], queue = [root];\n  while (queue.length) {\n    var node = queue.shift();\n    if (node) { out.push(node.val); queue.push(node.left, node.right); }\n    else out.push(null);\n    if (out.length > 20000) break;\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nvar __cycleList = function (vals, pos) {\n  var head = __toList(vals);\n  if (pos < 0) return head;\n  var tail = head, target = null, i = 0;\n  while (tail) { if (i === pos) target = tail; if (!tail.next) break; tail = tail.next; i++; }\n  if (tail) tail.next = target;\n  return head;\n};\n\nvar __key = function (v) { return JSON.stringify(v); };\nvar __byKey = function (a, b) { var x = __key(a), y = __key(b); return x < y ? -1 : x > y ? 1 : 0; };\nvar __norm = function (v, cmp) {\n  if (!Array.isArray(v)) return v;\n  if (cmp === \"sort\") return v.slice().sort(__byKey);\n  if (cmp === \"groups\") return v.map(function (g) { return Array.isArray(g) ? g.slice().sort(__byKey) : g; }).sort(__byKey);\n  return v;\n};\nvar __same = function (a, b) {\n  if (a === b) return true;\n  if (Array.isArray(a) && Array.isArray(b)) {\n    if (a.length !== b.length) return false;\n    for (var i = 0; i < a.length; i++) if (!__same(a[i], b[i])) return false;\n    return true;\n  }\n  // Plain objects: same keys (in any order) and the same value for each key.\n  if (a && b && typeof a === \"object\" && typeof b === \"object\" && !Array.isArray(a) && !Array.isArray(b)) {\n    var ka = Object.keys(a), kb = Object.keys(b);\n    if (ka.length !== kb.length) return false;\n    for (var j = 0; j < ka.length; j++) {\n      if (!Object.prototype.hasOwnProperty.call(b, ka[j]) || !__same(a[ka[j]], b[ka[j]])) return false;\n    }\n    return true;\n  }\n  return false;\n};\n\n// Design problems: args are [ops, argLists] as on LeetCode. The first op builds the\n// class, every later op calls a method. The result is one output per op (null for the\n// constructor and for methods that return nothing).\nvar __design = function (Cls, ops, argLists) {\n  var out = [], obj = null;\n  for (var i = 0; i < ops.length; i++) {\n    var a = argLists[i] || [];\n    if (i === 0) { obj = new Cls(...a); out.push(null); continue; }\n    if (typeof obj[ops[i]] !== \"function\") throw new TypeError(\"The class has no method named \" + ops[i] + \". Keep the method names from the starter code.\");\n    var r = obj[ops[i]].apply(obj, a);\n    out.push(r === undefined ? null : r);\n  }\n  return out;\n};\n\nvar __call = function (fn, cfg, args) {\n  var types = cfg.args || [];\n  if (cfg.adapter === \"cycle\") return fn(__cycleList(args[0], args[1]));\n  if (cfg.adapter === \"design\") return __design(fn, args[0], args[1]);\n  var real = args.map(function (a, i) {\n    if (types[i] === \"list\") return __toList(a);\n    if (types[i] === \"tree\") return __toTree(a);\n    return a;\n  });\n  var got = fn.apply(null, real);\n  if (cfg.out === \"list\") return __fromList(got === undefined ? undefined : got);\n  if (cfg.out === \"tree\") return __fromTree(got === undefined ? undefined : got);\n  return got;\n};\n\nvar __run = function (fn, cfg) {\n  var setupLogs = __logs;\n  if (typeof fn !== \"function\") {\n    postMessage({ type: \"fatal\", msg: \"There's no \" + (cfg.adapter === \"design\" ? \"class\" : \"function\") + \" named \" + cfg.fn + \". Keep the name from the starter code.\" });\n    return;\n  }\n  postMessage({ type: \"setup\", logs: setupLogs });\n  cfg.tests.forEach(function (t, i) {\n    __logs = [];\n    var got, err = null, pass = false, t0 = Date.now();\n    try {\n      got = __call(fn, cfg, JSON.parse(JSON.stringify(t.a)));\n      pass = __same(__norm(got, cfg.cmp), __norm(t.e, cfg.cmp));\n    } catch (e) {\n      err = e && e.name ? e.name + \": \" + e.message : String(e);\n      if (e instanceof RangeError && /call stack/i.test(e.message)) err += \" (recursion too deep: check your base case)\";\n    }\n    postMessage({ type: \"test\", i: i, pass: pass, got: err ? null : __fmt(got), err: err, logs: __logs, ms: Date.now() - t0 });\n  });\n  postMessage({ type: \"done\" });\n};\n";
+const PLAY_RUNNER = "// Runs inside a Web Worker for the Playground, before the user's code. It sends\n// console output and errors to the page. Every name starts with __ so it can't clash\n// with what the user writes. The page wraps the user's code in an async function.\nvar __lines = 0;\n\n// Shows a value the way a browser console would, roughly: Map(1) {\"a\" => 1}, Rect {w: 2}.\nvar __show = function (v, depth, seen) {\n  if (v === null) return \"null\";\n  if (v === undefined) return \"undefined\";\n  var t = typeof v;\n  if (t === \"string\") return depth ? JSON.stringify(v) : v;\n  if (t === \"number\" || t === \"boolean\") return String(v);\n  if (t === \"bigint\") return v + \"n\";\n  if (t === \"symbol\") return v.toString();\n  if (t === \"function\") return /^class[\\s{]/.test(Function.prototype.toString.call(v)) ? \"[class \" + (v.name || \"anonymous\") + \"]\" : \"[Function \" + (v.name || \"anonymous\") + \"]\";\n  if (v instanceof Error) return __errText(v);\n  if (seen.indexOf(v) >= 0) return \"[Circular]\";\n  if (depth > 4) return Array.isArray(v) ? \"[Array]\" : \"[Object]\";\n  seen = seen.concat([v]);\n  var inner = function (x) { return __show(x, depth + 1, seen); };\n  var list = function (items, max) {\n    var shown = items.slice(0, max);\n    if (items.length > max) shown.push(\"... \" + (items.length - max) + \" more\");\n    return shown.join(\", \");\n  };\n  if (Array.isArray(v)) return \"[\" + list(v.map(inner), 100) + \"]\";\n  if (v instanceof Map) return \"Map(\" + v.size + \") {\" + list(Array.from(v, function (e) { return inner(e[0]) + \" => \" + inner(e[1]); }), 100) + \"}\";\n  if (v instanceof Set) return \"Set(\" + v.size + \") {\" + list(Array.from(v, inner), 100) + \"}\";\n  if (v instanceof Date) return isNaN(v) ? \"Invalid Date\" : v.toISOString();\n  if (v instanceof RegExp) return String(v);\n  if (typeof Promise !== \"undefined\" && v instanceof Promise) return \"Promise {}\";\n  var proto = Object.getPrototypeOf(v);\n  var name = proto && proto !== Object.prototype && proto.constructor && proto.constructor.name ? proto.constructor.name + \" \" : \"\";\n  var keys = Object.keys(v);\n  var body = list(keys.map(function (k) { return (/^[A-Za-z_$][\\w$]*$/.test(k) ? k : JSON.stringify(k)) + \": \" + inner(v[k]); }), 50);\n  return name + \"{\" + (body ? \" \" + body + \" \" : \"\") + \"}\";\n};\n\nvar __errText = function (e) {\n  if (e instanceof Error) return (e.name || \"Error\") + \": \" + e.message;\n  return \"Uncaught \" + __show(e, 1, []);\n};\n\nvar __send = function (level, args) {\n  __lines++;\n  if (__lines > 1000) {\n    if (__lines === 1001) postMessage({ type: \"log\", level: \"warn\", text: \"Output stopped after 1000 lines.\" });\n    return;\n  }\n  var text = Array.prototype.map.call(args, function (a) { return typeof a === \"string\" ? a : __show(a, 0, []); }).join(\" \");\n  postMessage({ type: \"log\", level: level, text: text });\n};\n[\"log\", \"info\", \"debug\", \"warn\", \"error\", \"table\", \"dir\", \"trace\"].forEach(function (level) {\n  var kind = level === \"warn\" || level === \"error\" ? level : \"log\";\n  console[level] = function () { __send(kind, arguments); };\n});\nconsole.assert = function (ok) {\n  if (!ok) __send(\"error\", [\"Assertion failed:\"].concat(Array.prototype.slice.call(arguments, 1)));\n};\n\n// Errors thrown later, in timers or promise callbacks\nself.addEventListener(\"error\", function (e) {\n  e.preventDefault();\n  postMessage({ type: \"error\", text: e.error ? __errText(e.error) : e.message });\n});\nself.addEventListener(\"unhandledrejection\", function (e) {\n  e.preventDefault();\n  postMessage({ type: \"error\", text: __errText(e.reason) });\n});\n";
 {
 // ---------- storage (progress lives in this browser's localStorage) ----------
 const store = {
@@ -2626,6 +2633,41 @@ const inputText = (p, args) => {
   return paramNames(p).map((n, i) => n + " = " + showVal(args[i])).join(", ");
 };
 
+// ---------- playground: free TypeScript with no problem or tests ----------
+const PLAY_STARTER = `// Playground: write any TypeScript and press Run (Ctrl/Cmd + Enter).
+// console.log output shows below. Your code is saved in this browser.
+
+interface Shape {
+    area(): number;
+}
+
+class Circle implements Shape {
+    constructor(private radius: number) {}
+    area(): number { return Math.PI * this.radius ** 2; }
+}
+
+class Rect implements Shape {
+    constructor(public w: number, public h: number) {}
+    area(): number { return this.w * this.h; }
+}
+
+enum Color { Red, Green, Blue }
+
+function largest<T extends Shape>(shapes: T[]): T {
+    return shapes.reduce((a, b) => (b.area() > a.area() ? b : a));
+}
+
+const shapes: Shape[] = [new Circle(1), new Rect(2, 3)];
+console.log(largest(shapes));
+console.log(Color[Color.Green], new Map([["a", 1]]), [...new Set([1, 1, 2])]);
+`;
+const PLAY = { slug: "playground", title: "Playground", playground: true };
+// The playground gets ListNode and TreeNode too: the top of the test harness defines them.
+const HARNESS_NODES = HARNESS.slice(0, HARNESS.indexOf("var __logs"));
+const isPlay = p => !!(p && p.playground);
+const starter = p => isPlay(p) ? PLAY_STARTER : makeStub(p);
+const runLabel = () => isPlay(cur) ? "Run" : "Run tests";
+
 // ---------- sidebar ----------
 const groups = [];
 PROBLEMS.forEach((p, i) => {
@@ -2638,7 +2680,8 @@ PROBLEMS.forEach((p, i) => {
 const REF = "ts-quickref";
 let view = "problem";   // "problem" or "ref"
 function renderList() {
-  $("list").innerHTML = `<a href="#${REF}" data-slug="${REF}" class="ref ${view === "ref" ? "on" : ""}"><span class="t">TypeScript quick reference</span></a>` + groups.map(g => `
+  $("list").innerHTML = `<a href="#${REF}" data-slug="${REF}" class="ref ${view === "ref" ? "on" : ""}"><span class="t">TypeScript quick reference</span></a>` +
+    `<a href="#${PLAY.slug}" data-slug="${PLAY.slug}" class="ref play ${view === "problem" && isPlay(cur) ? "on" : ""}"><span class="t">Playground</span></a>` + groups.map(g => `
     <h3>${esc(g.name)}</h3>
     <ul>${g.items.map(p => `
       <li><a href="#${p.slug}" data-slug="${p.slug}" class="${view === "problem" && p === cur ? "on" : ""}">
@@ -2646,14 +2689,41 @@ function renderList() {
         <span class="t">${p.n}. ${esc(p.title)}</span>
         <span class="d ${p.diff.toLowerCase()}">${p.diff}</span>
       </a></li>`).join("")}</ul>`).join("");
-  $("pick").innerHTML = `<option value="${REF}" ${view === "ref" ? "selected" : ""}>TypeScript quick reference</option>` + PROBLEMS.map(p => `<option value="${p.slug}" ${view === "problem" && p === cur ? "selected" : ""}>${solved.has(p.slug) ? "✓ " : ""}${p.n}. ${esc(p.title)}</option>`).join("");
+  $("pick").innerHTML = `<option value="${REF}" ${view === "ref" ? "selected" : ""}>TypeScript quick reference</option><option value="${PLAY.slug}" ${view === "problem" && isPlay(cur) ? "selected" : ""}>Playground</option>` + PROBLEMS.map(p => `<option value="${p.slug}" ${view === "problem" && p === cur ? "selected" : ""}>${solved.has(p.slug) ? "✓ " : ""}${p.n}. ${esc(p.title)}</option>`).join("");
   $("count").textContent = `${solved.size} of ${PROBLEMS.length} solved`;
   $("bar").style.width = (solved.size / PROBLEMS.length * 100) + "%";
 }
 
 // ---------- problem panel ----------
 let cur = null;
+function renderPlayground() {
+  $("pn").textContent = "Playground";
+  $("meta").innerHTML = `<span>Your own TypeScript</span>`;
+  $("desc").innerHTML = `
+    <p>Write any TypeScript here and press <b>Run</b> (or Ctrl/Cmd + Enter). There's no problem and no tests: whatever you <code>console.log</code> shows in the output below.</p>
+    <h4>What works</h4>
+    <ul class="cons">
+      <li>As many classes, interfaces, types, enums and functions as you like, with generics</li>
+      <li>Modern syntax: spread, destructuring, <code>?.</code>, <code>??</code>, getters, static and <code>#private</code> members</li>
+      <li><code>async</code> / <code>await</code>, including at the top level, and <code>setTimeout</code></li>
+      <li><code>Map</code>, <code>Set</code>, <code>ListNode</code> and <code>TreeNode</code></li>
+    </ul>
+    <h4>Good to know</h4>
+    <ul class="cons">
+      <li>Type errors are listed in the output, but the code still runs, as in the TypeScript Playground.</li>
+      <li>Everything is one file, so there are no imports. The run stops after 5 seconds, timers included.</li>
+      <li>Your code is saved in this browser. <b>Reset code</b> brings back the example.</li>
+    </ul>`;
+  $("ansBtn").hidden = true;
+  $("ans").hidden = true;
+  $("ans").innerHTML = "";
+  $("results").innerHTML = `<p class="hint">Press <b>Run</b> to run your code. Output shows here.</p>`;
+  document.querySelector("#info .panel").scrollTop = 0;
+}
+
 function renderProblem(p) {
+  if (isPlay(p)) return renderPlayground();
+  $("ansBtn").hidden = false;
   $("pn").textContent = `${p.n}. ${p.title}`;
   $("meta").innerHTML = `<span class="d ${p.diff.toLowerCase()}">${p.diff}</span><span>${esc(p.pattern)}</span><a href="${esc(sourceUrl(p))}" target="_blank" rel="noopener">${esc(sourceName(p))}</a>`;
   $("desc").innerHTML = p.desc.map(d => `<p>${md(d)}</p>`).join("") +
@@ -2680,14 +2750,17 @@ function renderProblem(p) {
 
 function select(slug, fromHash) {
   if (slug === REF) return showRef(fromHash);
-  const p = PROBLEMS.find(x => x.slug === slug) || PROBLEMS[0];
+  const p = slug === PLAY.slug ? PLAY : PROBLEMS.find(x => x.slug === slug) || PROBLEMS[0];
   if (cur && cur !== p) editor.save();
+  if (playWorker && !isPlay(p)) { playWorker.stop(); $("run").disabled = false; }
   view = "problem";
   $("app").classList.remove("refmode");
   $("ref").hidden = true;
   cur = p;
   store.set("lc-last", p.slug);
-  store.set("lc-last-problem", p.slug);
+  if (!isPlay(p)) store.set("lc-last-problem", p.slug);
+  $("run").textContent = runLabel();
+  $("outTitle").textContent = isPlay(p) ? "Output" : "Test results";
   if (!fromHash && location.hash !== "#" + p.slug) history.replaceState(null, "", "#" + p.slug);
   renderList();
   renderProblem(p);
@@ -2707,7 +2780,7 @@ declare class TreeNode { val: number; left: TreeNode | null; right: TreeNode | n
 const editor = {
   kind: "loading",
   models: new Map(),
-  text(p) { return store.get(codeKey(p), null) ?? makeStub(p); },
+  text(p) { return store.get(codeKey(p), null) ?? starter(p); },
   open(p) {
     if (this.kind === "monaco") {
       let m = this.models.get(p.slug);
@@ -2725,8 +2798,8 @@ const editor = {
   },
   saveModel(p, m) {
     const v = m.getValue();
-    if (v === makeStub(p)) store.del(codeKey(p)); else store.set(codeKey(p), v);
-    if (v !== makeStub(p) && !tried.has(p.slug)) { tried.add(p.slug); store.set("lc-tried", [...tried]); renderList(); }
+    if (v === starter(p)) store.del(codeKey(p)); else store.set(codeKey(p), v);
+    if (!isPlay(p) && v !== starter(p) && !tried.has(p.slug)) { tried.add(p.slug); store.set("lc-tried", [...tried]); renderList(); }
   },
   save() {
     if (!cur) return;
@@ -2736,8 +2809,18 @@ const editor = {
   value() { return this.kind === "monaco" ? this.ed.getValue() : this.kind === "plain" ? this.ta.value : null; },
   reset(p) {
     store.del(codeKey(p));
-    if (this.kind === "monaco") { const m = this.models.get(p.slug); if (m) m.setValue(makeStub(p)); }
-    else if (this.kind === "plain") this.ta.value = makeStub(p);
+    if (this.kind === "monaco") { const m = this.models.get(p.slug); if (m) m.setValue(starter(p)); }
+    else if (this.kind === "plain") this.ta.value = starter(p);
+  },
+  // Type errors for the playground, as "Line n: message" (Monaco only).
+  async typeErrors() {
+    if (this.kind !== "monaco") return [];
+    const m = this.models.get(cur.slug);
+    const getWorker = await monaco.languages.typescript.getTypeScriptWorker();
+    const w = await getWorker(m.uri);
+    const diags = await w.getSemanticDiagnostics(m.uri.toString());
+    const text = d => typeof d.messageText === "string" ? d.messageText : d.messageText.messageText;
+    return diags.map(d => `Line ${d.start === undefined ? "?" : m.getPositionAt(d.start).lineNumber}: ${text(d)}`);
   },
   async compile() {
     const p = cur;
@@ -2815,7 +2898,7 @@ function startMonaco() {
     editor.ed.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, run);
     editor.kind = "monaco";
     editor.open(cur);
-    monaco.editor.colorize(cur.ans, "typescript", { tabSize: 4 }).then(html => { $("sol").innerHTML = html; });
+    if (cur.ans) monaco.editor.colorize(cur.ans, "typescript", { tabSize: 4 }).then(html => { $("sol").innerHTML = html; });
     if (view === "ref") colorRef();
     const theme = () => { monaco.editor.setTheme(isDark() ? "lc-dark" : "lc-light"); if (view === "ref") colorRef(); };
     new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -2827,6 +2910,7 @@ function startMonaco() {
 let running = null;
 async function run() {
   if (running || editor.kind === "loading" || view === "ref") return;
+  if (isPlay(cur)) return runPlayground();
   const p = cur;
   editor.save();
   $("run").disabled = true;
@@ -2859,12 +2943,92 @@ async function run() {
   w.onerror = e => { e.preventDefault(); stop(); state.fatal = e.message || "Your code threw an error before the tests could start."; finish(p, state); };
 }
 
+// ---------- running the playground ----------
+// Compiles the whole file, wraps it in an async function so top-level await works,
+// and runs it in a Web Worker. Output streams in as it's logged.
+const strip = js => js
+  .replace(/^export\s*\{\s*\};?\s*$/gm, "")
+  .replace(/^export\s+(default\s+)?(?=(async\s+)?(function|const|let|var|class|enum|abstract))/gm, "");
+let playWorker = null;
+
+async function runPlayground() {
+  const p = cur;
+  editor.save();
+  if (playWorker) playWorker.stop();
+  $("run").disabled = true;
+  $("run").textContent = "Running…";
+  const out = { code: editor.value(), lines: [], typeErrors: [] };
+  lastRuns[p.slug] = out;
+
+  let js;
+  try {
+    js = strip(await editor.compile());
+    out.typeErrors = await editor.typeErrors();
+  } catch (e) {
+    out.lines.push({ level: "error", text: e.message });
+    out.status = "error";
+    showPlayOutput(out);
+    $("run").disabled = false;
+    $("run").textContent = runLabel();
+    return;
+  }
+
+  const src = PLAY_RUNNER + "\n;\n" + HARNESS_NODES + "\n;(async () => {\n" + js +
+    "\n})().then(() => postMessage({ type: \"done\" }), e => postMessage({ type: \"error\", text: __errText(e), done: true }));";
+  const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+  const w = new Worker(url);
+  const t0 = performance.now();
+  out.status = "running";
+  showPlayOutput(out);
+  let finished = false;
+  const done = status => {
+    if (finished) return;
+    finished = true;
+    out.status = status;
+    out.ms = Math.round(performance.now() - t0);
+    $("run").disabled = false;
+    $("run").textContent = runLabel();
+    showPlayOutput(out);
+  };
+  const handle = { stop() { clearTimeout(timer); w.terminate(); URL.revokeObjectURL(url); if (playWorker === handle) playWorker = null; } };
+  playWorker = handle;
+  // Stop after 5 seconds: an endless loop if the code never finished, otherwise just leftover timers.
+  const timer = setTimeout(() => { handle.stop(); if (!finished) done("timeout"); }, 5000);
+  w.onmessage = e => {
+    const m = e.data;
+    if (m.type === "log") out.lines.push({ level: m.level, text: m.text });
+    else if (m.type === "error") { out.lines.push({ level: "error", text: m.text }); if (m.done) return done("error"); out.later = true; }
+    else if (m.type === "done") return done(out.lines.some(l => l.level === "error") ? "error" : "ok");
+    if (p === cur) showPlayOutput(out);
+  };
+  w.onerror = e => { e.preventDefault(); out.lines.push({ level: "error", text: e.message || "Your code threw an error." }); done("error"); };
+}
+
+function showPlayOutput(out) {
+  if (!isPlay(cur)) return;
+  const head = {
+    running: `<div class="sum"><b>Running…</b></div>`,
+    ok: `<div class="sum good"><b>Ran in ${out.ms} ms</b></div>`,
+    error: `<div class="sum bad"><b>Error</b>${out.ms !== undefined ? `<span>after ${out.ms} ms</span>` : ""}</div>`,
+    timeout: `<div class="sum bad"><b>Stopped after 5 seconds</b><span>Is there an endless loop?</span></div>`
+  }[out.status] || "";
+  const types = out.typeErrors.length
+    ? `<div class="logs types"><h5>${out.typeErrors.length} type error${out.typeErrors.length > 1 ? "s" : ""} (the code ran anyway)</h5><pre>${esc(out.typeErrors.slice(0, 20).join("\n"))}</pre></div>` : "";
+  const lines = out.lines.length
+    ? `<pre class="console">${out.lines.map(l => `<div class="${l.level}">${esc(l.text) || " "}</div>`).join("")}</pre>`
+    : out.status === "running" ? "" : `<p class="hint">No output. Use <code>console.log(...)</code> to print values.</p>`;
+  const box = $("results");
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 30;
+  box.innerHTML = head + types + lines;
+  if (atBottom) box.scrollTop = box.scrollHeight;
+}
+
 // The latest run of each problem, kept so "Copy for review" can include it.
 const lastRuns = {};
 
 function finish(p, state) {
   $("run").disabled = false;
-  $("run").textContent = "Run tests";
+  $("run").textContent = runLabel();
   lastRuns[p.slug] = { state, code: editor.value() };
   if (p !== cur) return;
   const total = p.tests.length;
@@ -2919,7 +3083,27 @@ function resultsText(p) {
   return lines.join("\n");
 }
 
+function playText(out) {
+  if (!out) return "Not run yet.";
+  const parts = [];
+  if (out.typeErrors.length) parts.push("Type errors:", ...out.typeErrors);
+  parts.push(...(out.lines.length ? out.lines.map(l => (l.level === "log" ? "" : l.level.toUpperCase() + ": ") + l.text) : ["(no output)"]));
+  if (out.status === "timeout") parts.push("(stopped after 5 seconds)");
+  if (editor.value() !== out.code) parts.push("(The code was edited after this run.)");
+  return parts.join("\n");
+}
+
 function reviewText(p) {
+  if (isPlay(p)) return [
+    "Review my TypeScript: correctness, style, and how to improve it.",
+    "",
+    "```ts",
+    (editor.value() || "").trimEnd(),
+    "```",
+    "",
+    "Output from my last run:",
+    playText(lastRuns[p.slug]),
+  ].join("\n");
   return [
     `${p.title} (${sourceName(p)}, ${p.diff}, ${p.pattern})`,
     sourceUrl(p),
@@ -2960,6 +3144,7 @@ $("reset").onclick = () => {
   if (!$("reset").classList.contains("armed")) return resetArm(true);
   resetArm(false);
   editor.reset(cur);
+  if (isPlay(cur)) { $("results").innerHTML = `<p class="hint">The example is back.</p>`; return; }
   solved.delete(cur.slug); tried.delete(cur.slug);
   store.set("lc-solved", [...solved]); store.set("lc-tried", [...tried]);
   renderList();

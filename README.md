@@ -9,6 +9,7 @@ A practice page for 40 interview problems: 30 common LeetCode problems (Two Sum 
 - Your code and which problems you've solved are saved in your browser's localStorage. **Reset code** restores the starter code for one problem.
 - **Copy for review** copies the problem, your code and your latest test results (with expected vs. actual for failures), ready to paste into a chat for a review.
 - Collapse the problem list or the problem panel with their « buttons, or drag the bars between panels to resize them. **Focus editor** collapses both at once. The layout is saved too.
+- **Playground** at the top of the list is a free editor: write any TypeScript (several classes, interfaces, generics, enums, async/await) and press **Run** to see its `console.log` output, runtime errors and type errors. Your playground code is saved too.
 - **TypeScript quick reference** at the top of the list gives TS syntax for Java users: arrays, stacks, queues, maps, sets, heaps, strings, loops, spread, sorting and more, with a table of contents. It covers everything the 30 answers use.
 
 ## Open it
@@ -26,6 +27,7 @@ The page is built from the files in `src/`:
 | `src/problems3.js` | The 10 problems from outside LeetCode, including class-style design problems |
 | `src/quickref.js` | The TypeScript quick reference |
 | `src/stub.js` | Builds the starter code shown in the editor |
+| `src/playrunner.js` | Runs inside the Web Worker for the Playground: captures console output and errors |
 | `src/harness.js` | Runs inside the Web Worker: builds lists and trees, calls your function, compares results |
 | `src/app.js` | The page: sidebar, editor, running tests, saving progress |
 | `src/page.html` | HTML and CSS |

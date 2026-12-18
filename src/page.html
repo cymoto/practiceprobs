@@ -128,6 +128,12 @@ button:disabled{opacity:.6;cursor:default}
 .row dt{color:var(--soft)}.row dd{margin:0}
 .row dd pre{margin:0;font:12.5px/1.5 var(--mono);white-space:pre-wrap}
 .err code{color:var(--bad)}
+pre.console{margin:0;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+pre.console div{padding:1px 6px;border-bottom:1px solid var(--line)}
+pre.console .warn{color:var(--warn,#a86b00);background:color-mix(in srgb,#e0a800 10%,transparent)}
+pre.console .error{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.logs.types h5{color:var(--bad)}
+#list a.play{margin-top:2px}
 .logs h5{margin:0 0 4px;font-size:12px;color:var(--soft)}.logs pre{margin:0 0 10px;font:12.5px/1.5 var(--mono);background:var(--bg);padding:8px;border-radius:4px}
 
 /* ---------- TypeScript quick reference ---------- */
@@ -209,7 +215,7 @@ button:disabled{opacity:.6;cursor:default}
       <div id="editor"><p class="loading">Loading the editor…</p></div>
       <div class="hgut" id="gut3" role="separator" aria-orientation="horizontal" aria-label="Resize the test results" tabindex="0"></div>
       <div id="out">
-        <div class="outhead"><span>Test results</span><button class="icon" id="outFold" title="Collapse the test results" aria-label="Collapse the test results">&#x2304;</button></div>
+        <div class="outhead"><span id="outTitle">Test results</span><button class="icon" id="outFold" title="Collapse the test results" aria-label="Collapse the test results">&#x2304;</button></div>
         <div id="results"></div>
       </div>
     </div>
