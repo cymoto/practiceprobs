@@ -37,7 +37,11 @@ var list = new ArrayList<Integer>();`, ts: `let n = 5;             // can be rea
 // const can't be reassigned, like final (the contents of an object or array still can change)
 const name = "a";
 let total: number = 0; // type written explicitly, after a colon: name: type
-// never use var: it ignores block scope` },
+// never use var: it ignores block scope, so it leaks out of loops and ifs
+for (var i = 0; i < 3; i++) { }
+console.log(i);        // 3: the var still exists after the loop
+for (let j = 0; j < 3; j++) { }
+// console.log(j);     // error: j only exists inside the loop, as in Java` },
     { h: "Basic types", java: `int, long, double  ->  one type
 char               ->  no char type
 boolean, String`, ts: `// These are type names: they go after a colon, as in let x: number = 1
@@ -160,7 +164,15 @@ while (level.length) {             // until a level comes out empty
 //   unshift/shift at the front are O(n), because every item has to move
 // For a monotonic deque (sliding window max), store indexes in an array
 // and move a head pointer forward instead of calling shift()
-// (the same trick as the fast BFS queue above).` }
+// (the same trick as the fast BFS queue above):
+const dq: number[] = [];        // holds indexes
+let front = 0;                  // dq[front] is the front; items before it count as removed
+dq.push(0); dq.push(1); dq.push(2);   // add at the back, like offerLast: O(1)
+dq.pop();                       // remove from the back, like pollLast: O(1). Live items: 0, 1
+front++;                        // remove from the front, like pollFirst: O(1). Live items: 1
+dq[front];                      // peekFirst: 1
+dq[dq.length - 1];              // peekLast: 1
+front === dq.length;            // isEmpty: false` }
   ]
 },
 {
@@ -226,7 +238,10 @@ if (s.has(x)) return true; s.add(x);` },
 // A string key works because two equal strings are the same key; two arrays aren't.
 visited.add(\`\${r},\${c}\`);
 visited.has(\`\${r},\${c}\`);
-// or a number key: r * cols + c` }
+// Or a number key, which is faster: row * cols + col is different for every cell
+const visitedIds = new Set<number>();
+visitedIds.add(r * cols + c);
+visitedIds.has(r * cols + c);` }
   ]
 },
 {
@@ -235,7 +250,13 @@ visited.has(\`\${r},\${c}\`);
     { h: "There's no built-in PriorityQueue", java: `PriorityQueue<Integer> pq = new PriorityQueue<>();
 PriorityQueue<int[]> pq = new PriorityQueue<>((a,b) -> a[0]-b[0]);`, ts: `// Options, easiest first:
 // 1. Small inputs: sort an array and take from the end
-// 2. Bucket sort when values are bounded (Top K Frequent)
+const tasks = [5, 1, 4];
+tasks.sort((a, b) => b - a);    // biggest first, so the smallest ends up last
+tasks.pop();                    // 1: the smallest, like pq.poll()
+// 2. Bucket sort when values are bounded (Top K Frequent):
+//    one list per count, then read the lists from the highest count down
+const buckets: number[][] = Array.from({ length: nums.length + 1 }, () => []);
+for (const [value, count] of counts) buckets[count].push(value);
 // 3. On LeetCode itself these are available without imports:
 const pq = new MinPriorityQueue<number>();          // also MaxPriorityQueue
 // enqueue = offer, dequeue = poll, front = peek
@@ -279,7 +300,10 @@ const byDist = new PriorityQueue<number[]>((a, b) => a[0] - b[0]);
     }
 }
 const h = new MinHeap<number>((x, y) => x < y);     // max-heap: x > y
-// h.push(3); h.pop(); h.peek(); h.size` }
+h.push(3); h.push(1); h.push(2);
+h.pop();     // 1: the smallest comes out first, like pq.poll()
+h.peek();    // 2: the smallest left, without removing it, like pq.peek()
+h.size;      // 2: a getter, so no ()` }
   ]
 },
 {
@@ -294,7 +318,11 @@ s.substring(l, r);      // like Java's substring
 s.indexOf("ab");  s.includes("ab");   // includes is contains
 s.startsWith("a");  s.endsWith("z");` },
     { h: "Building and changing", java: `StringBuilder sb = new StringBuilder();
-sb.append(x); sb.reverse(); sb.toString();`, ts: `// Strings are immutable: s[i] = "x" silently does nothing
+sb.append(x); sb.reverse(); sb.toString();`, ts: `// Strings are immutable: s[i] = "x" is a compile error in TypeScript.
+// To change one letter, copy the string to an array, change it, and join it again:
+const letters = [...s];         // like s.toCharArray()
+letters[0] = "X";
+const changed = letters.join("");
 // There's no StringBuilder. Collect the pieces in an array, then join them:
 const parts: string[] = [];     // an empty array of strings
 parts.push("a"); parts.push("b");   // like sb.append("a").append("b")
@@ -345,7 +373,8 @@ for (const [i, x] of arr.entries()) { } // index and value
 for (const ch of s) { }               // characters of a string
 for (const [k, v] of map) { }         // key and value, like Map.Entry
 for (const key in obj) { }            // keys of a plain object only
-// for...in on an array gives STRING indexes "0","1"... avoid it` },
+// for...in on an array gives STRING indexes "0","1"... avoid it:
+for (const i in [10, 20]) console.log(i + 1);   // "01", then "11": i is a string, so + glues text` },
     { h: "while, break, labels", ts: `while (lo <= hi) { }
 do { } while (cond);
 // Labels work just like Java: continue/break the OUTER loop from the inner one
@@ -421,7 +450,9 @@ nums.sort((a, b) => {
     const diff = a - b;
     return diff;   // negative = a first, positive = b first, 0 = keep order
 });
-// Forget the return and it gives undefined, so the sort does nothing useful
+// Forget the return and it gives undefined, so the sort does nothing useful.
+// TypeScript catches it, because the comparator must return a number:
+// nums.sort((a, b) => { a - b; });   // error: braces but no return
 
 // 3. A function defined elsewhere, passed by name (like Integer::compare)
 function ascending(a: number, b: number): number {
@@ -460,7 +491,10 @@ function add(a: number, b: number): number { return a + b; }
 const add2 = (a: number, b: number) => a + b;      // arrow function
 // With { } you write return yourself
 const square = (x: number): number => { return x * x; };
-// All three are called the same way: add(1, 2), add2(1, 2), square(3)` },
+// All three are called the same way:
+add(1, 2);      // 3
+add2(1, 2);     // 3
+square(3);      // 9` },
     { h: "Helper inside a function (DFS)", ts: `function numIslands(grid: string[][]): number {
     const rows = grid.length;            // the helper can see these
     // A function inside a function. It can read rows and grid directly,
@@ -696,9 +730,13 @@ console.log([x, y, z], Date.now() - start, "ms");
 
 // Over an array: map starts every call at once
 const doubled = await Promise.all([1, 2, 3].map(slowDouble));
-// One at a time instead: for (const n of nums) { await slowDouble(n); }
-// arr.forEach(async n => ...) does NOT wait for anything: avoid it
-console.log(doubled);` },
+console.log(doubled);   // [2, 4, 6]
+
+// One at a time instead, in order: await inside a for...of loop
+for (const n of [1, 2, 3]) {
+    console.log(await slowDouble(n));   // 2, then 4, then 6, about 100 ms apart
+}
+// arr.forEach(async n => ...) does NOT wait for anything: avoid it` },
     { h: "Promise.all, allSettled, race and any", java: `CompletableFuture.allOf(a, b).join();
 CompletableFuture.anyOf(a, b).join();
 f.orTimeout(1, TimeUnit.SECONDS);`, ts: `const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -759,7 +797,11 @@ console.log("2 sync");
 
 // JavaScript runs your code on one thread, so there's no synchronized and no locks.
 // await lets other work run in between, but never at the same time as your code.
-// A long loop blocks everything, timers and awaits included.` }
+// A long loop blocks everything, timers and awaits included:
+setTimeout(() => console.log("timer"), 0);
+const until = Date.now() + 200;
+while (Date.now() < until) { }       // busy for 200 ms: the timer can't run until this ends
+console.log("loop done");            // prints before "timer"` }
   ]
 },
 {
@@ -779,7 +821,16 @@ console.log("2 sync");
 class Point {
     constructor(public x: number, private y: number) {}
 }
-// Always this.x inside methods; there's no implicit this` },
+// Always this.x inside methods; there's no implicit this
+class Counter {
+    count = 0;
+    increment(): void {
+        this.count++;      // must say this.count. Plain count++ is an error (no such variable)
+    }
+}
+const clicks = new Counter();
+clicks.increment();
+clicks.count;              // 1` },
     { h: "A class with private state (design problems)", java: `class Limiter {
     private final Map<String, Deque<Long>> log = new HashMap<>();
     private final int limit;
@@ -891,8 +942,9 @@ Math.floor(-7 / 2);                        // -4
 ((x % n) + n) % n;                         // always non-negative, like Math.floorMod(x, n)` },
     { h: "Limits and overflow", java: `Integer.MAX_VALUE; Long.MAX_VALUE;`, ts: `Infinity;  -Infinity;               // handy starting values for min/max (like Integer.MAX_VALUE)
 Number.MAX_SAFE_INTEGER;             // 2^53 - 1: integers are exact up to here
-// No int overflow wrap-around: 2**31 is just 2147483648
-// Past 2^53 you lose precision; use bigint: 2n ** 64n
+2 ** 31;                             // 2147483648: no int overflow wrap-around
+2 ** 53 + 1 === 2 ** 53;              // true: past 2^53 you lose precision
+2n ** 64n;                            // 18446744073709551616n: bigint stays exact
 Number.isInteger(x);  isNaN(x);
 (1 << 31);                            // bitwise ops work on 32-bit ints: -2147483648` },
     { h: "Math", ts: `Math.max(a, b, c);  Math.min(...arr);   // ...arr spreads the array into separate arguments
@@ -1034,19 +1086,43 @@ let prev = 0, prev2 = 0;
 {
   id: "gotchas", title: "Gotchas coming from Java",
   items: [
-    { h: "Things that bite", ts: `// 1. === not ==. == converts types: 0 == "" is true.
-// 2. Arrays/objects compare by reference: [1] === [1] is false.
-//    Compare with JSON.stringify(a) === JSON.stringify(b) or a loop.
-// 3. No int: 5 / 2 is 2.5. Use Math.floor.
-// 4. sort() without a comparator sorts numbers as strings.
-// 5. Strings are immutable and s[i] = "x" fails silently.
-// 6. new Array(n).fill([]) shares ONE inner array.
-// 7. Reading past the end gives undefined, not an exception: a[99].
-// 8. Map.get on a missing key is undefined; m.get(k) + 1 is NaN.
-// 9. array.shift() is O(n): use a head index for big BFS queues.
-// 10. for...in gives keys as strings; use for...of for values.
-// 11. Types are erased at run time: no overloading, no instanceof on interfaces.
-// 12. typeof x === "number" / "string" / "object" (null is "object" too).` }
+    { h: "Things that bite", ts: `// 1. === not ==. == converts types first:
+0 == "";                        // true in JavaScript (TypeScript flags this comparison)
+0 === "";                       // false
+// 2. Arrays and objects compare by reference:
+[1] === [1];                    // false: two different arrays
+JSON.stringify([1]) === JSON.stringify([1]);   // true: compares the contents
+// 3. There's no int:
+5 / 2;                          // 2.5
+Math.floor(5 / 2);              // 2
+// 4. sort() without a comparator sorts numbers as strings:
+[10, 9, 1].sort();              // [1, 10, 9]
+[10, 9, 1].sort((a, b) => a - b);   // [1, 9, 10]
+// 5. Strings are immutable:
+// s[0] = "x";                  // compile error: copy to an array, change it, join it
+// 6. fill with an array puts ONE shared inner array in every slot:
+const rows = new Array(2).fill([]);
+rows[0].push(1);                // rows is now [[1], [1]]: both rows changed
+const realRows: number[][] = Array.from({ length: 2 }, () => []);   // two separate arrays
+// 7. Reading past the end gives undefined, not an exception:
+[1, 2, 3][99];                  // undefined
+// 8. Map.get on a missing key is undefined:
+const m = new Map<string, number>();
+m.get("k");                     // undefined
+(m.get("k") ?? 0) + 1;          // 1 (m.get("k") + 1 would be NaN)
+// 9. shift() is O(n): for big BFS queues, move a head index instead
+const queue = [1, 2, 3];
+let head = 0;
+const next = queue[head++];     // 1, in O(1): like queue.shift() without moving anything
+// 10. for...in gives keys as strings; for...of gives the values:
+for (const x of [7, 8]) { }     // x is 7, then 8
+// 11. Types are erased at run time, so there's no instanceof on an interface:
+interface Shape { area(): number }
+// if (thing instanceof Shape)  // error: Shape only exists while compiling
+// 12. typeof tells you the run-time kind of a value:
+typeof 5;                       // "number"
+typeof "a";                     // "string"
+typeof null;                    // "object" (an old quirk: null isn't really an object)` }
   ]
 }
 ];

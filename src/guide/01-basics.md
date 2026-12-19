@@ -409,7 +409,11 @@ Three things in `countBy` are explained properly later, so here is a quick previ
 
 ```ts
 const anything: any = 42;
-// anything.toUpperCase();   // compiles fine, then crashes when it runs: numbers have no toUpperCase
+try {
+    anything.toUpperCase();   // compiles fine, because any turns checking off...
+} catch (error) {
+    console.log((error as Error).message);   // ...then crashes when it runs: anything.toUpperCase is not a function
+}
 
 const something: unknown = "hello";
 // something.length;         // error: the compiler doesn't know it's a string yet
