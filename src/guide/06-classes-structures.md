@@ -150,7 +150,9 @@ console.log(new Circle(2).describe());   // circle with area 12.6
 
 ## this inside callbacks
 
-Inside a class method, `this` is the object. But if you pass a method somewhere as a plain function, such as `array.map(this.helper)`, it loses its `this` and crashes. Arrow functions keep the `this` of the place they were written, so wrap the call in an arrow.
+Inside a class method, `this` is the object. In Java, `this::scale` stays attached to its object. In JavaScript, `this.scale` without parentheses hands over the bare function and forgets which object it came from. When `map` later calls it, `this` is `undefined`, and `this.factor` crashes.
+
+An arrow function doesn't have a `this` of its own: it uses the `this` of the method it was written in. So `value => this.scale(value)` calls `scale` on the right object. Wrap the call in an arrow whenever you pass a method to `map`, `sort`, `forEach` and the like.
 
 ```ts
 class Scaler {
@@ -262,7 +264,9 @@ console.log(hasCycle(buildCycle([1, 2], -1)));         // false
 
 function middleNode(head: ListNode | null): ListNode | null {
     let slow = head, fast = head;
-    while (fast?.next) {          // stops when fast or fast.next is null
+    // fast?.next is undefined when fast is null, and null at the end of the list.
+    // Both count as false in a while condition, so the loop stops at either.
+    while (fast?.next) {
         slow = slow!.next;
         fast = fast.next.next;
     }
@@ -355,7 +359,9 @@ console.log(stack.pop(), stack.pop());  // 1 undefined: popping an empty stack d
 
 ## A monotonic stack
 
-Daily Temperatures and "next greater element" problems keep a stack of **indexes** whose values only go down. Peeking with `at(-1)` reads nicely.
+Daily Temperatures and "next greater element" problems use a **monotonic stack**. Monotonic just means "always going one way". The stack holds **indexes** (day numbers), and the temperatures at those indexes, read from the bottom of the stack to the top, only go down.
+
+Each new day, pop every waiting index whose temperature is lower than today's: today is the warmer day those days were waiting for, so their answer is the difference in days. Then push today. Peeking with `at(-1)` reads nicely.
 
 ```ts
 function dailyTemperatures(temperatures: number[]): number[] {
@@ -468,7 +474,9 @@ console.log(shortestPath([
 
 ## A deque: both ends in O(1)
 
-When you need to add and remove at **both** ends, like Java's `ArrayDeque` with `offerFirst` and `pollLast`, an array is O(n) at the front. Here is a small deque built on a circular buffer: a fixed array that wraps around, which grows when it's full.
+When you need to add and remove at **both** ends, like Java's `ArrayDeque` with `offerFirst` and `pollLast`, an array is O(n) at the front. Here is a small deque that does both ends in O(1).
+
+It keeps its items in an ordinary array of 8 slots, plus a `head` index that says where the first item is. Adding to the back writes into the slot just after the last item. Adding to the front moves `head` one slot to the left. When `head` would go below 0, it **wraps round** to slot 7, the end of the array, so the items can sit in slots 7, 0 and 1 and are read in that order. The `%` operator does the wrapping. Nothing is ever shifted, which is why both ends are O(1). This idea is called a **circular buffer**. When all 8 slots are full, `grow` copies the items in order into an array twice as big.
 
 ```ts
 class Deque<T> {
@@ -531,7 +539,7 @@ console.log(deque.popFront(), deque.popBack(), deque.size);   // 1 3 1
 
 ## Sliding window maximum without a deque class
 
-For a monotonic deque, a simpler trick is enough: an array of indexes plus a `head` pointer. You remove from the front by moving `head` forward, and from the back with `pop`.
+Sliding Window Maximum uses the same idea at both ends: a **monotonic deque** of indexes whose values go down from front to back, so the front is always the window's maximum. Indexes that slide out of the window leave from the front, and smaller values leave from the back when a bigger value arrives. You don't need the deque class for this: an array of indexes plus a `head` pointer is enough. You remove from the front by moving `head` forward, and from the back with `pop`.
 
 ```ts
 function maxSlidingWindow(nums: number[], windowSize: number): number[] {
@@ -578,7 +586,7 @@ const byFirst = new MinPriorityQueue<[number, number]>(pair => pair[0]); // or a
 
 ## A small binary heap you can paste
 
-This heap takes a compare function, exactly like `sort` and like Java's `new PriorityQueue<>(comparator)`. The smallest item according to the compare function is always at the top. Pass `(a, b) => b - a` for a max-heap.
+This heap takes a compare function, exactly like `sort` and like Java's `new PriorityQueue<>(comparator)`. The top of the heap is always the item the compare function would sort first. With `(a, b) => a - b`, that's the smallest number (a min-heap). With `(a, b) => b - a`, it's the largest (a max-heap).
 
 The items live in an array. The children of index `i` are at `2i + 1` and `2i + 2`, and its parent is at `floor((i - 1) / 2)`. `push` adds at the end and moves the item up while it's smaller than its parent. `pop` takes the top, moves the last item to the top, and moves it down while a child is smaller.
 
@@ -726,7 +734,9 @@ function shortestDistances(nodeCount: number, edges: [number, number, number][])
     toVisit.push([0, 0]);
     while (toVisit.size > 0) {
         const [distanceSoFar, node] = toVisit.pop()!;
-        if (distanceSoFar > distance[node]) continue;   // an old, longer entry
+        // This heap can't update an entry in place, so a node can be in it several times.
+        // An entry longer than the best distance we've already found is out of date: skip it.
+        if (distanceSoFar > distance[node]) continue;
         for (const [next, weight] of neighbours[node]) {
             if (distanceSoFar + weight < distance[next]) {
                 distance[next] = distanceSoFar + weight;

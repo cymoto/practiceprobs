@@ -101,7 +101,7 @@ console.log(groupsAgain.size);       // 3
 
 ## Looping over a map
 
-A `Map` remembers the order in which keys were **first added**, like Java's `LinkedHashMap`, not like `HashMap`. `for...of` on a map gives `[key, value]` pairs, which you destructure. `keys()`, `values()` and `entries()` give iterators. Spread them into an array (`[...map.keys()]`) to use array methods like `sort` or `map` on them.
+A `Map` remembers the order in which keys were **first added**, like Java's `LinkedHashMap`, not like `HashMap`. `for...of` on a map gives `[key, value]` pairs, which you destructure. `keys()`, `values()` and `entries()` don't return arrays. They return a one-pass sequence (an **iterator**, like Java's `Iterator`) that you can loop over once with `for...of`. It has no `length`, no `sort` and no `map`. Spread it into an array (`[...map.keys()]`) whenever you need array methods.
 
 ```java
 for (Map.Entry<String, Integer> e : counts.entrySet()) {
@@ -131,7 +131,7 @@ console.log(stock);                                          // Map(2) {"apples"
 
 ## Keys are compared like ===
 
-Map keys are compared with (almost exactly) `===`. Strings and numbers work as you'd hope. But arrays and objects are compared by **reference**, and JavaScript has no `hashCode`/`equals` you can override. So `map.get([1, 2])` never finds a key that was set with a different `[1, 2]` array.
+Map keys are compared like `===` (with one tiny exception you'll never need: `NaN` matches `NaN` as a key). Strings and numbers work as you'd hope. But arrays and objects are compared by **reference**, and JavaScript has no `hashCode`/`equals` you can override. So `map.get([1, 2])` never finds a key that was set with a different `[1, 2]` array.
 
 The fix is to turn a composite key into a **string** (or a number). This is how you store coordinates, pairs and states.
 
@@ -173,6 +173,8 @@ const numericKeys: Record<number, string> = {};
 numericKeys[1] = "one";
 console.log(Object.keys(numericKeys));     // ["1"]: the key became a string
 
+// Every plain object inherits a few built-in keys from JavaScript's base object,
+// much as every Java object inherits toString() from Object. "in" sees them.
 const plain: Record<string, number> = {};
 console.log("constructor" in plain);       // true! a built-in key you never set
 console.log(new Map<string, number>().has("constructor"));   // false: Map has no such surprise
@@ -391,7 +393,7 @@ groups.get("missing")?.push(1);               // does nothing, no crash
 
 ## The ?? operator versus ||
 
-`a ?? b` gives `b` only when `a` is `null` or `undefined`. It's the right way to write a default value.
+`a ?? b` gives `b` only when `a` is `null` or `undefined`. It's the right way to write a default value. (Like `||` below, it gives back one of its two values, not a boolean.)
 
 You'll also see `a || b` in older code. `||` gives `b` whenever `a` is **falsy**, and in JavaScript `0`, `""`, `false` and `NaN` are all falsy. So `count || 10` turns a real count of `0` into `10`. Use `??` for defaults, and keep `||` for real true/false logic.
 

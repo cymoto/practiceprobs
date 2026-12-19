@@ -402,7 +402,7 @@ console.log(letterCounts("listen").join(",") === letterCounts("silent").join(","
 
 ## Comparing and checking characters
 
-Strings compare with `<`, `>`, `<=`, `>=` by their character codes, so letter and digit range checks read naturally. Regular expressions are the short way to ask "is this a letter or digit?", like Java's `Character.isLetterOrDigit`.
+Strings compare with `<`, `>`, `<=`, `>=` by their character codes, so letter and digit range checks read naturally. Regular expressions are the short way to ask "is this a letter or digit?", like Java's `Character.isLetterOrDigit`. A regular expression can be written straight into the code between slashes: `/[a-z0-9]/i` is the same as Java's `Pattern.compile("[a-z0-9]", Pattern.CASE_INSENSITIVE)`, and `.test(text)` is like `.matcher(text).find()`.
 
 ```ts
 const character = "q";

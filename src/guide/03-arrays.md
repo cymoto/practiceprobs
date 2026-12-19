@@ -42,7 +42,14 @@ console.log(sparse);            // [, , , 7]: three holes, then 7
 
 ## Making an array of a given size
 
-`new Array(n)` makes an array of `n` empty slots. Call `.fill(value)` to put a value in every slot, like Java's zero-filled `new int[n]` or `Arrays.fill`. `Array.from({ length: n }, (_, i) => ...)` builds an array by calling a function for each index, which is the most flexible way.
+`new Array(n)` makes an array of `n` empty slots. Call `.fill(value)` to put a value in every slot, like Java's zero-filled `new int[n]` or `Arrays.fill`.
+
+`Array.from({ length: n }, (_, index) => ...)` is the most flexible way, and you'll see it everywhere. It looks strange at first, so here it is piece by piece:
+
+- `{ length: 5 }` is a plain object that only says "five items long".
+- `Array.from` walks those five positions and calls your function once for each, passing two arguments: the item (always `undefined` here, since there are no real items) and the index.
+- `(_, index) => index * index` is an arrow function, TypeScript's lambda (explained in the functions topic). It returns the value to store at that index.
+- `_` is just a name for the first argument, which we ignore. Any name would work. `_` is the convention for "not used".
 
 ```java
 int[] zeros = new int[5];
@@ -312,7 +319,7 @@ console.log(target);                        // [1, 3, 4]
 
 ## Spread copies are shallow
 
-A spread copy is a new outer array, but the items inside are the same objects. For a grid, that means the rows are shared. This is the same as Java's `new ArrayList<>(list)`.
+For an array of numbers or strings, a spread copy is a complete, independent copy: changing one array never changes the other. The catch only appears when the items are themselves arrays or objects. Then the copy is a new outer array that holds the **same** inner arrays. For a grid, that means `shallow[0]` and `grid[0]` are one and the same row, so changing it through one name shows up through the other. This is the same as Java's `new ArrayList<>(list)`.
 
 ```ts
 const grid = [[1, 2], [3, 4]];
@@ -342,7 +349,12 @@ console.log(settings, changed);   // { size: 3, wrap: false } { size: 3, wrap: t
 
 ## Rest parameters: varargs
 
-In a function's parameter list, `...name` collects any number of arguments into an array. It is Java's `int... values`.
+The same three dots do two opposite jobs, depending on where they appear:
+
+- In a function **call** or inside an array literal, `...values` is **spread**: it unpacks an array into separate items.
+- In a function's **parameter list** (or on the left of a destructuring `=`), `...values` is **rest**: it gathers the remaining separate items into one array.
+
+A rest parameter is Java's `int... values`: the function can be called with any number of arguments, and inside it they arrive as one array. In the example, `sum(...[4, 5])` uses both: spread unpacks the array into two arguments, and rest packs them up again.
 
 ```java
 static int sum(int... values) { ... }
@@ -392,7 +404,7 @@ let a = 1, b = 2;
 console.log(a, b);                     // 2 1
 ```
 
-> If the line before a swap doesn't end with a semicolon, JavaScript may glue the two lines together (`x = y[a, b] = ...`). Always end the previous line with `;` when a line starts with `[`.
+> JavaScript lets you leave out semicolons and adds them for you where a line ends, but it doesn't add one when the next line starts with `[`. It then reads the two lines as one: `x = y` followed by `[a, b] = [b, a]` becomes `x = y[a, b] = [b, a]`, which is nonsense. The guide always ends lines with `;`, which avoids this. If you leave semicolons out, put one before a line that starts with `[`.
 
 ## Returning several values
 
@@ -424,7 +436,10 @@ console.log(x, y);                       // 3 4
 const { label: pointName } = point;      // rename: take label, call it pointName
 console.log(pointName);                  // P
 
-// Default values for missing properties, handy for "options" parameters
+// Default values for missing properties, handy for "options" parameters.
+// The first { } is destructuring: take rows and columns out of the object passed in,
+// using 3 when one is missing. After the colon, the second { } is that object's type,
+// where both properties are optional (the ?).
 function makeGrid({ rows = 3, columns = 3 }: { rows?: number; columns?: number }): number[][] {
     return Array.from({ length: rows }, () => new Array<number>(columns).fill(0));
 }

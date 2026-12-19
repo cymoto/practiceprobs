@@ -23,6 +23,8 @@ function addNumbers(firstNumber: number, secondNumber: number): number {
 console.log(addNumbers(2, 3));   // 5
 
 // "as" does not convert anything. It only quiets the compiler.
+// TypeScript refuses "42" as number outright, because a string can never be a number.
+// Going through unknown first forces it, which shows how little "as" really checks.
 const textThatLooksLikeANumber = "42" as unknown as number;
 console.log(typeof textThatLooksLikeANumber);   // "string": it is still a string at run time
 ```
@@ -180,29 +182,156 @@ console.log(typeof wholeNumber, typeof decimal, typeof letter, typeof isReady, t
 // number number string boolean bigint
 ```
 
-## Arrays, tuples and type aliases
+## Arrays: any length, one element type
 
-`number[]` means "array of numbers". `Array<number>` means exactly the same thing. A **tuple** is an array with a fixed length where each position has its own type, which is handy for pairs like `[row, column]` or `[value, index]`. A `type` alias gives a name to any type, like a tiny Java class with no code in it.
+`number[]` means "an array of numbers": it can hold any number of items, and **every item has the same type**. `Array<number>` is another way to write exactly the same thing. This is the TypeScript version of both `int[]` and `List<Integer>`. An array of arrays, `number[][]`, is a 2D grid, like Java's `int[][]`.
+
+```java
+int[] numbers = {1, 2, 3};
+List<Integer> sameIdea = List.of(1, 2, 3);
+int[][] grid = {{1, 2}, {3, 4}};
+```
 
 ```ts
-const numbers: number[] = [1, 2, 3];
-const sameThing: Array<number> = [1, 2, 3];
-const grid: number[][] = [[1, 2], [3, 4]];          // like int[][]
+const numbers: number[] = [1, 2, 3];          // any length, all numbers
+const sameThing: Array<number> = [1, 2, 3];   // the same type, written differently
+const words: string[] = ["to", "be"];         // any length, all strings
+const grid: number[][] = [[1, 2], [3, 4]];    // an array of arrays: a 2D grid, like int[][]
 
-const cell: [number, number] = [2, 5];              // tuple: exactly two numbers
-const nameAndAge: [string, number] = ["Ada", 36];   // tuple: a string, then a number
+numbers.push(4);                               // fine: an array can grow
+// numbers.push("five");                       // error: every item must be a number
+console.log(numbers, sameThing, words, grid);
+```
 
-type Point = [number, number];
-type Interval = [start: number, end: number];        // you can label tuple positions
-const origin: Point = [0, 0];
+## Tuples: one small value with a fixed number of slots
+
+A **tuple** is a single, small array where you decide up front **how many slots** it has and **what type goes in each slot**. It's how TypeScript bundles two or three values together without writing a class.
+
+Think of it as the TypeScript version of a tiny Java record, like `record WordCount(String word, int count)`, or of `Map.Entry<String, Integer>`, but with the parts reached by position (`[0]`, `[1]`) instead of by name.
+
+The slots **can have different types**, and that's the main difference from a normal array:
+
+- `[string, number]` is exactly two slots: a string first, then a number, like `["apple", 3]` (a word and how often it appears). Java has no `int[]` for this, because the two values have different types.
+- `[number, number]` is exactly two slots that both happen to be numbers, like `[2, 5]` for "row 2, column 5". In Java you'd use an `int[2]` or a small `Cell` record.
+
+A single tuple is **one** pair (or triple), not a list and not a grid. `[2, 5]` is one cell: one row number and one column number.
+
+```java
+record WordCount(String word, int count) {}
+WordCount apple = new WordCount("apple", 3);
+Map.Entry<String, Integer> entry = Map.entry("apple", 3);
+int[] cell = {2, 5};               // row 2, column 5
+```
+
+```ts
+const wordAndCount: [string, number] = ["apple", 3];   // slot 0 is a string, slot 1 is a number
+const cell: [number, number] = [2, 5];                 // slot 0 is the row, slot 1 is the column
+
+console.log(wordAndCount[0], wordAndCount[1]);         // apple 3
+console.log(cell[0], cell[1]);                         // 2 5
+
+// Destructuring gives the slots names, so you rarely use [0] and [1]
+const [word, count] = wordAndCount;
+const [row, column] = cell;
+console.log(word, count, row, column);                 // apple 3 2 5
+
+// The compiler checks every slot:
+// const wrongOrder: [string, number] = [3, "apple"];   // error: slot 0 must be a string
+// const tooLong: [number, number] = [1, 2, 3];         // error: exactly two slots
+```
+
+## Why tuples matter for LeetCode
+
+You don't need tuples often, but four situations come up again and again. In each one, a tuple is the quick way to keep two values together.
+
+- **Map entries.** Looping over a `Map`, or calling `Object.entries`, gives you `[key, value]` tuples.
+- **Sorting values but remembering where they were.** Pair each value with its original index as `[value, index]`, then sort the pairs.
+- **BFS queues.** A queue of grid cells holds `[row, column]` tuples, or `[row, column, distance]` triples.
+- **Returning two values** from a function, such as a minimum and a maximum.
+
+```ts
+// 1. Map entries are [key, value] tuples
+const counts = new Map<string, number>([["apple", 3], ["pear", 1]]);
+for (const [fruit, howMany] of counts) {
+    console.log(fruit, howMany);                       // apple 3, then pear 1
+}
+console.log(Object.entries({ a: 1, b: 2 }));           // [["a", 1], ["b", 2]]
+
+// 2. [value, index] pairs: sort by value, keep the original index
+const nums = [40, 10, 30];
+const pairs: [number, number][] = nums.map((value, index) => [value, index]);
+pairs.sort((a, b) => a[0] - b[0]);                     // compare slot 0, the value
+console.log(pairs);                                    // [[10, 1], [30, 2], [40, 0]]
+
+// 3. A BFS queue of [row, column] cells
+const queue: [number, number][] = [[0, 0]];
+queue.push([0, 1]);
+const [firstRow, firstColumn] = queue[0];
+console.log(firstRow, firstColumn);                    // 0 0
+
+// 4. Returning two values at once
+function minAndMax(values: number[]): [number, number] {
+    return [Math.min(...values), Math.max(...values)];
+}
+const [smallest, largest] = minAndMax([4, 9, 1]);
+console.log(smallest, largest);                        // 1 9
+```
+
+## A list of tuples looks like a 2D array
+
+This is where the confusion usually comes from. **One** tuple, `[number, number]`, is one pair. A **list** of tuples, written `[number, number][]` (note the `[]` at the end), is an array whose items are pairs. When you print it, it looks just like a 2D array, because at run time it is one: an array of small arrays.
+
+The difference is only in what the type promises. `number[][]` says "rows of any length". `[number, number][]` says "any number of items, and every item is exactly two numbers". LeetCode often gives you a list of pairs typed as `number[][]` anyway, for example `intervals: number[][]` where every inner array is `[start, end]`.
+
+| Type | What it is | Example |
+|---|---|---|
+| `number[]` | Any number of numbers | `[4, 8, 15, 16]` |
+| `[number, number]` | Exactly one pair of numbers | `[2, 5]` |
+| `[string, number]` | Exactly one pair: a string, then a number | `["apple", 3]` |
+| `[number, number][]` | A list of pairs (any length) | `[[2, 5], [0, 1], [7, 7]]` |
+| `number[][]` | A grid: rows of any length | `[[1, 2, 3], [4, 5]]` |
+
+```ts
+const oneInterval: [number, number] = [1, 3];                   // one pair
+const manyIntervals: [number, number][] = [[1, 3], [2, 6]];     // a list of pairs
+const grid: number[][] = [[1, 2, 3], [4, 5]];                   // a grid, rows can differ
+
+console.log(oneInterval);       // [1, 3]
+console.log(manyIntervals);     // [[1, 3], [2, 6]]: prints like a 2D array
+console.log(grid);              // [[1, 2, 3], [4, 5]]
+
+for (const [start, end] of manyIntervals) {    // each item is one pair
+    console.log(`from ${start} to ${end}`);
+}
+```
+
+## Type aliases and labelled slots
+
+A `type` alias gives a name to any type, so you can write `Cell` instead of `[number, number]` everywhere. You can also label a tuple's slots. The labels only help readers and the editor's hints: you still read the slots by position or with destructuring.
+
+```ts
+type Cell = [row: number, column: number];
+type WordCount = [word: string, count: number];
+type Interval = [start: number, end: number];
+
+const start: Cell = [0, 0];
+const top: WordCount = ["the", 12];
 const meeting: Interval = [9, 10];
 
-console.log(numbers, sameThing, grid, cell, nameAndAge, origin, meeting);
+function neighboursOf([row, column]: Cell): Cell[] {
+    return [[row - 1, column], [row + 1, column], [row, column - 1], [row, column + 1]];
+}
+console.log(neighboursOf(start));   // [[-1, 0], [1, 0], [0, -1], [0, 1]]
+console.log(top, meeting);          // ["the", 12] [9, 10]
 ```
 
 ## Union types and narrowing
 
-A union type says "this value is one of these types". `string | number` is either a string or a number. You see `ListNode | null` in almost every linked list problem. Before you use a union value, you **narrow** it with a check, and inside the `if` the compiler knows the exact type. This replaces Java's `instanceof` plus cast.
+A **union type** lists the types a value is allowed to have. `string | number` means each value is either a string or a number: one or the other at any moment, never both at once. The `|` here has nothing to do with bitwise OR. You see `ListNode | null` in almost every linked list problem: the value is either a node or `null`.
+
+Before you use a union value, you check which kind you have. This is called **narrowing**. After `if (typeof value === "string")`, the compiler treats `value` as a string inside the `if`, and as the remaining type (`number`) after it, with no cast needed. It replaces Java's `instanceof` followed by a cast.
+
+A single string can also be used as a type. The type `"up"` allows only the exact text `"up"`. So `"up" | "down" | "left" | "right"` is a type that allows exactly those four strings and nothing else, much like a small Java enum.
 
 ```ts
 function describe(value: string | number): string {
@@ -223,7 +352,9 @@ console.log(move);
 
 ## Interfaces and object types
 
-An `interface` (or a `type`) describes the shape of a plain object: which properties it has and their types. Unlike Java, the object does not need to say `implements`. Any object with the right properties fits. This is called **structural typing**.
+An `interface` (or a `type`) describes the shape of a plain object: which properties it has and their types. In TypeScript an interface usually lists **data fields**, not just methods.
+
+Unlike Java, an object never has to say `implements Student`. It fits `Student` if it has a string `name` and a number `grade`, wherever it came from. An object missing `grade`, or with `grade: "A"`, doesn't fit, and the compiler rejects it. Java decides by declared names. TypeScript decides by shape, and that is what the term **structural typing** means.
 
 ```ts
 interface Student {
@@ -270,9 +401,22 @@ console.log(lastItem<string>([]));      // undefined
 console.log(countBy(["apple", "avocado", "banana"], word => word[0]));   // Map(2) {"a" => 2, "b" => 1}
 ```
 
+Three things in `countBy` are explained properly later, so here is a quick preview. `keyOf: (item: T) => string` is the type of a function that takes a `T` and returns a string, like Java's `Function<T, String>`. `word => word[0]` is a lambda that returns the first letter. And `counts.get(key) ?? 0` means "the count, or 0 if the key isn't there yet".
+
 ## any, unknown and the ! operator
 
-`any` turns off type checking for a value, so mistakes slip through. Prefer `unknown`, which forces you to check the type first.
+`any` turns off type checking for a value, so mistakes slip through: you can call any method on it, and the compiler stays quiet even when the method doesn't exist. Prefer `unknown`, which is like Java's `Object`: you can store anything in it, but you must check what it really is before you use it.
+
+```ts
+const anything: any = 42;
+// anything.toUpperCase();   // compiles fine, then crashes when it runs: numbers have no toUpperCase
+
+const something: unknown = "hello";
+// something.length;         // error: the compiler doesn't know it's a string yet
+if (typeof something === "string") {
+    console.log(something.length);   // 5: inside the if, it's known to be a string
+}
+```
 
 The `!` after an expression is the **non-null assertion**. `map.get(key)!` tells the compiler "this is definitely not `undefined`". It doesn't check anything at run time, so only use it when you really know, for example right after `map.has(key)` returned true.
 
@@ -297,6 +441,8 @@ console.log(stacksByName);   // Map(1) {"a" => [1, 2]}
 
 JavaScript has two equality operators. `===` (strict equality) compares without converting types, which is what you want. `==` (loose equality) converts types first, with rules that surprise everyone: `0 == ""` is true and `"1" == 1` is true. Always write `===` and `!==`.
 
+TypeScript won't even let you compare a number with a string using `==`, because it can see the comparison makes no sense. So this example switches checking off with `any`, just to show what JavaScript itself does.
+
 ```ts
 const zero: any = 0;
 const emptyText: any = "";
@@ -308,7 +454,7 @@ console.log(1 === 1, "a" === "a"); // true true
 
 ## Strings compare by value with ===
 
-This is the opposite of Java. In Java, `==` on two `String` objects compares references and you must call `.equals`. In TypeScript, strings are values, so `===` compares the characters. There is no `.equals` method.
+This is the opposite of Java. In Java, `==` on two `String` objects compares references and you must call `.equals`. In TypeScript, a string behaves like Java's `int`, not like a Java object: `===` compares the characters, and two strings with the same characters are always equal, however they were built. There is no `.equals` method.
 
 ```java
 String a = new String("hi");

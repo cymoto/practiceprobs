@@ -145,7 +145,8 @@ TypeScript has `enum`, but a union of string literals is usually simpler and sho
 enum Color { White, Gray, Black }     // numbered 0, 1, 2, like a Java enum's ordinal
 const state = new Array<Color>(3).fill(Color.White);
 state[1] = Color.Gray;
-console.log(state, Color[state[1]]); // [0, 1, 0] Gray
+console.log(state);                  // [0, 1, 0]: at run time an enum value is just a number
+console.log(Color[state[1]]);        // Gray: Color[1] looks the number up and gives the name back
 
 type Visit = "unvisited" | "visiting" | "done";   // the union version, used for cycle detection
 const visit: Visit[] = ["unvisited", "visiting"];
@@ -178,7 +179,9 @@ const logAndAdd = (a: number, b: number) => {      // block body: needs return
 
 console.log(square(4), squareArrow(4), add(2, 3), logAndAdd(1, 1));   // 16 16 5 2
 
-// To return an object literal from an arrow, wrap it in parentheses
+// To return an object literal from an arrow, wrap it in parentheses.
+// Without them, the { would start a block body, not an object.
+// ({ x, y }) is short for ({ x: x, y: y }).
 const makePoint = (x: number, y: number) => ({ x, y });
 console.log(makePoint(1, 2));   // { x: 1, y: 2 }
 ```
@@ -280,7 +283,7 @@ console.log(countIslands([
 
 ## A closure that remembers its own state
 
-A function returned from another function keeps its own copy of the variables it captured, for as long as it exists. This is how you make a counter or a small generator without writing a class.
+A function returned from another function keeps using the variables it captured, for as long as the returned function exists. It doesn't get a **copy** of them: it uses the same variable, so it sees and makes changes. In the example, the returned arrow keeps using `count` even after `makeCounter` has finished. Each call to `makeCounter` creates a brand new `count`, which is why `counterA` and `counterB` count separately. This is how you make a counter or a small generator without writing a class.
 
 ```ts
 function makeCounter() {
@@ -513,7 +516,9 @@ console.log(people.map(person => person.name));   // ["Al", "Cy", "Bo"] (Cy and 
 
 ## Sorting by several keys
 
-Compare the first key, and only when it's a tie, compare the next. With numbers, the `||` operator makes this short: a difference of `0` counts as false, so `||` moves on to the next comparison. This is like Java's `Comparator.comparing(...).thenComparing(...)`.
+Compare the first key, and only when it's a tie, compare the next. This is like Java's `Comparator.comparing(...).thenComparing(...)`.
+
+The short way to write it uses `||`, which works differently from Java. In JavaScript, `||` works on any values and gives back one of them, not `true` or `false`. `x || y` gives back `x`, unless `x` counts as false, and then it gives back `y`. The number `0` counts as false (the truthy and falsy topic lists every such value). So in `(b.score - a.score) || (a.age - b.age)`: when the scores differ, the score difference is returned. When they tie, the difference is `0`, and the age difference is returned instead.
 
 ```ts
 const players = [

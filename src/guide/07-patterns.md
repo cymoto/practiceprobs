@@ -200,7 +200,14 @@ console.log(routes.get("ATL") ?? []);  // []: no outgoing flights
 
 ## Topological sort (Course Schedule)
 
-Kahn's algorithm counts incoming edges, then repeatedly takes courses with none left. The head-pointer queue keeps it O(V + E).
+A **topological sort** puts the courses in an order where every course comes after the courses it requires. Here's how it works:
+
+- Count, for each course, how many required courses it is still waiting on (`waitingOn`).
+- Every course with a count of 0 can be taken now, so it goes in the `ready` queue.
+- Taking a course lowers the count of each course it unlocks. Any count that reaches 0 joins the queue.
+- If some courses never reach 0, they require each other in a circle (a cycle), so you can't finish them all.
+
+This method is called Kahn's algorithm. The head-pointer queue keeps it O(V + E), where V is the number of courses and E the number of prerequisites.
 
 ```ts
 function canFinish(courseCount: number, prerequisites: number[][]): boolean {
@@ -226,7 +233,9 @@ console.log(canFinish(2, [[1, 0], [0, 1]]));   // false: a cycle
 
 ## Union-find
 
-Union-find (disjoint set union) is a small class. Arrays of numbers hold the parents and sizes.
+Union-find (also called disjoint set union) keeps track of which items are in the same group, and joins two groups quickly. Use it for "are these connected?" questions, like Number of Provinces or Redundant Connection.
+
+Each item points to a parent item, stored in the `parent` array. Following the parents up always ends at one item per group, called the **root**, and two items are in the same group when they reach the same root. `union` joins two groups by pointing one root at the other, always the smaller group under the bigger one. Inside `find`, the line marked "path halving" makes each item skip one level up as it walks, so later walks are shorter.
 
 ```ts
 class UnionFind {
@@ -288,7 +297,10 @@ function binarySearch(sorted: number[], target: number): number {
 console.log(binarySearch([1, 3, 5, 7, 9], 7));   // 3
 console.log(binarySearch([1, 3, 5, 7, 9], 4));   // -1
 
-// "First index where value >= target", like the lower bound in C++ or Java's insertion point
+// lowerBound returns the first index whose value is at least target: the place where
+// target would be inserted to keep the array sorted. For [1, 3, 5, 7] and 4, that's 2.
+// If every value is smaller, it returns the array's length. Java's Arrays.binarySearch
+// reports the same position for a missing value, but encoded as -(position) - 1.
 function lowerBound(sorted: number[], target: number): number {
     let low = 0, high = sorted.length;
     while (low < high) {
@@ -419,7 +431,7 @@ console.log(sortedList.ceiling(4), sortedList.size);       // 9 3
 
 Grid problems need the four (or eight) neighbours of a cell. Keep the moves in a `directions` array and check the bounds before reading, because reading outside the grid doesn't throw: `grid[-1]` is `undefined`, and `grid[-1][0]` then crashes with a `TypeError`.
 
-Optional chaining gives a short bounds-safe read, `grid[row]?.[column]`. It guards the row, and a column that's out of range simply gives `undefined`. It's handy, but an explicit `inside` check is clearer in an interview.
+Optional chaining gives a short bounds-safe read, `grid[row]?.[column]`. `?.[ ]` is optional chaining with brackets: if `grid[row]` doesn't exist, the whole expression gives `undefined` instead of crashing. It guards the row, and a column that's out of range simply gives `undefined`. It's handy, but an explicit `inside` check is clearer in an interview.
 
 ```ts
 const grid = [
