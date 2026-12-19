@@ -307,7 +307,37 @@ const sorted = nums.toSorted((a, b) => a - b);   // copy, original unchanged` },
 Comparator.comparing(...).thenComparing(...)`, ts: `intervals.sort((x, y) => x[0] - y[0]);
 people.sort((a, b) => a.age - b.age || a.name.localeCompare(b.name));
 // || moves on to the next key when the first gives 0
-[...s].sort().join("");          // sort letters of a word` }
+[...s].sort().join("");          // sort letters of a word` },
+    { h: "Ways to write the comparator", java: `list.sort((a, b) -> a - b);
+list.sort((a, b) -> {
+    int diff = a - b;
+    return diff;
+});
+list.sort(Integer::compare);
+Comparator<Integer> desc = (a, b) -> b - a;
+list.sort(desc);`, ts: `const nums = [5, 2, 9, 1];
+
+// 1. Short arrow: no braces, the value after => is returned automatically
+nums.sort((a, b) => a - b);
+
+// 2. Arrow with a body in {}: you have to write return yourself
+nums.sort((a, b) => {
+    const diff = a - b;
+    return diff;   // negative = a first, positive = b first, 0 = keep order
+});
+// Forget the return and it gives undefined, so the sort does nothing useful
+
+// 3. A function defined elsewhere, passed by name (like Integer::compare)
+function ascending(a: number, b: number): number {
+    return a - b;
+}
+nums.sort(ascending);    // not ascending(): pass the function, don't call it
+console.log(nums);       // [1, 2, 5, 9]
+
+// 3b. A named arrow stored in a const (like a Comparator variable)
+const descending = (a: number, b: number): number => b - a;
+nums.sort(descending);
+console.log(nums);       // [9, 5, 2, 1]` }
   ]
 },
 {

@@ -68,12 +68,9 @@ PROBLEMS.forEach((p, i) => {
   g.items.push(p);
 });
 const REF = "ts-quickref";
-const GUIDE_SLUG = "ts-for-java";   // the long guide; a topic is #ts-for-java/topic-id
-const isGuideSlug = s => s === GUIDE_SLUG || String(s).startsWith(GUIDE_SLUG + "/");
-let view = "problem";   // "problem", "ref" or "guide"
+let view = "problem";   // "problem" or "ref"
 function renderList() {
   $("list").innerHTML = `<a href="#${REF}" data-slug="${REF}" class="ref ${view === "ref" ? "on" : ""}"><span class="t">TypeScript quick reference</span></a>` +
-    `<a href="#${GUIDE_SLUG}" data-slug="${GUIDE_SLUG}" class="ref guide ${view === "guide" ? "on" : ""}"><span class="t">TypeScript for Java programmers</span></a>` +
     `<a href="#${PLAY.slug}" data-slug="${PLAY.slug}" class="ref play ${view === "problem" && isPlay(cur) ? "on" : ""}"><span class="t">Playground</span></a>` + groups.map(g => `
     <h3>${esc(g.name)}</h3>
     <ul>${g.items.map(p => `
@@ -82,7 +79,7 @@ function renderList() {
         <span class="t">${p.n}. ${esc(p.title)}</span>
         <span class="d ${p.diff.toLowerCase()}">${p.diff}</span>
       </a></li>`).join("")}</ul>`).join("");
-  $("pick").innerHTML = `<option value="${REF}" ${view === "ref" ? "selected" : ""}>TypeScript quick reference</option><option value="${GUIDE_SLUG}" ${view === "guide" ? "selected" : ""}>TypeScript for Java programmers</option><option value="${PLAY.slug}" ${view === "problem" && isPlay(cur) ? "selected" : ""}>Playground</option>` + PROBLEMS.map(p => `<option value="${p.slug}" ${view === "problem" && p === cur ? "selected" : ""}>${solved.has(p.slug) ? "✓ " : ""}${p.n}. ${esc(p.title)}</option>`).join("");
+  $("pick").innerHTML = `<option value="${REF}" ${view === "ref" ? "selected" : ""}>TypeScript quick reference</option><option value="${PLAY.slug}" ${view === "problem" && isPlay(cur) ? "selected" : ""}>Playground</option>` + PROBLEMS.map(p => `<option value="${p.slug}" ${view === "problem" && p === cur ? "selected" : ""}>${solved.has(p.slug) ? "✓ " : ""}${p.n}. ${esc(p.title)}</option>`).join("");
   $("count").textContent = `${solved.size} of ${PROBLEMS.length} solved`;
   $("bar").style.width = (solved.size / PROBLEMS.length * 100) + "%";
 }
@@ -143,14 +140,12 @@ function renderProblem(p) {
 
 function select(slug, fromHash) {
   if (slug === REF) return showRef(fromHash);
-  if (isGuideSlug(slug)) return showGuide(slug, fromHash);
   const p = slug === PLAY.slug ? PLAY : PROBLEMS.find(x => x.slug === slug) || PROBLEMS[0];
   if (cur && cur !== p) editor.save();
   if (playWorker && !isPlay(p)) { playWorker.stop(); $("run").disabled = false; }
   view = "problem";
   $("app").classList.remove("refmode");
   $("ref").hidden = true;
-  $("guide").hidden = true;
   cur = p;
   store.set("lc-last", p.slug);
   if (!isPlay(p)) store.set("lc-last-problem", p.slug);
@@ -294,9 +289,8 @@ function startMonaco() {
     editor.kind = "monaco";
     editor.open(cur);
     if (cur.ans) monaco.editor.colorize(cur.ans, "typescript", { tabSize: 4 }).then(html => { $("sol").innerHTML = html; });
-    colorRef();
-    colorGuide();
-    const theme = () => { monaco.editor.setTheme(isDark() ? "lc-dark" : "lc-light"); colorRef(); colorGuide(); };
+    if (view === "ref") colorRef();
+    const theme = () => { monaco.editor.setTheme(isDark() ? "lc-dark" : "lc-light"); if (view === "ref") colorRef(); };
     new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", theme);
   }, () => { clearTimeout(fallback); startPlain(); });
@@ -561,12 +555,8 @@ $("list").addEventListener("click", e => {
 });
 $("pick").onchange = e => select(e.target.value);
 addEventListener("hashchange", () => {
-  let s = location.hash.slice(1);
-  try { s = decodeURIComponent(s); } catch (e) {}
-  if (!s) return;
-  if (s === REF) { if (view !== "ref") select(s, true); }
-  else if (isGuideSlug(s)) select(s, true);   // also jumps to a topic inside the guide
-  else if (view !== "problem" || !cur || s !== cur.slug) select(s, true);
+  const s = location.hash.slice(1);
+  if (s === REF ? view !== "ref" : s && (view === "ref" || !cur || s !== cur.slug)) select(s, true);
 });
 addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && editor.kind === "plain") { e.preventDefault(); run(); } });
 addEventListener("pagehide", () => editor.save());
@@ -589,9 +579,7 @@ function buildRef() {
     const b = e.target.closest("button[data-go]");
     if (!b) return;
     const sec = document.getElementById(b.dataset.go);
-    const sideH = wide() ? 0 : $("side").offsetHeight;
-    $("ref").querySelector(".toc").style.top = sideH + "px";
-    $("ref").style.setProperty("--tocH", ($("ref").querySelector(".toc").offsetHeight + sideH + 8) + "px");
+    $("ref").style.setProperty("--tocH", ($("ref").querySelector(".toc").offsetHeight + 8) + "px");
     sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
   refBuilt = true;
@@ -599,11 +587,7 @@ function buildRef() {
 }
 function colorRef() {
   if (!window.monaco || !refBuilt) return;
-  colorCode($("ref"));
-}
-// Syntax colours for every <pre data-lang> inside el, using Monaco's colorizer.
-function colorCode(el) {
-  el.querySelectorAll("pre[data-lang]").forEach(pre => {
+  $("ref").querySelectorAll("pre[data-lang]").forEach(pre => {
     const text = pre.dataset.raw || pre.textContent;
     pre.dataset.raw = text;
     monaco.editor.colorize(text, pre.dataset.lang, { tabSize: 4 }).then(html => { pre.innerHTML = html; });
@@ -614,176 +598,10 @@ function showRef(fromHash) {
   view = "ref";
   if (!refBuilt) buildRef();
   $("app").classList.add("refmode");
-  $("guide").hidden = true;
   $("ref").hidden = false;
   if (!fromHash && location.hash !== "#" + REF) history.replaceState(null, "", "#" + REF);
   store.set("lc-last", REF);
   renderList();
-}
-
-
-// ---------- TypeScript for Java programmers (the long guide) ----------
-// GUIDE comes from src/guide/*.md (see build.js). Every TypeScript example gets a Run
-// button that compiles it and runs it in a Web Worker, like the Playground.
-let guideBuilt = false;
-const guideExamples = [];   // example number -> TypeScript code
-function guideBlocks(blocks) {
-  let html = "";
-  for (let i = 0; i < blocks.length; i++) {
-    const b = blocks[i];
-    if (b.type === "p") html += `<p>${md(b.text)}</p>`;
-    else if (b.type === "ul") html += `<ul>${b.items.map(t => `<li>${md(t)}</li>`).join("")}</ul>`;
-    else if (b.type === "note") html += `<p class="gnote"><b>Watch out:</b> ${md(b.text)}</p>`;
-    else if (b.type === "table") html += `<div class="gtable scroll"><table><thead><tr>${b.rows[0].map(c => `<th>${md(c)}</th>`).join("")}</tr></thead><tbody>${
-      b.rows.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-    else if (b.type === "code") html += guideCode(b);
-  }
-  return html;
-}
-function guideCode(b) {
-  const isTs = b.lang === "typescript";
-  const label = isTs ? "TypeScript" : b.lang === "java" ? "Java" : b.lang;
-  let buttons = "";
-  let out = "";
-  if (isTs) {
-    const n = guideExamples.push(b.code) - 1;
-    buttons = `<button class="ghost copyex" data-ex="${n}">Copy</button>` + (b.run ? `<button class="runex" data-ex="${n}" title="Run this example and show its console output">Run</button>` : "");
-    if (b.run) out = `<div class="gout" id="gout-${n}" hidden></div>`;
-  }
-  return `<div class="gcode"><div class="code ${isTs ? "ts" : "java"}"><div class="lbl"><span class="grow">${esc(label)}</span>${buttons}</div><pre data-lang="${esc(b.lang)}">${esc(b.code)}</pre></div>${out}</div>`;
-}
-function buildGuide() {
-  $("guide").innerHTML = `
-    <h2>TypeScript for Java programmers</h2>
-    <p class="lead">Everything that works differently from Java when you solve LeetCode problems in TypeScript, explained step by step with examples you can run. ${GUIDE.length} topics.</p>
-    <div class="gbar">
-      <select id="gjump" aria-label="Jump to a topic"><option value="">Jump to a topic…</option>${GUIDE.map((s, i) => `<option value="${s.id}">${i + 1}. ${esc(s.title)}</option>`).join("")}</select>
-      <button id="gtop" class="ghost">Back to top</button>
-    </div>
-    <ol class="gtoc">${GUIDE.map(s => `<li><a href="#${GUIDE_SLUG}/${s.id}">${esc(s.title)}</a></li>`).join("")}</ol>
-    ${GUIDE.map((s, i) => `<section id="g-${s.id}">
-      <h3>${i + 1}. ${esc(s.title)}</h3>
-      ${s.intro.length ? `<div class="intro">${guideBlocks(s.intro)}</div>` : ""}
-      ${s.items.map(it => `<div class="gi"><h4>${esc(it.h)}</h4>${guideBlocks(it.blocks)}</div>`).join("")}
-    </section>`).join("")}`;
-  $("gjump").onchange = e => { if (e.target.value) goToGuideTopic(e.target.value); e.target.value = ""; };
-  $("gtop").onclick = () => { $("guide").scrollTo({ top: 0, behavior: smooth() }); scrollTo({ top: 0, behavior: smooth() }); history.replaceState(null, "", "#" + GUIDE_SLUG); };
-  $("guide").addEventListener("click", e => {
-    const tocLink = e.target.closest(".gtoc a");
-    if (tocLink) { e.preventDefault(); return goToGuideTopic(tocLink.hash.split("/")[1]); }
-    const run = e.target.closest("button.runex");
-    if (run) return runGuideExample(+run.dataset.ex, run);
-    const copy = e.target.closest("button.copyex");
-    if (copy) {
-      const label = text => { copy.textContent = text; setTimeout(() => { copy.textContent = "Copy"; }, 1400); };
-      navigator.clipboard.writeText(guideExamples[+copy.dataset.ex]).then(() => label("Copied"), () => label("Couldn't copy"));
-    }
-  });
-  guideBuilt = true;
-  colorGuide();
-}
-const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
-function colorGuide() {
-  if (!window.monaco || !guideBuilt) return;
-  colorCode($("guide"));
-}
-// On phones the problem picker (#side) is sticky too, so headings must clear both bars.
-function placeGuideBar() {
-  const sideH = wide() ? 0 : $("side").offsetHeight;
-  const bar = $("guide").querySelector(".gbar");
-  bar.style.top = sideH + "px";
-  $("guide").style.setProperty("--tocH", (bar.offsetHeight + sideH + 8) + "px");
-}
-function goToGuideTopic(id, instant) {
-  const sec = document.getElementById("g-" + id);
-  if (!sec) return;
-  placeGuideBar();
-  sec.scrollIntoView({ behavior: instant ? "auto" : smooth(), block: "start" });
-  history.replaceState(null, "", `#${GUIDE_SLUG}/${id}`);
-}
-function showGuide(slug, fromHash) {
-  if (cur) editor.save();
-  const wasOpen = view === "guide";
-  view = "guide";
-  if (!guideBuilt) buildGuide();
-  $("app").classList.add("refmode");
-  $("ref").hidden = true;
-  $("guide").hidden = false;
-  placeGuideBar();
-  const topic = slug.slice(GUIDE_SLUG.length + 1);
-  if (topic) requestAnimationFrame(() => goToGuideTopic(topic, !wasOpen));
-  else {
-    if (wasOpen) { $("guide").scrollTo({ top: 0, behavior: smooth() }); if (!wide()) scrollTo({ top: 0, behavior: smooth() }); }
-    if (location.hash !== "#" + GUIDE_SLUG) history.replaceState(null, "", "#" + GUIDE_SLUG);
-  }
-  store.set("lc-last", GUIDE_SLUG);
-  renderList();
-}
-
-// Compiles one example. Uses Monaco's TypeScript worker when the editor has loaded,
-// otherwise the TypeScript compiler from the CDN (the same fallback the editor uses).
-const guideModels = new Map();
-async function compileExample(n) {
-  const code = guideExamples[n];
-  if (editor.kind === "monaco") {
-    let m = guideModels.get(n);
-    if (!m) { m = monaco.editor.createModel(code, "typescript", monaco.Uri.parse(`file:///guide-example-${n}.ts`)); guideModels.set(n, m); }
-    const getWorker = await monaco.languages.typescript.getTypeScriptWorker();
-    const w = await getWorker(m.uri);
-    const out = await w.getEmitOutput(m.uri.toString());
-    m.dispose();   // don't leave the example in the TypeScript worker, where it would slow the main editor
-    guideModels.delete(n);
-    return out.outputFiles[0].text;
-  }
-  if (!window.ts) await loadScript("https://cdn.jsdelivr.net/npm/typescript@5.6.3/lib/typescript.js");
-  return ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
-}
-
-// Runs one example in a Web Worker and shows its console output under the code.
-const guideRuns = new Map();   // example number -> the running worker's stop function
-async function runGuideExample(n, button) {
-  const box = $("gout-" + n);
-  if (guideRuns.has(n)) guideRuns.get(n)();
-  box.hidden = false;
-  box.className = "gout";
-  box.innerHTML = `<h5>Running…</h5>`;
-  button.disabled = true;
-  let js;
-  try {
-    js = strip(await compileExample(n));
-  } catch (e) {
-    button.disabled = false;
-    box.className = "gout bad";
-    box.innerHTML = `<h5>Couldn't compile</h5><pre class="console"><div class="error">${esc(e.message)}</div></pre>`;
-    return;
-  }
-  const src = PLAY_RUNNER + "\n;\n" + HARNESS_NODES + "\n;(async () => {\n" + js +
-    "\n})().then(() => postMessage({ type: \"done\" }), e => postMessage({ type: \"error\", text: __errText(e), done: true }));";
-  const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
-  const w = new Worker(url);
-  const lines = [];
-  const t0 = performance.now();
-  let finished = false;
-  const show = status => {
-    const ms = Math.round(performance.now() - t0);
-    const head = { running: "Running…", ok: `Output (ran in ${ms} ms)`, error: `Error after ${ms} ms`, timeout: "Stopped after 5 seconds" }[status];
-    box.className = "gout" + (status === "error" || status === "timeout" ? " bad" : "");
-    box.innerHTML = `<h5>${head}</h5>` + (lines.length
-      ? `<pre class="console">${lines.map(l => `<div class="${l.level}">${esc(l.text) || " "}</div>`).join("")}</pre>`
-      : status === "running" ? "" : `<p class="hint">No output.</p>`);
-  };
-  const stop = () => { clearTimeout(timer); w.terminate(); URL.revokeObjectURL(url); guideRuns.delete(n); button.disabled = false; };
-  const done = status => { if (finished) return; finished = true; stop(); show(status); };
-  guideRuns.set(n, stop);
-  const timer = setTimeout(() => done("timeout"), 5000);
-  w.onmessage = e => {
-    const m = e.data;
-    if (m.type === "log") lines.push({ level: m.level, text: m.text });
-    else if (m.type === "error") { lines.push({ level: "error", text: m.text }); if (m.done) return done("error"); }
-    else if (m.type === "done") return done(lines.some(l => l.level === "error") ? "error" : "ok");
-    show("running");
-  };
-  w.onerror = e => { e.preventDefault(); lines.push({ level: "error", text: e.message || "The example threw an error." }); done("error"); };
 }
 
 // ---------- layout: collapse and resize the panels ----------
@@ -853,7 +671,7 @@ applyLayout();
 // ---------- start ----------
 {
   const first = location.hash.slice(1) || store.get("lc-last", PROBLEMS[0].slug);
-  if (first === REF || isGuideSlug(first)) { select(store.get("lc-last-problem", PROBLEMS[0].slug), true); select(first, true); }  // a problem is loaded underneath
+  if (first === REF) { select(store.get("lc-last-problem", PROBLEMS[0].slug), true); select(REF, true); }  // a problem is loaded underneath
   else select(first, true);
 }
 if (window.require && window.require.config) startMonaco(); else startPlain();
