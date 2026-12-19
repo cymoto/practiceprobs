@@ -3164,6 +3164,46 @@ const inputText = (p, args) => {
   return paramNames(p).map((n, i) => n + " = " + showVal(args[i])).join(", ");
 };
 
+// ---------- quick smooth scrolling ----------
+// The browser's own smooth scroll can't be sped up, so this animates the scroll itself.
+// A jump takes at most 0.4 seconds (short jumps are quicker).
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const glides = new Map();   // scrolling area -> its running animation frame
+function glideTo(box, top) {   // box is a scrolling element, or window for the whole page
+  const isWin = box === window;
+  const from = isWin ? scrollY : box.scrollTop;
+  const max = isWin ? document.documentElement.scrollHeight - innerHeight : box.scrollHeight - box.clientHeight;
+  top = Math.max(0, Math.min(top, max));
+  const dist = top - from;
+  const set = y => { if (isWin) window.scrollTo(0, y); else box.scrollTop = y; };
+  cancelAnimationFrame(glides.get(box));
+  glides.delete(box);
+  if (reduceMotion() || Math.abs(dist) < 2) return set(top);
+  const ms = Math.min(400, 150 + Math.abs(dist) / 8);
+  const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // slow, fast, slow
+  const t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / ms);
+    set(from + dist * ease(t));
+    if (t < 1) glides.set(box, requestAnimationFrame(step)); else glides.delete(box);
+  };
+  glides.set(box, requestAnimationFrame(step));
+}
+// Scrolls so el's top lands at the top of whatever scrolls it, below any sticky bar
+// (its CSS scroll-margin-top).
+function glideToEl(el) {
+  let box = el.parentElement;
+  while (box && box !== document.body && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  if (!box || box === document.body) return glideTo(window, el.getBoundingClientRect().top + scrollY - margin);
+  glideTo(box, el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - margin);
+}
+// Stop a jump as soon as the user scrolls themselves.
+["wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, () => {
+  glides.forEach(id => cancelAnimationFrame(id));
+  glides.clear();
+}, { passive: true }));
+
 // ---------- playground: free TypeScript with no problem or tests ----------
 const PLAY_STARTER = `// Playground: write any TypeScript and press Run (Ctrl/Cmd + Enter).
 // console.log output shows below. Your code is saved in this browser.
@@ -3739,7 +3779,7 @@ $("ansBtn").onclick = () => {
   const show = $("ans").hidden;
   $("ans").hidden = !show;
   $("ansBtn").textContent = show ? "Hide answer" : "Show answer";
-  if (show) $("ans").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (show) glideToEl($("ans"));
 };
 addEventListener("hashchange", () => {
   let s = location.hash.slice(1);
@@ -3756,7 +3796,7 @@ document.querySelector(".site").addEventListener("click", e => {
   e.preventDefault();
   select(a.hash.slice(1));
   const open = ["ref", "guide", "practice"].map($).find(d => !d.hidden);
-  if (open) open.scrollTo({ top: 0, behavior: smooth() });
+  if (open) glideTo(open, 0);
 });
 addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && editor.kind === "plain") { e.preventDefault(); run(); } });
 addEventListener("pagehide", () => editor.save());
@@ -3779,7 +3819,7 @@ function buildRef() {
     if (!b) return;
     const sec = document.getElementById(b.dataset.go);
     $("ref").style.setProperty("--tocH", ($("ref").querySelector(".toc").offsetHeight + 8) + "px");
-    sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    glideToEl(sec);
   });
   refBuilt = true;
   colorRef();
@@ -3851,7 +3891,7 @@ function buildGuide() {
       ${s.items.map(it => `<div class="gi"><h4>${esc(it.h)}</h4>${guideBlocks(it.blocks)}</div>`).join("")}
     </section>`).join("")}`;
   $("gjump").onchange = e => { if (e.target.value) goToGuideTopic(e.target.value); e.target.value = ""; };
-  $("gtop").onclick = () => { $("guide").scrollTo({ top: 0, behavior: smooth() }); scrollTo({ top: 0, behavior: smooth() }); history.replaceState(null, "", "#" + GUIDE_SLUG); };
+  $("gtop").onclick = () => { glideTo($("guide"), 0); glideTo(window, 0); history.replaceState(null, "", "#" + GUIDE_SLUG); };
   $("guide").addEventListener("click", e => {
     const tocLink = e.target.closest(".gtoc a");
     if (tocLink) { e.preventDefault(); return goToGuideTopic(tocLink.hash.split("/")[1]); }
@@ -3866,7 +3906,6 @@ function buildGuide() {
   guideBuilt = true;
   colorGuide();
 }
-const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 function colorGuide() {
   if (!window.monaco || !guideBuilt) return;
   colorCode($("guide"));
@@ -3880,7 +3919,7 @@ function goToGuideTopic(id, instant) {
   const sec = document.getElementById("g-" + id);
   if (!sec) return;
   placeGuideBar();
-  sec.scrollIntoView({ behavior: instant ? "auto" : smooth(), block: "start" });
+  if (instant) sec.scrollIntoView({ block: "start" }); else glideToEl(sec);
   history.replaceState(null, "", `#${GUIDE_SLUG}/${id}`);
 }
 function showGuide(slug, fromHash) {
@@ -3892,7 +3931,7 @@ function showGuide(slug, fromHash) {
   const topic = slug.slice(GUIDE_SLUG.length + 1);
   if (topic) requestAnimationFrame(() => goToGuideTopic(topic, !wasOpen));
   else {
-    if (wasOpen) { $("guide").scrollTo({ top: 0, behavior: smooth() }); if (!wide()) scrollTo({ top: 0, behavior: smooth() }); }
+    if (wasOpen) { glideTo($("guide"), 0); if (!wide()) glideTo(window, 0); }
     if (location.hash !== "#" + GUIDE_SLUG) history.replaceState(null, "", "#" + GUIDE_SLUG);
   }
   store.set("lc-last", GUIDE_SLUG);
