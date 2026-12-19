@@ -58,7 +58,7 @@ const isPlay = p => !!(p && p.playground);
 const starter = p => isPlay(p) ? PLAY_STARTER : makeStub(p);
 const runLabel = () => isPlay(cur) ? "Run" : "Run tests";
 
-// ---------- sidebar ----------
+// ---------- groups, header and the Practice cards ----------
 const groups = [];
 PROBLEMS.forEach((p, i) => {
   p.n = i + 1;
@@ -68,28 +68,74 @@ PROBLEMS.forEach((p, i) => {
   g.items.push(p);
 });
 const REF = "ts-quickref";
+const PRACTICE = "practice";
 const GUIDE_SLUG = "ts-for-java";   // the long guide; a topic is #ts-for-java/topic-id
 const isGuideSlug = s => s === GUIDE_SLUG || String(s).startsWith(GUIDE_SLUG + "/");
-let view = "problem";   // "problem", "ref" or "guide"
-function renderList() {
-  $("list").innerHTML = `<a href="#${REF}" data-slug="${REF}" class="ref ${view === "ref" ? "on" : ""}"><span class="t">TypeScript quick reference</span></a>` +
-    `<a href="#${GUIDE_SLUG}" data-slug="${GUIDE_SLUG}" class="ref guide ${view === "guide" ? "on" : ""}"><span class="t">TypeScript for Java programmers</span></a>` +
-    `<a href="#${PLAY.slug}" data-slug="${PLAY.slug}" class="ref play ${view === "problem" && isPlay(cur) ? "on" : ""}"><span class="t">Playground</span></a>` + groups.map(g => `
-    <h3>${esc(g.name)}</h3>
-    <ul>${g.items.map(p => `
-      <li><a href="#${p.slug}" data-slug="${p.slug}" class="${view === "problem" && p === cur ? "on" : ""}">
-        <span class="mark ${solved.has(p.slug) ? "done" : tried.has(p.slug) ? "tried" : ""}" title="${solved.has(p.slug) ? "Solved" : tried.has(p.slug) ? "Started" : "Not started"}"></span>
+let view = "problem";   // "problem", "ref", "guide" or "practice"
+const status = p => solved.has(p.slug) ? "done" : tried.has(p.slug) ? "tried" : "";
+const statusText = { done: "Solved", tried: "Started", "": "Not started" };
+
+// Highlights the header button for what's showing. A problem counts as Practice.
+function renderHeader() {
+  const on = view === "problem" ? (isPlay(cur) ? "play" : "practice") : view;
+  document.querySelectorAll(".site nav a").forEach(a => {
+    a.classList.toggle("on", a.dataset.view === on);
+    if (a.dataset.view === on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  document.body.classList.toggle("compact", view === "problem");
+}
+
+let practiceBuilt = false;
+function renderPractice() {
+  $("practice").innerHTML = `
+    <h2>Practice</h2>
+    <p class="lead">${PROBLEMS.length} interview problems, grouped by pattern. Pick one to open it with its own editor and hidden tests. Progress is saved in this browser.</p>
+    <div class="prog"><div class="track"><i style="width:${solved.size / PROBLEMS.length * 100}%"></i></div><span>${solved.size} of ${PROBLEMS.length} solved</span></div>
+    ${groups.map(g => `<section><h3>${esc(g.name)}</h3><div class="cards">${g.items.map(p => {
+      const st = status(p);
+      return `<a class="pcard ${st}" href="#${p.slug}">
         <span class="t">${p.n}. ${esc(p.title)}</span>
-        <span class="d ${p.diff.toLowerCase()}">${p.diff}</span>
-      </a></li>`).join("")}</ul>`).join("");
-  $("pick").innerHTML = `<option value="${REF}" ${view === "ref" ? "selected" : ""}>TypeScript quick reference</option><option value="${GUIDE_SLUG}" ${view === "guide" ? "selected" : ""}>TypeScript for Java programmers</option><option value="${PLAY.slug}" ${view === "problem" && isPlay(cur) ? "selected" : ""}>Playground</option>` + PROBLEMS.map(p => `<option value="${p.slug}" ${view === "problem" && p === cur ? "selected" : ""}>${solved.has(p.slug) ? "✓ " : ""}${p.n}. ${esc(p.title)}</option>`).join("");
-  $("count").textContent = `${solved.size} of ${PROBLEMS.length} solved`;
-  $("bar").style.width = (solved.size / PROBLEMS.length * 100) + "%";
+        <span class="m"><span class="d ${p.diff.toLowerCase()}">${p.diff}</span>${g.name !== p.pattern ? `<span>${esc(p.pattern)}</span>` : ""}
+          <span class="st"><span class="mark ${st}"></span>${statusText[st]}</span></span>
+      </a>`;
+    }).join("")}</div></section>`).join("")}`;
+  practiceBuilt = true;
+}
+// Called whenever progress changes: keeps the header and the cards up to date.
+function renderList() {
+  renderHeader();
+  if (practiceBuilt) renderPractice();
+}
+
+// Back to the cards, and the problems on either side, above the problem's title.
+function renderCrumbs(p) {
+  if (isPlay(p)) { $("crumbs").innerHTML = ""; return; }
+  const i = PROBLEMS.indexOf(p), prev = PROBLEMS[i - 1], next = PROBLEMS[i + 1];
+  $("crumbs").innerHTML = `<a href="#${PRACTICE}">&larr; All problems</a><span class="sp"></span><span class="nav">` +
+    (prev ? `<a href="#${prev.slug}" title="${esc(prev.title)}">&lsaquo; Prev</a>` : "") +
+    (next ? `<a href="#${next.slug}" title="${esc(next.title)}">Next &rsaquo;</a>` : "") + `</span>`;
+}
+
+// Shows one of the full-width pages (quick reference, guide or practice) under the header.
+function showDoc(id) {
+  if (cur) editor.save();
+  $("app").classList.add("refmode");
+  ["ref", "guide", "practice"].forEach(d => { $(d).hidden = d !== id; });
+}
+function showPractice(fromHash) {
+  view = "practice";
+  showDoc("practice");
+  renderPractice();
+  $("practice").scrollTop = 0;
+  if (!fromHash && location.hash !== "#" + PRACTICE) history.replaceState(null, "", "#" + PRACTICE);
+  store.set("lc-last", PRACTICE);
+  renderHeader();
 }
 
 // ---------- problem panel ----------
 let cur = null;
 function renderPlayground() {
+  renderCrumbs(PLAY);
   $("pn").textContent = "Playground";
   $("meta").innerHTML = `<span>Your own TypeScript</span>`;
   $("desc").innerHTML = `
@@ -116,6 +162,7 @@ function renderPlayground() {
 
 function renderProblem(p) {
   if (isPlay(p)) return renderPlayground();
+  renderCrumbs(p);
   $("ansBtn").hidden = false;
   $("pn").textContent = `${p.n}. ${p.title}`;
   $("meta").innerHTML = `<span class="d ${p.diff.toLowerCase()}">${p.diff}</span><span>${esc(p.pattern)}</span><a href="${esc(sourceUrl(p))}" target="_blank" rel="noopener">${esc(sourceName(p))}</a>`;
@@ -143,14 +190,14 @@ function renderProblem(p) {
 
 function select(slug, fromHash) {
   if (slug === REF) return showRef(fromHash);
+  if (slug === PRACTICE) return showPractice(fromHash);
   if (isGuideSlug(slug)) return showGuide(slug, fromHash);
   const p = slug === PLAY.slug ? PLAY : PROBLEMS.find(x => x.slug === slug) || PROBLEMS[0];
   if (cur && cur !== p) editor.save();
   if (playWorker && !isPlay(p)) { playWorker.stop(); $("run").disabled = false; }
   view = "problem";
   $("app").classList.remove("refmode");
-  $("ref").hidden = true;
-  $("guide").hidden = true;
+  ["ref", "guide", "practice"].forEach(d => { $(d).hidden = true; });
   cur = p;
   store.set("lc-last", p.slug);
   if (!isPlay(p)) store.set("lc-last-problem", p.slug);
@@ -553,20 +600,22 @@ $("ansBtn").onclick = () => {
   $("ansBtn").textContent = show ? "Hide answer" : "Show answer";
   if (show) $("ans").scrollIntoView({ behavior: "smooth", block: "start" });
 };
-$("list").addEventListener("click", e => {
-  const a = e.target.closest("a[data-slug]");
-  if (!a) return;
-  e.preventDefault();
-  select(a.dataset.slug);
-});
-$("pick").onchange = e => select(e.target.value);
 addEventListener("hashchange", () => {
   let s = location.hash.slice(1);
   try { s = decodeURIComponent(s); } catch (e) {}
   if (!s) return;
   if (s === REF) { if (view !== "ref") select(s, true); }
+  else if (s === PRACTICE) { if (view !== "practice") select(s, true); }
   else if (isGuideSlug(s)) select(s, true);   // also jumps to a topic inside the guide
   else if (view !== "problem" || !cur || s !== cur.slug) select(s, true);
+});
+document.querySelector(".site").addEventListener("click", e => {
+  const a = e.target.closest("a[href^='#']");
+  if (!a || a.hash !== location.hash) return;
+  e.preventDefault();
+  select(a.hash.slice(1));
+  const open = ["ref", "guide", "practice"].map($).find(d => !d.hidden);
+  if (open) open.scrollTo({ top: 0, behavior: smooth() });
 });
 addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && editor.kind === "plain") { e.preventDefault(); run(); } });
 addEventListener("pagehide", () => editor.save());
@@ -589,9 +638,7 @@ function buildRef() {
     const b = e.target.closest("button[data-go]");
     if (!b) return;
     const sec = document.getElementById(b.dataset.go);
-    const sideH = wide() ? 0 : $("side").offsetHeight;
-    $("ref").querySelector(".toc").style.top = sideH + "px";
-    $("ref").style.setProperty("--tocH", ($("ref").querySelector(".toc").offsetHeight + sideH + 8) + "px");
+    $("ref").style.setProperty("--tocH", ($("ref").querySelector(".toc").offsetHeight + 8) + "px");
     sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
   refBuilt = true;
@@ -610,15 +657,12 @@ function colorCode(el) {
   });
 }
 function showRef(fromHash) {
-  if (cur) editor.save();
   view = "ref";
   if (!refBuilt) buildRef();
-  $("app").classList.add("refmode");
-  $("guide").hidden = true;
-  $("ref").hidden = false;
+  showDoc("ref");
   if (!fromHash && location.hash !== "#" + REF) history.replaceState(null, "", "#" + REF);
   store.set("lc-last", REF);
-  renderList();
+  renderHeader();
 }
 
 
@@ -687,12 +731,10 @@ function colorGuide() {
   if (!window.monaco || !guideBuilt) return;
   colorCode($("guide"));
 }
-// On phones the problem picker (#side) is sticky too, so headings must clear both bars.
+// Headings scroll to just below the sticky topic bar.
 function placeGuideBar() {
-  const sideH = wide() ? 0 : $("side").offsetHeight;
   const bar = $("guide").querySelector(".gbar");
-  bar.style.top = sideH + "px";
-  $("guide").style.setProperty("--tocH", (bar.offsetHeight + sideH + 8) + "px");
+  $("guide").style.setProperty("--tocH", (bar.offsetHeight + 8) + "px");
 }
 function goToGuideTopic(id, instant) {
   const sec = document.getElementById("g-" + id);
@@ -702,13 +744,10 @@ function goToGuideTopic(id, instant) {
   history.replaceState(null, "", `#${GUIDE_SLUG}/${id}`);
 }
 function showGuide(slug, fromHash) {
-  if (cur) editor.save();
   const wasOpen = view === "guide";
   view = "guide";
   if (!guideBuilt) buildGuide();
-  $("app").classList.add("refmode");
-  $("ref").hidden = true;
-  $("guide").hidden = false;
+  showDoc("guide");
   placeGuideBar();
   const topic = slug.slice(GUIDE_SLUG.length + 1);
   if (topic) requestAnimationFrame(() => goToGuideTopic(topic, !wasOpen));
@@ -717,7 +756,7 @@ function showGuide(slug, fromHash) {
     if (location.hash !== "#" + GUIDE_SLUG) history.replaceState(null, "", "#" + GUIDE_SLUG);
   }
   store.set("lc-last", GUIDE_SLUG);
-  renderList();
+  renderHeader();
 }
 
 // Compiles one example. Uses Monaco's TypeScript worker when the editor has loaded,
@@ -787,24 +826,21 @@ async function runGuideExample(n, button) {
 }
 
 // ---------- layout: collapse and resize the panels ----------
-const layout = Object.assign({ side: 270, info: 440, out: 34, sideFold: false, infoFold: false, outFold: false }, store.get("lc-layout", {}));
+const layout = Object.assign({ info: 440, out: 34, infoFold: false, outFold: false }, store.get("lc-layout", {}));
 const wide = () => matchMedia("(min-width: 901px)").matches;
 function applyLayout() {
   const a = $("app");
-  const sideW = layout.sideFold ? 44 : layout.side;
   const infoW = layout.infoFold ? 44 : layout.info;
-  a.style.gridTemplateColumns = wide() ? `${sideW}px 6px ${infoW}px 6px minmax(0,1fr)` : "";
-  $("side").classList.toggle("folded", layout.sideFold);
+  a.style.gridTemplateColumns = wide() ? `${infoW}px 6px minmax(0,1fr)` : "";
   $("info").classList.toggle("folded", layout.infoFold);
-  $("gut1").classList.toggle("off", layout.sideFold);
   $("gut2").classList.toggle("off", layout.infoFold);
   $("out").classList.toggle("folded", layout.outFold);
   $("out").style.height = layout.outFold ? "" : layout.out + "%";
   $("gut3").classList.toggle("off", layout.outFold);
   $("outFold").title = $("outFold").ariaLabel = layout.outFold ? "Show the test results" : "Collapse the test results";
-  const focused = layout.sideFold && layout.infoFold;
+  const focused = layout.infoFold;
   $("focus").classList.toggle("on", focused);
-  $("focus").textContent = focused ? "Show panels" : "Focus editor";
+  $("focus").textContent = focused ? "Show description" : "Focus editor";
   store.set("lc-layout", layout);
 }
 document.addEventListener("click", e => {
@@ -813,8 +849,7 @@ document.addEventListener("click", e => {
   if (u) { layout[u.dataset.unfold + "Fold"] = false; applyLayout(); }
 });
 $("focus").onclick = () => {
-  const focused = layout.sideFold && layout.infoFold;
-  layout.sideFold = layout.infoFold = !focused;
+  layout.infoFold = !layout.infoFold;
   applyLayout();
 };
 $("outFold").onclick = () => { layout.outFold = !layout.outFold; applyLayout(); };
@@ -832,7 +867,6 @@ function gutter(el, apply) {
   });
 }
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-gutter($("gut1"), e => { layout.side = clamp(e.clientX, 180, 480); applyLayout(); });
 gutter($("gut2"), e => {
   const left = $("info").getBoundingClientRect().left;
   layout.info = clamp(e.clientX - left, 260, Math.max(300, innerWidth - left - 320));
@@ -844,7 +878,6 @@ gutter($("gut3"), e => {
   applyLayout();
 });
 const keyStep = (key, fn) => e => { if (key[e.key] !== undefined) { e.preventDefault(); fn(key[e.key]); applyLayout(); } };
-$("gut1").addEventListener("keydown", keyStep({ ArrowLeft: -20, ArrowRight: 20 }, d => layout.side = clamp(layout.side + d, 180, 480)));
 $("gut2").addEventListener("keydown", keyStep({ ArrowLeft: -20, ArrowRight: 20 }, d => layout.info = clamp(layout.info + d, 260, 1000)));
 $("gut3").addEventListener("keydown", keyStep({ ArrowUp: 4, ArrowDown: -4 }, d => layout.out = clamp(layout.out + d, 12, 85)));
 addEventListener("resize", applyLayout);
@@ -852,8 +885,10 @@ applyLayout();
 
 // ---------- start ----------
 {
-  const first = location.hash.slice(1) || store.get("lc-last", PROBLEMS[0].slug);
-  if (first === REF || isGuideSlug(first)) { select(store.get("lc-last-problem", PROBLEMS[0].slug), true); select(first, true); }  // a problem is loaded underneath
+  // With no #address the site opens on the quick reference.
+  let first = location.hash.slice(1) || REF;
+  try { first = decodeURIComponent(first); } catch (e) {}
+  if (first === REF || first === PRACTICE || isGuideSlug(first)) { select(store.get("lc-last-problem", PROBLEMS[0].slug), true); select(first, true); }  // a problem is loaded underneath
   else select(first, true);
 }
 if (window.require && window.require.config) startMonaco(); else startPlain();
