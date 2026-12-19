@@ -25,7 +25,7 @@ const inputText = (p, args) => {
 
 // ---------- quick smooth scrolling ----------
 // The browser's own smooth scroll can't be sped up, so this animates the scroll itself.
-// A jump takes at most 0.4 seconds (short jumps are quicker).
+// A jump takes at most 0.2 seconds (short jumps are quicker).
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const glides = new Map();   // scrolling area -> its running animation frame
 function glideTo(box, top) {   // box is a scrolling element, or window for the whole page
@@ -38,7 +38,7 @@ function glideTo(box, top) {   // box is a scrolling element, or window for the 
   cancelAnimationFrame(glides.get(box));
   glides.delete(box);
   if (reduceMotion() || Math.abs(dist) < 2) return set(top);
-  const ms = Math.min(400, 150 + Math.abs(dist) / 8);
+  const ms = Math.min(200, 100 + Math.abs(dist) / 16);
   const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // slow, fast, slow
   const t0 = performance.now();
   const step = now => {
