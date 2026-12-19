@@ -35,21 +35,22 @@ body{display:flex;flex-direction:column;height:100vh}
 
 /* ---------- black and teal header, like sup.cycat.dev ---------- */
 .site{--hbg:#060a0b;--hcard:#0b1315;--hedge:#1f8f84;--hteal:#5eead4;--hink:#e4f3f1;--hsoft:#94b3b0;
-  flex:none;background:var(--hbg);color:var(--hink);padding:16px clamp(12px,3vw,32px) 18px;border-bottom:2px solid var(--hedge)}
-.site .in{max-width:960px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px}
+  flex:none;background:var(--hbg);color:var(--hink);padding:12px clamp(12px,3vw,32px);border-bottom:2px solid var(--hedge)}
+/* The cat sits left of center with the four buttons in a 2 x 2 grid to its right. */
+.site .in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,32px)}
 .site .logo{display:block;line-height:0;border-radius:8px}
-.site .cat{display:block;width:clamp(200px,24vw,260px);height:auto}
-.site nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%}
-.site nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:10px 12px;
+.site .cat{display:block;width:clamp(150px,16vw,200px);height:auto}
+.site nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:0 1 440px}
+.site nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 12px;
   background:var(--hcard);border:2px solid var(--hedge);border-radius:6px;color:var(--hink);text-decoration:none;
   font:700 16px/1.2 ui-monospace,"JetBrains Mono",monospace;transition:transform .12s,border-color .12s,color .12s}
 .site nav a:hover,.site nav a:focus-visible{transform:translateY(-2px);border-color:var(--hteal);color:var(--hteal);outline:none}
 .site nav a.on{border-color:var(--hteal);color:var(--hteal);box-shadow:inset 0 -3px 0 var(--hteal)}
 /* On a problem or the Playground the header shrinks to one row, so the editor keeps its room. */
 .compact .site{padding:8px clamp(12px,2vw,24px)}
-.compact .site .in{flex-direction:row;max-width:none;gap:16px}
+.compact .site .in{max-width:none;justify-content:flex-start;gap:16px}
 .compact .site .cat{width:96px}
-.compact .site nav{gap:8px}
+.compact .site nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1}
 .compact .site nav a{min-height:40px;padding:4px 10px;font-size:14px}
 .gut{cursor:col-resize;background:var(--line);position:relative;touch-action:none}
 .gut::after{content:"";position:absolute;inset:0 -4px}
@@ -218,9 +219,10 @@ pre.console .error{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,
   .gut,.hgut,.rail,.fold,#outFold{display:none!important}
   .folded>.panel{display:flex}
   body{display:block;height:auto}
-  .site nav{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .compact .site .in{flex-direction:column}
-  .compact .site .cat{width:140px}
+  .site .cat{width:120px}
+  .site nav a{font-size:14px}
+  .compact .site nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .compact .site .cat{width:96px}
   #info .panel{height:auto;overflow:visible;padding:16px 16px 24px;border-bottom:1px solid var(--line)}
   #work{min-height:auto}
   #editor{flex:none;height:420px}
