@@ -122,13 +122,13 @@ console.log(permutations([1, 2, 3]).length);   // 6
 
 ## How deep can recursion go?
 
-JavaScript engines allow roughly 10,000 nested calls before throwing `RangeError: Maximum call stack size exceeded`, the equivalent of Java's `StackOverflowError`. The exact limit depends on the engine and how much each call stores. That's enough for trees with balanced depth and most memoized DP, but a recursive DFS down a 100,000-node linked list or a long path in a graph can crash. When depth can be that large, use an explicit stack.
+JavaScript engines allow roughly 10,000 nested calls before throwing `RangeError: Maximum call stack size exceeded`, the equivalent of Java's `StackOverflowError`. The exact limit depends on the engine and how much each call stores, and it's often lower inside a Web Worker, which is where this page's Run button runs your code. That's enough for trees with balanced depth and most memoized DP, but a recursive DFS down a 100,000-node linked list or a long path in a graph can crash. When depth can be that large, use an explicit stack.
 
 ```ts
 function depth(n: number): number {
     return n === 0 ? 0 : 1 + depth(n - 1);
 }
-console.log(depth(5000));       // 5000: fine
+console.log(depth(1000));       // 1000: fine
 
 try {
     depth(1_000_000);
