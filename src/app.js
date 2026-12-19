@@ -624,8 +624,7 @@ addEventListener("pagehide", () => editor.save());
 let refBuilt = false;
 function buildRef() {
   $("ref").innerHTML = `
-    <h2>TypeScript quick reference</h2>
-    <p class="lead">Syntax for the things you already know from Java. Jump to a topic, find the structure you need, copy the line.</p>
+    <h2 class="sr">TypeScript quick reference</h2>
     <nav class="toc" aria-label="Topics">${QUICKREF.map(s => `<button data-go="q-${s.id}">${esc(s.title)}</button>`).join("")}</nav>
     ${QUICKREF.map(s => `<section id="q-${s.id}"><h3>${esc(s.title)}</h3>${s.items.map(it => `
       <div class="qi"><h4>${esc(it.h)}</h4>
