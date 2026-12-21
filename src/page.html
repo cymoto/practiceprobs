@@ -36,11 +36,11 @@ body{display:flex;flex-direction:column;height:100vh}
 /* ---------- black and teal header, like sup.cycat.dev ---------- */
 .site{--hbg:#060a0b;--hcard:#0b1315;--hedge:#1f8f84;--hteal:#5eead4;--hink:#e4f3f1;--hsoft:#94b3b0;
   flex:none;background:var(--hbg);color:var(--hink);padding:12px clamp(12px,3vw,32px);border-bottom:2px solid var(--hedge)}
-/* The cat sits left of center with the four buttons in a 2 x 2 grid to its right. */
-.site .in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,32px)}
+/* The cat sits left of center with the five buttons in a 3-column grid to its right. */
+.site .in{max-width:880px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(16px,3vw,32px)}
 .site .logo{display:block;line-height:0;border-radius:8px}
 .site .cat{display:block;width:clamp(150px,16vw,200px);height:auto}
-.site nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:0 1 440px}
+.site nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:0 1 600px}
 .site nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 12px;
   background:var(--hcard);border:2px solid var(--hedge);border-radius:6px;color:var(--hink);text-decoration:none;
   font:700 16px/1.2 ui-monospace,"JetBrains Mono",monospace;transition:transform .12s,border-color .12s,color .12s}
@@ -50,7 +50,7 @@ body{display:flex;flex-direction:column;height:100vh}
 .compact .site{padding:8px clamp(12px,2vw,24px)}
 .compact .site .in{max-width:none;justify-content:flex-start;gap:16px}
 .compact .site .cat{width:96px}
-.compact .site nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:1}
+.compact .site nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;flex:1}
 .compact .site nav a{min-height:40px;padding:4px 10px;font-size:14px}
 .gut{cursor:col-resize;background:var(--line);position:relative;touch-action:none}
 .gut::after{content:"";position:absolute;inset:0 -4px}
@@ -187,11 +187,11 @@ pre.console .error{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,
 .gtoc li{margin:2px 0;break-inside:avoid}
 .gtoc a{color:var(--teal);text-decoration:none}
 .gtoc a:hover{text-decoration:underline}
-#guide{line-height:1.6}
-#guide section{max-width:900px}
-#guide p,#guide li{max-width:78ch}
-#guide p code,#guide li code,#guide td code{background:var(--plane);padding:1px 4px;border-radius:3px}
-#guide .intro p{font-size:16px}
+#guide,#java{line-height:1.6}
+#guide section,#java section{max-width:900px}
+#guide p,#guide li,#java p,#java li{max-width:78ch}
+#guide p code,#guide li code,#guide td code,#java p code,#java li code,#java td code{background:var(--plane);padding:1px 4px;border-radius:3px}
+#guide .intro p,#java .intro p{font-size:16px}
 .gi{margin:0 0 26px}
 .gi h4{margin:18px 0 6px;font-size:16px}
 .gi>p,.doc .intro>p{margin:6px 0 10px}
@@ -222,7 +222,7 @@ pre.console .error{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,
   body{display:block;height:auto}
   .site .cat{width:120px}
   .site nav a{font-size:14px}
-  .compact .site nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .site nav,.compact .site nav{grid-template-columns:repeat(3,minmax(0,1fr))}
   .compact .site .cat{width:96px}
   #info .panel{height:auto;overflow:visible;padding:16px 16px 24px;border-bottom:1px solid var(--line)}
   #work{min-height:auto}
@@ -272,6 +272,7 @@ pre.console .error{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,
     <nav aria-label="Sections">
       <a href="#ts-for-java" data-view="guide">Intro to TS</a>
       <a href="#ts-quickref" data-view="ref">TS Quick Ref</a>
+      <a href="#java-classes" data-view="java">Java Classes</a>
       <a href="#playground" data-view="play">Playground</a>
       <a href="#practice" data-view="practice">Practice</a>
     </nav>
@@ -309,6 +310,7 @@ pre.console .error{color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,
   </section>
   <section id="ref" class="doc" hidden></section>
   <section id="guide" class="doc" hidden></section>
+  <section id="java" class="doc" hidden></section>
   <section id="practice" class="doc" hidden></section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>

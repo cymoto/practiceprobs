@@ -111,7 +111,10 @@ const REF = "ts-quickref";
 const PRACTICE = "practice";
 const GUIDE_SLUG = "ts-for-java";   // the long guide; a topic is #ts-for-java/topic-id
 const isGuideSlug = s => s === GUIDE_SLUG || String(s).startsWith(GUIDE_SLUG + "/");
-let view = "problem";   // "problem", "ref", "guide" or "practice"
+const JAVA_SLUG = "java-classes";   // the Java classes page; a topic is #java-classes/topic-id
+const isJavaSlug = s => s === JAVA_SLUG || String(s).startsWith(JAVA_SLUG + "/");
+const DOC_IDS = ["ref", "guide", "java", "practice"];   // the full-width pages
+let view = "problem";   // "problem", "ref", "guide", "java" or "practice"
 const status = p => solved.has(p.slug) ? "done" : tried.has(p.slug) ? "tried" : "";
 const statusText = { done: "Solved", tried: "Started", "": "Not started" };
 
@@ -160,7 +163,7 @@ function renderCrumbs(p) {
 function showDoc(id) {
   if (cur) editor.save();
   $("app").classList.add("refmode");
-  ["ref", "guide", "practice"].forEach(d => { $(d).hidden = d !== id; });
+  DOC_IDS.forEach(d => { $(d).hidden = d !== id; });
 }
 function showPractice(fromHash) {
   view = "practice";
@@ -231,13 +234,14 @@ function renderProblem(p) {
 function select(slug, fromHash) {
   if (slug === REF) return showRef(fromHash);
   if (slug === PRACTICE) return showPractice(fromHash);
-  if (isGuideSlug(slug)) return showGuide(slug, fromHash);
+  if (isGuideSlug(slug)) return showDocPage("guide", slug, fromHash);
+  if (isJavaSlug(slug)) return showDocPage("java", slug, fromHash);
   const p = slug === PLAY.slug ? PLAY : PROBLEMS.find(x => x.slug === slug) || PROBLEMS[0];
   if (cur && cur !== p) editor.save();
   if (playWorker && !isPlay(p)) { playWorker.stop(); $("run").disabled = false; }
   view = "problem";
   $("app").classList.remove("refmode");
-  ["ref", "guide", "practice"].forEach(d => { $(d).hidden = true; });
+  DOC_IDS.forEach(d => { $(d).hidden = true; });
   cur = p;
   store.set("lc-last", p.slug);
   if (!isPlay(p)) store.set("lc-last-problem", p.slug);
@@ -646,7 +650,7 @@ addEventListener("hashchange", () => {
   if (!s) return;
   if (s === REF) { if (view !== "ref") select(s, true); }
   else if (s === PRACTICE) { if (view !== "practice") select(s, true); }
-  else if (isGuideSlug(s)) select(s, true);   // also jumps to a topic inside the guide
+  else if (isGuideSlug(s) || isJavaSlug(s)) select(s, true);   // also jumps to a topic inside the page
   else if (view !== "problem" || !cur || s !== cur.slug) select(s, true);
 });
 document.querySelector(".site").addEventListener("click", e => {
@@ -654,7 +658,7 @@ document.querySelector(".site").addEventListener("click", e => {
   if (!a || a.hash !== location.hash) return;
   e.preventDefault();
   select(a.hash.slice(1));
-  const open = ["ref", "guide", "practice"].map($).find(d => !d.hidden);
+  const open = DOC_IDS.map($).find(d => !d.hidden);
   if (open) glideTo(open, 0);
 });
 addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && editor.kind === "plain") { e.preventDefault(); run(); } });
@@ -705,12 +709,24 @@ function showRef(fromHash) {
 }
 
 
-// ---------- TypeScript for Java programmers (the long guide) ----------
-// GUIDE comes from src/guide/*.md (see build.js). Every TypeScript example gets a Run
-// button that compiles it and runs it in a Web Worker, like the Playground.
-let guideBuilt = false;
-const guideExamples = [];   // example number -> TypeScript code
-function guideBlocks(blocks) {
+// ---------- the long pages: "TypeScript for Java programmers" and "Java classes" ----------
+// GUIDE comes from src/guide/*.md and JAVA_GUIDE from src/java/*.md (see build.js). Both pages
+// are built the same way. Every TypeScript example gets a Run button that compiles it and runs
+// it in a Web Worker, like the Playground. Java examples can't run in the browser, so the Java
+// page shows what each one prints (an ```output block, checked by tools/check-java.js).
+const DOCS = {
+  guide: {
+    slug: GUIDE_SLUG, sections: GUIDE, prefix: "g", title: "TypeScript for Java programmers",
+    lead: `Everything that works differently from Java when you solve LeetCode problems in TypeScript, explained step by step with examples you can run. ${GUIDE.length} topics.`
+  },
+  java: {
+    slug: JAVA_SLUG, sections: JAVA_GUIDE, prefix: "j", title: "Java: classes, objects and main", copyJava: true,
+    lead: `How to write your own classes and use them from main without the "cannot be referenced from a static context" error. Every example is a complete program, shown with what it prints. ${JAVA_GUIDE.length} topics.`
+  }
+};
+const built = { guide: false, java: false };
+const guideExamples = [];   // example number -> code (TypeScript, or Java for its Copy button)
+function guideBlocks(blocks, doc) {
   let html = "";
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
@@ -719,41 +735,49 @@ function guideBlocks(blocks) {
     else if (b.type === "note") html += `<p class="gnote"><b>Watch out:</b> ${md(b.text)}</p>`;
     else if (b.type === "table") html += `<div class="gtable scroll"><table><thead><tr>${b.rows[0].map(c => `<th>${md(c)}</th>`).join("")}</tr></thead><tbody>${
       b.rows.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-    else if (b.type === "code") html += guideCode(b);
+    else if (b.type === "code") html += guideCode(b, doc);
   }
   return html;
 }
-function guideCode(b) {
+// What a Java program prints (```output) or the compiler error it gets (```error).
+function fixedOutput(b) {
+  const bad = b.lang === "error";
+  return `<div class="gout${bad ? " bad" : ""}"><h5>${bad ? "javac says" : "Prints"}</h5><pre class="console">${
+    b.code.split("\n").map(l => `<div class="${bad ? "error" : "log"}">${esc(l) || " "}</div>`).join("")}</pre></div>`;
+}
+function guideCode(b, doc) {
+  if (b.lang === "output" || b.lang === "error") return fixedOutput(b);
   const isTs = b.lang === "typescript";
-  const label = isTs ? "TypeScript" : b.lang === "java" ? "Java" : b.lang;
+  const label = isTs ? "TypeScript" : b.lang === "java" ? "Java" : b.lang === "shell" ? "Terminal" : b.lang;
   let buttons = "";
   let out = "";
-  if (isTs) {
+  if (isTs || (b.lang === "java" && doc.copyJava)) {
     const n = guideExamples.push(b.code) - 1;
-    buttons = `<button class="ghost copyex" data-ex="${n}">Copy</button>` + (b.run ? `<button class="runex" data-ex="${n}" title="Run this example and show its console output">Run</button>` : "");
-    if (b.run) out = `<div class="gout" id="gout-${n}" hidden></div>`;
+    buttons = `<button class="ghost copyex" data-ex="${n}">Copy</button>` + (isTs && b.run ? `<button class="runex" data-ex="${n}" title="Run this example and show its console output">Run</button>` : "");
+    if (isTs && b.run) out = `<div class="gout" id="gout-${n}" hidden></div>`;
   }
   return `<div class="gcode"><div class="code ${isTs ? "ts" : "java"}"><div class="lbl"><span class="grow">${esc(label)}</span>${buttons}</div><pre data-lang="${esc(b.lang)}">${esc(b.code)}</pre></div>${out}</div>`;
 }
-function buildGuide() {
-  $("guide").innerHTML = `
-    <h2>TypeScript for Java programmers</h2>
-    <p class="lead">Everything that works differently from Java when you solve LeetCode problems in TypeScript, explained step by step with examples you can run. ${GUIDE.length} topics.</p>
+function buildDoc(key) {
+  const doc = DOCS[key], el = $(key), S = doc.sections;
+  el.innerHTML = `
+    <h2>${esc(doc.title)}</h2>
+    <p class="lead">${esc(doc.lead)}</p>
     <div class="gbar">
-      <select id="gjump" aria-label="Jump to a topic"><option value="">Jump to a topic…</option>${GUIDE.map((s, i) => `<option value="${s.id}">${i + 1}. ${esc(s.title)}</option>`).join("")}</select>
-      <button id="gtop" class="ghost">Back to top</button>
+      <select class="gjump" aria-label="Jump to a topic"><option value="">Jump to a topic…</option>${S.map((s, i) => `<option value="${s.id}">${i + 1}. ${esc(s.title)}</option>`).join("")}</select>
+      <button class="gtop ghost">Back to top</button>
     </div>
-    <ol class="gtoc">${GUIDE.map(s => `<li><a href="#${GUIDE_SLUG}/${s.id}">${esc(s.title)}</a></li>`).join("")}</ol>
-    ${GUIDE.map((s, i) => `<section id="g-${s.id}">
+    <ol class="gtoc">${S.map(s => `<li><a href="#${doc.slug}/${s.id}">${esc(s.title)}</a></li>`).join("")}</ol>
+    ${S.map((s, i) => `<section id="${doc.prefix}-${s.id}">
       <h3>${i + 1}. ${esc(s.title)}</h3>
-      ${s.intro.length ? `<div class="intro">${guideBlocks(s.intro)}</div>` : ""}
-      ${s.items.map(it => `<div class="gi"><h4>${esc(it.h)}</h4>${guideBlocks(it.blocks)}</div>`).join("")}
+      ${s.intro.length ? `<div class="intro">${guideBlocks(s.intro, doc)}</div>` : ""}
+      ${s.items.map(it => `<div class="gi"><h4>${esc(it.h)}</h4>${guideBlocks(it.blocks, doc)}</div>`).join("")}
     </section>`).join("")}`;
-  $("gjump").onchange = e => { if (e.target.value) goToGuideTopic(e.target.value); e.target.value = ""; };
-  $("gtop").onclick = () => { glideTo($("guide"), 0); glideTo(window, 0); history.replaceState(null, "", "#" + GUIDE_SLUG); };
-  $("guide").addEventListener("click", e => {
+  el.querySelector(".gjump").onchange = e => { if (e.target.value) goToDocTopic(key, e.target.value); e.target.value = ""; };
+  el.querySelector(".gtop").onclick = () => { glideTo(el, 0); glideTo(window, 0); history.replaceState(null, "", "#" + doc.slug); };
+  el.addEventListener("click", e => {
     const tocLink = e.target.closest(".gtoc a");
-    if (tocLink) { e.preventDefault(); return goToGuideTopic(tocLink.hash.split("/")[1]); }
+    if (tocLink) { e.preventDefault(); return goToDocTopic(key, tocLink.hash.split("/")[1]); }
     const run = e.target.closest("button.runex");
     if (run) return runGuideExample(+run.dataset.ex, run);
     const copy = e.target.closest("button.copyex");
@@ -762,38 +786,41 @@ function buildGuide() {
       navigator.clipboard.writeText(guideExamples[+copy.dataset.ex]).then(() => label("Copied"), () => label("Couldn't copy"));
     }
   });
-  guideBuilt = true;
+  built[key] = true;
   colorGuide();
 }
+// Colours the code on every long page built so far (once Monaco has loaded).
 function colorGuide() {
-  if (!window.monaco || !guideBuilt) return;
-  colorCode($("guide"));
+  if (!window.monaco) return;
+  Object.keys(built).forEach(key => { if (built[key]) colorCode($(key)); });
 }
 // Headings scroll to just below the sticky topic bar.
-function placeGuideBar() {
-  const bar = $("guide").querySelector(".gbar");
-  $("guide").style.setProperty("--tocH", (bar.offsetHeight + 8) + "px");
+function placeDocBar(key) {
+  const bar = $(key).querySelector(".gbar");
+  $(key).style.setProperty("--tocH", (bar.offsetHeight + 8) + "px");
 }
-function goToGuideTopic(id, instant) {
-  const sec = document.getElementById("g-" + id);
+function goToDocTopic(key, id, instant) {
+  const doc = DOCS[key];
+  const sec = document.getElementById(doc.prefix + "-" + id);
   if (!sec) return;
-  placeGuideBar();
+  placeDocBar(key);
   if (instant) sec.scrollIntoView({ block: "start" }); else glideToEl(sec);
-  history.replaceState(null, "", `#${GUIDE_SLUG}/${id}`);
+  history.replaceState(null, "", `#${doc.slug}/${id}`);
 }
-function showGuide(slug, fromHash) {
-  const wasOpen = view === "guide";
-  view = "guide";
-  if (!guideBuilt) buildGuide();
-  showDoc("guide");
-  placeGuideBar();
-  const topic = slug.slice(GUIDE_SLUG.length + 1);
-  if (topic) requestAnimationFrame(() => goToGuideTopic(topic, !wasOpen));
+function showDocPage(key, slug, fromHash) {
+  const doc = DOCS[key];
+  const wasOpen = view === key;
+  view = key;
+  if (!built[key]) buildDoc(key);
+  showDoc(key);
+  placeDocBar(key);
+  const topic = slug.slice(doc.slug.length + 1);
+  if (topic) requestAnimationFrame(() => goToDocTopic(key, topic, !wasOpen));
   else {
-    if (wasOpen) { glideTo($("guide"), 0); if (!wide()) glideTo(window, 0); }
-    if (location.hash !== "#" + GUIDE_SLUG) history.replaceState(null, "", "#" + GUIDE_SLUG);
+    if (wasOpen) { glideTo($(key), 0); if (!wide()) glideTo(window, 0); }
+    if (location.hash !== "#" + doc.slug) history.replaceState(null, "", "#" + doc.slug);
   }
-  store.set("lc-last", GUIDE_SLUG);
+  store.set("lc-last", doc.slug);
   renderHeader();
 }
 
@@ -926,7 +953,7 @@ applyLayout();
   // With no #address the site opens on the quick reference.
   let first = location.hash.slice(1) || REF;
   try { first = decodeURIComponent(first); } catch (e) {}
-  if (first === REF || first === PRACTICE || isGuideSlug(first)) { select(store.get("lc-last-problem", PROBLEMS[0].slug), true); select(first, true); }  // a problem is loaded underneath
+  if (first === REF || first === PRACTICE || isGuideSlug(first) || isJavaSlug(first)) { select(store.get("lc-last-problem", PROBLEMS[0].slug), true); select(first, true); }  // a problem is loaded underneath
   else select(first, true);
 }
 if (window.require && window.require.config) startMonaco(); else startPlain();

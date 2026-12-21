@@ -2,10 +2,11 @@
 
 A practice page for 40 interview problems: 30 common LeetCode problems (Two Sum to Coin Change), grouped by pattern, plus 10 practical ones from outside LeetCode (classnames, deep merge, rate limiter, circuit breaker and more).
 
-A black and teal header (the motorcycle cat from sup.cycat.dev) has four buttons, and each one shows its own page under the header. With no `#address` the site opens on the quick reference.
+A black and teal header (the motorcycle cat from sup.cycat.dev) has five buttons, and each one shows its own page under the header. With no `#address` the site opens on the quick reference.
 
 - **Intro to TS** (`#ts-for-java`) is the long guide: 32 topics that explain, with Java side by side, everything that works differently when you solve LeetCode problems in TypeScript. Every example has a **Run** button that shows its output, and a **Copy** button. Each topic has its own link, like `#ts-for-java/sorting`.
 - **TS Quick Ref** (`#ts-quickref`) gives TS syntax for Java users: arrays, stacks, queues, maps, sets, heaps, strings, loops, spread, sorting, errors, async and more, with a table of contents. It covers everything the answers use.
+- **Java Classes** (`#java-classes`) explains the Java "cannot be referenced from a static context" error and how to avoid it: building objects with `new` and calling them from `main`, fields and constructors, where to put other classes (own file, same file, static nested), when to use `static`, and LeetCode-style `Solution` classes called from `main`. Every example is a complete program with a **Copy** button and what it prints.
 - **Playground** (`#playground`) is a free editor: write any TypeScript (several classes, interfaces, generics, enums, async/await) and press **Run** to see its `console.log` output, runtime errors and type errors. Your playground code is saved too.
 - **Practice** (`#practice`) shows every problem as a card, grouped by pattern, with its difficulty and whether you've solved or started it. A card opens the problem's own page (`#two-sum`), with All problems, Prev and Next links above the title.
 
@@ -32,6 +33,8 @@ The page is built from the files in `src/`:
 | `src/problems1.js`, `src/problems2.js` | The 30 LeetCode problems: statement, examples, hidden tests, answer |
 | `src/problems3.js` | The 10 problems from outside LeetCode, including class-style design problems |
 | `src/quickref.js` | The TypeScript quick reference |
+| `src/java/*.md` | The Java Classes page, in the same format as the guide. A ```` ```output ```` block after Java code shows what it prints, and ```` ```error ```` shows the compiler's message |
+| `tools/check-java.js` | Compiles and runs every Java example and checks it prints exactly its output block. Needs a JDK |
 | `src/guide/*.md` | The TypeScript for Java programmers guide, as plain text (format described at the top of `build.js`) |
 | `tools/check-guide.js` | Type-checks and runs every guide example and prints its output. Needs the `typescript` package |
 | `src/stub.js` | Builds the starter code shown in the editor |
@@ -41,6 +44,8 @@ The page is built from the files in `src/`:
 | `src/page.html` | HTML and CSS |
 
 After editing, run `node build.js` to regenerate `public/index.html`, then commit both.
+
+After editing the Java page, run `node tools/check-java.js`.
 
 After editing the guide, run `node tools/check-guide.js` and check that each example's comments still match its output. `node tools/check-guide.js errors` lists only examples with type or run-time errors, and flags any that wouldn't compile with LeetCode's settings (ES2024, strict mode off).
 

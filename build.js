@@ -73,6 +73,11 @@ const guideDir = path.join(__dirname, "src", "guide");
 const guideText = fs.readdirSync(guideDir).filter(f => f.endsWith(".md")).sort()
   .map(f => fs.readFileSync(path.join(guideDir, f), "utf8")).join("\n");
 const GUIDE = parseGuide(guideText);
+// The Java classes page uses the same format, from src/java/*.md. Java blocks can also be
+// followed by ```output (what the program prints) or ```error (the compiler's message).
+const javaDir = path.join(__dirname, "src", "java");
+const JAVA_GUIDE = parseGuide(fs.readdirSync(javaDir).filter(f => f.endsWith(".md")).sort()
+  .map(f => fs.readFileSync(path.join(javaDir, f), "utf8")).join("\n"));
 
 const script = [
   src("problems1.js"),
@@ -81,6 +86,7 @@ const script = [
   src("stub.js"),
   src("quickref.js"),
   "const GUIDE = " + JSON.stringify(GUIDE) + ";",
+  "const JAVA_GUIDE = " + JSON.stringify(JAVA_GUIDE) + ";",
   "const HARNESS = " + JSON.stringify(src("harness.js")) + ";",
   "const PLAY_RUNNER = " + JSON.stringify(src("playrunner.js")) + ";",
   src("app.js")
@@ -91,5 +97,5 @@ const safe = script.replace(/<\/script/gi, "<\\/script");
 const html = src("page.html").replace("/*__DATA__*/", () => safe);
 fs.writeFileSync(path.join(__dirname, "public", "index.html"), html);
 console.log("Wrote public/index.html (" + Math.round(html.length / 1024) + " KB, guide: " + GUIDE.length + " topics, " +
-  GUIDE.reduce((n, s) => n + s.items.length, 0) + " items)");
+  GUIDE.reduce((n, s) => n + s.items.length, 0) + " items, java: " + JAVA_GUIDE.length + " topics)");
 module.exports = { parseGuide };
