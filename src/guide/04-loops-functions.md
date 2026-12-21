@@ -443,11 +443,28 @@ list.sort(Comparator.reverseOrder());
 ```ts
 const values = [10, 9, 1, 100, 25];
 
+// sort hands the compare function two items, a and b, and looks only at the
+// SIGN of the number it returns:
+//   negative -> a goes before b
+//   positive -> b goes before a
+//   0        -> equal, so they keep their current order
+
+// Ascending with a - b. Two worked cases:
+//   a = 3, b = 7:  3 - 7 = -4  negative, so a (3) goes first -> 3, 7
+//   a = 7, b = 3:  7 - 3 =  4  positive, so b (3) goes first -> 3, 7
+// Either way the smaller number ends up first.
 values.sort((a, b) => a - b);    // ascending: the function goes right inside sort
 console.log(values);             // [1, 9, 10, 25, 100]
 
-values.sort((a, b) => b - a);    // descending: just swap a and b
+// Descending with b - a: swapping a and b flips the sign of every answer.
+//   a = 3, b = 7:  7 - 3 =  4  positive, so b (7) goes first -> 7, 3
+//   a = 7, b = 3:  3 - 7 = -4  negative, so a (7) goes first -> 7, 3
+// Now the bigger number ends up first.
+values.sort((a, b) => b - a);    // descending
 console.log(values);             // [100, 25, 10, 9, 1]
+
+// Equal values give 0, so they stay in the order they were already in:
+//   a = 5, b = 5:  5 - 5 = 0  keep order
 
 // The same compare function, written out longhand:
 const ascending = (a: number, b: number): number => {

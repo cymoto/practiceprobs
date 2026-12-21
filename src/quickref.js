@@ -418,9 +418,17 @@ const dfs = (node: TreeNode | null, depth = 0) => { };   // default value: dfs(r
 list.sort((x, y) -> y - x);
 Collections.sort(list);`, ts: `// sort() with no comparator turns every item into a string and sorts those
 [10, 9, 1].sort();               // [1, 10, 9] !! sorts as strings
-// (a, b) => a - b is a comparator, like (a, b) -> a - b in Java:
-// negative means a goes first, positive means b goes first
+// (a, b) => a - b is a comparator, like (a, b) -> a - b in Java.
+// sort hands it two items, a and b, and looks only at the SIGN of the number it returns:
+//   negative -> a goes before b
+//   positive -> b goes before a
+//   0        -> they count as equal, so they keep their current order
+// Ascending with a - b, for a = 3 and b = 7:
+//   3 - 7 = -4: negative, so a (3) goes first -> 3, 7
+//   and for a = 7, b = 3: 7 - 3 = 4: positive, so b (3) goes first -> 3, 7 again
 nums.sort((a, b) => a - b);      // ascending (sorts IN PLACE, like Arrays.sort)
+// Descending with b - a flips the sign. For a = 3 and b = 7:
+//   7 - 3 = 4: positive, so b (7) goes first -> 7, 3
 nums.sort((a, b) => b - a);      // descending
 words.sort();                    // strings: fine without one
 words.sort((a, b) => a.localeCompare(b));
