@@ -461,6 +461,76 @@ console.log(values);             // [1, 9, 10, 25, 100]
 
 > The compare function must return a **number**. You'll see `(a, b) => a > b` in JavaScript answers online. It returns a boolean, which looks like it works on small inputs and then sorts wrongly. TypeScript rejects it, so always return negative, zero or positive. One more edge case: `a - b` is `NaN` when both are `Infinity`, so if a sort can hold `Infinity`, compare with `<` and `>` as in the longhand version.
 
+## Three ways to write the compare function
+
+There are three ways to give `sort` its compare function. They all do the same job, so pick the one that reads best.
+
+**1. One line, inside `sort`.** With no curly braces after `=>`, the single expression is returned automatically. Use it when the comparison fits in one expression, like `a - b`.
+
+**2. Several lines, inside `sort`, with curly braces.** Put `{ }` after `=>` when you need more than one statement: extra variables, `if` checks, or comments between steps. With braces, nothing is returned automatically, so you must write `return` yourself. This is the same as a Java lambda with a block body, `(a, b) -> { ...; return ...; }`.
+
+**3. Defined outside, passed in by name.** Store the compare function in a `const` first, then pass its name to `sort`, like passing a `Comparator` variable in Java. Write `sort(byAge)`, not `sort(byAge())`: you hand over the function itself, and `sort` calls it. This is handy when you sort the same way in several places, or when the name makes the code easier to read.
+
+```java
+// 1. One line
+people.sort((a, b) -> a.age - b.age);
+
+// 2. Several lines, with braces and return
+people.sort((a, b) -> {
+    int ageDifference = a.age - b.age;
+    if (ageDifference != 0) return ageDifference;
+    return a.name.compareTo(b.name);
+});
+
+// 3. Defined outside, passed in
+Comparator<Person> byAge = (a, b) -> a.age - b.age;
+people.sort(byAge);
+```
+
+```ts
+interface Person {
+    name: string;
+    age: number;
+}
+
+const people: Person[] = [
+    { name: "Cy", age: 30 },
+    { name: "Al", age: 25 },
+    { name: "Bo", age: 30 },
+];
+
+// 1. One line inside sort: the value after => is returned automatically
+people.sort((a, b) => a.age - b.age);
+console.log(people.map(person => person.name));   // ["Al", "Cy", "Bo"]
+
+// 2. Several lines inside sort: curly braces, so you write return yourself
+people.sort((a, b) => {
+    const ageDifference = a.age - b.age;
+    if (ageDifference !== 0) {
+        return ageDifference;           // different ages: the younger person first
+    }
+    // Same age: fall back to the name, in alphabetical order
+    if (a.name < b.name) return -1;
+    if (a.name > b.name) return 1;
+    return 0;
+});
+console.log(people.map(person => person.name));   // ["Al", "Bo", "Cy"]
+
+// 3. Defined outside as a named arrow function, then passed in by name
+const byAgeOldestFirst = (a: Person, b: Person): number => {
+    return b.age - a.age;
+};
+people.sort(byAgeOldestFirst);         // no () after the name: sort calls it for you
+console.log(people.map(person => person.name));   // ["Bo", "Cy", "Al"]
+
+// A named compare function works for any array of that type, as many times as you like
+const team: Person[] = [{ name: "Di", age: 41 }, { name: "Ed", age: 19 }];
+team.sort(byAgeOldestFirst);
+console.log(team.map(person => person.name));     // ["Di", "Ed"]
+```
+
+> If you use curly braces and forget `return`, the function gives back `undefined` instead of a number. TypeScript reports an error, because a compare function has to return a number. Without TypeScript, the sort would quietly leave the array in a jumbled order.
+
 ## sort changes the array and returns it
 
 Like `Collections.sort`, `array.sort` sorts **in place**. It also returns the same array, which makes it easy to forget that the original changed. When you need to keep the original order, sort a copy: `[...array].sort(...)` or `array.toSorted(...)`.
