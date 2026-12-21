@@ -83,9 +83,9 @@ class Rect implements Shape {
 
 enum Color { Red, Green, Blue }
 
-function largest<T extends Shape>(shapes: T[]): T {
+const largest = <T extends Shape>(shapes: T[]): T => {
     return shapes.reduce((a, b) => (b.area() > a.area() ? b : a));
-}
+};
 
 const shapes: Shape[] = [new Circle(1), new Rect(2, 3)];
 console.log(largest(shapes));

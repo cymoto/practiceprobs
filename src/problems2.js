@@ -37,7 +37,7 @@ const PROBLEMS_B = [
   ],
   time: "O(n)", space: "O(1)",
   idea: "Walk the list once with two references: `prev` (the part already reversed) and `curr`. For each node, remember its `next`, point it back at `prev`, then step both forward. When `curr` runs out, `prev` is the new head.",
-  ans: `function reverseList(head: ListNode | null): ListNode | null {
+  ans: `const reverseList = (head: ListNode | null): ListNode | null => {
     let prev: ListNode | null = null;
     let curr = head;
 
@@ -48,7 +48,7 @@ const PROBLEMS_B = [
         curr = next;
     }
     return prev;
-}`
+};`
 },
 {
   lc: 21, slug: "merge-two-sorted-lists", title: "Merge Two Sorted Lists", diff: "Easy", pattern: "Linked List",
@@ -73,7 +73,7 @@ const PROBLEMS_B = [
   ],
   time: "O(n + m)", space: "O(1)",
   idea: "Start from a dummy node so you never have to special-case the head. Repeatedly attach the smaller of the two front nodes and advance that list. When one list runs out, attach the rest of the other.",
-  ans: `function mergeTwoLists(list1: ListNode | null, list2: ListNode | null): ListNode | null {
+  ans: `const mergeTwoLists = (list1: ListNode | null, list2: ListNode | null): ListNode | null => {
     const dummy = new ListNode();
     let tail = dummy;
 
@@ -89,7 +89,7 @@ const PROBLEMS_B = [
     }
     tail.next = list1 ?? list2;   // whatever is left is already sorted
     return dummy.next;
-}`
+};`
 },
 {
   lc: 141, slug: "linked-list-cycle", title: "Linked List Cycle", diff: "Easy", pattern: "Linked List",
@@ -116,7 +116,7 @@ const PROBLEMS_B = [
   ],
   time: "O(n)", space: "O(1)",
   idea: "Floyd's tortoise and hare: move `slow` one step and `fast` two steps at a time. Without a cycle, `fast` reaches the end. With one, `fast` laps `slow` and the two meet.",
-  ans: `function hasCycle(head: ListNode | null): boolean {
+  ans: `const hasCycle = (head: ListNode | null): boolean => {
     let slow = head, fast = head;
 
     while (fast && fast.next) {
@@ -125,7 +125,7 @@ const PROBLEMS_B = [
         if (slow === fast) return true;
     }
     return false;
-}`
+};`
 },
 {
   lc: 19, slug: "remove-nth-node-from-end-of-list", title: "Remove Nth Node From End of List", diff: "Medium", pattern: "Linked List",
@@ -151,7 +151,7 @@ const PROBLEMS_B = [
   ],
   time: "O(n)", space: "O(1)",
   idea: "Use two pointers with a gap of `n` nodes between them, both starting at a dummy node before the head. Move them together until the front one hits the last node; the back one now sits just before the node to remove, so skip over it.",
-  ans: `function removeNthFromEnd(head: ListNode | null, n: number): ListNode | null {
+  ans: `const removeNthFromEnd = (head: ListNode | null, n: number): ListNode | null => {
     const dummy = new ListNode(0, head);
     let front: ListNode = dummy, back: ListNode = dummy;
 
@@ -162,7 +162,7 @@ const PROBLEMS_B = [
     }
     back.next = back.next!.next;   // skip the nth node from the end
     return dummy.next;
-}`
+};`
 },
 {
   lc: 226, slug: "invert-binary-tree", title: "Invert Binary Tree", diff: "Easy", pattern: "Trees",
@@ -188,14 +188,14 @@ const PROBLEMS_B = [
   ],
   time: "O(n)", space: "O(h), h = tree height (recursion)",
   idea: "Recursion: an empty tree stays empty. Otherwise invert the left and right subtrees, then swap them. Every node is visited once.",
-  ans: `function invertTree(root: TreeNode | null): TreeNode | null {
+  ans: `const invertTree = (root: TreeNode | null): TreeNode | null => {
     if (!root) return null;
     const left = invertTree(root.left);
     const right = invertTree(root.right);
     root.left = right;
     root.right = left;
     return root;
-}`
+};`
 },
 {
   lc: 104, slug: "maximum-depth-of-binary-tree", title: "Maximum Depth of Binary Tree", diff: "Easy", pattern: "Trees",
@@ -219,10 +219,10 @@ const PROBLEMS_B = [
   ],
   time: "O(n)", space: "O(h)",
   idea: "The depth of a tree is 1 (for the root) plus the larger depth of its two subtrees. An empty tree has depth 0.",
-  ans: `function maxDepth(root: TreeNode | null): number {
+  ans: `const maxDepth = (root: TreeNode | null): number => {
     if (!root) return 0;
     return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
-}`
+};`
 },
 {
   lc: 102, slug: "binary-tree-level-order-traversal", title: "Binary Tree Level Order Traversal", diff: "Medium", pattern: "Trees",
@@ -246,7 +246,7 @@ const PROBLEMS_B = [
   ],
   time: "O(n)", space: "O(n)",
   idea: "Breadth-first search with a queue. At the start of each round, the queue holds exactly one level: take that many nodes off, record their values, and add their children for the next round.",
-  ans: `function levelOrder(root: TreeNode | null): number[][] {
+  ans: `const levelOrder = (root: TreeNode | null): number[][] => {
     const result: number[][] = [];
     let level: TreeNode[] = root ? [root] : [];
 
@@ -260,7 +260,7 @@ const PROBLEMS_B = [
         level = next;
     }
     return result;
-}`
+};`
 },
 {
   lc: 98, slug: "validate-binary-search-tree", title: "Validate Binary Search Tree", diff: "Medium", pattern: "Trees",
@@ -289,14 +289,14 @@ const PROBLEMS_B = [
   ],
   time: "O(n)", space: "O(h)",
   idea: "Checking only a node against its direct children misses deeper mistakes. Instead pass down the allowed range: going left, the node's value becomes the new upper limit; going right, it becomes the new lower limit. Every value must fall strictly inside its range.",
-  ans: `function isValidBST(root: TreeNode | null): boolean {
-    function check(node: TreeNode | null, low: number, high: number): boolean {
+  ans: `const isValidBST = (root: TreeNode | null): boolean => {
+    const check = (node: TreeNode | null, low: number, high: number): boolean => {
         if (!node) return true;
         if (node.val <= low || node.val >= high) return false;
         return check(node.left, low, node.val) && check(node.right, node.val, high);
-    }
+    };
     return check(root, -Infinity, Infinity);
-}`
+};`
 },
 {
   lc: 56, slug: "merge-intervals", title: "Merge Intervals", diff: "Medium", pattern: "Intervals",
@@ -323,7 +323,7 @@ const PROBLEMS_B = [
   ],
   time: "O(n log n)", space: "O(n)",
   idea: "Sort by start. Then each interval either overlaps the last one you kept (its start is at most that one's end), in which case you stretch the kept interval's end, or it starts a new interval.",
-  ans: `function merge(intervals: number[][]): number[][] {
+  ans: `const merge = (intervals: number[][]): number[][] => {
     intervals.sort((a, b) => a[0] - b[0]);
     const result: number[][] = [];
 
@@ -336,7 +336,7 @@ const PROBLEMS_B = [
         }
     }
     return result;
-}`
+};`
 },
 {
   lc: 200, slug: "number-of-islands", title: "Number of Islands", diff: "Medium", pattern: "Graphs",
@@ -361,17 +361,17 @@ const PROBLEMS_B = [
   ],
   time: "O(rows × cols)", space: "O(rows × cols) worst case for the recursion",
   idea: "Scan every cell. When you find land, count one island and flood it: a DFS that turns that cell and all connected land into water, so you never count it again.",
-  ans: `function numIslands(grid: string[][]): number {
+  ans: `const numIslands = (grid: string[][]): number => {
     const rows = grid.length, cols = grid[0].length;
 
-    function sink(r: number, c: number): void {
+    const sink = (r: number, c: number): void => {
         if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] !== "1") return;
         grid[r][c] = "0";              // mark as visited
         sink(r + 1, c);
         sink(r - 1, c);
         sink(r, c + 1);
         sink(r, c - 1);
-    }
+    };
 
     let islands = 0;
     for (let r = 0; r < rows; r++) {
@@ -383,7 +383,7 @@ const PROBLEMS_B = [
         }
     }
     return islands;
-}`
+};`
 },
 {
   lc: 207, slug: "course-schedule", title: "Course Schedule", diff: "Medium", pattern: "Graphs",
@@ -409,7 +409,7 @@ const PROBLEMS_B = [
   ],
   time: "O(V + E)", space: "O(V + E)",
   idea: "Kahn's topological sort. Count how many prerequisites each course still waits on. Start with every course that waits on nothing, and each time you take one, lower the count of the courses that depend on it. If you manage to take all of them, there's no cycle.",
-  ans: `function canFinish(numCourses: number, prerequisites: number[][]): boolean {
+  ans: `const canFinish = (numCourses: number, prerequisites: number[][]): boolean => {
     const unlocks: number[][] = Array.from({ length: numCourses }, () => []);
     const waitingOn = new Array<number>(numCourses).fill(0);
 
@@ -430,7 +430,7 @@ const PROBLEMS_B = [
         }
     }
     return taken === numCourses;
-}`
+};`
 },
 {
   lc: 39, slug: "combination-sum", title: "Combination Sum", diff: "Medium", pattern: "Backtracking",
@@ -457,11 +457,11 @@ const PROBLEMS_B = [
   ],
   time: "O(n^(t/m)) roughly, t = target, m = smallest candidate", space: "O(t/m) for the recursion",
   idea: "Backtracking. Build a combination one number at a time, only ever choosing candidates at or after the current index, so the same combination is never built in two orders. Record it when the remaining target hits 0, and stop a branch when it goes below 0.",
-  ans: `function combinationSum(candidates: number[], target: number): number[][] {
+  ans: `const combinationSum = (candidates: number[], target: number): number[][] => {
     const result: number[][] = [];
     const combo: number[] = [];
 
-    function explore(start: number, remaining: number): void {
+    const explore = (start: number, remaining: number): void => {
         if (remaining === 0) {
             result.push([...combo]);
             return;
@@ -472,11 +472,11 @@ const PROBLEMS_B = [
             explore(i, remaining - candidates[i]);  // i, not i + 1: reuse allowed
             combo.pop();
         }
-    }
+    };
 
     explore(0, target);
     return result;
-}`
+};`
 },
 {
   lc: 70, slug: "climbing-stairs", title: "Climbing Stairs", diff: "Easy", pattern: "Dynamic Programming",
@@ -502,7 +502,7 @@ const PROBLEMS_B = [
   ],
   time: "O(n)", space: "O(1)",
   idea: "Your last move onto step `n` came from step `n-1` or step `n-2`, so ways(n) = ways(n-1) + ways(n-2): the Fibonacci numbers. Build up from the bottom keeping only the last two values. Plain recursion without memoising is far too slow for n = 45.",
-  ans: `function climbStairs(n: number): number {
+  ans: `const climbStairs = (n: number): number => {
     let oneBack = 1, twoBack = 1;   // ways(1), ways(0)
 
     for (let i = 2; i <= n; i++) {
@@ -511,7 +511,7 @@ const PROBLEMS_B = [
         oneBack = ways;
     }
     return oneBack;
-}`
+};`
 },
 {
   lc: 198, slug: "house-robber", title: "House Robber", diff: "Medium", pattern: "Dynamic Programming",
@@ -536,7 +536,7 @@ const PROBLEMS_B = [
   ],
   time: "O(n)", space: "O(1)",
   idea: "At each house you either skip it (keep the best so far) or rob it (its money plus the best from two houses back). best(i) = max(best(i-1), best(i-2) + nums[i]). Only the last two values are needed.",
-  ans: `function rob(nums: number[]): number {
+  ans: `const rob = (nums: number[]): number => {
     let prev = 0;   // best up to house i-1
     let prev2 = 0;  // best up to house i-2
 
@@ -546,7 +546,7 @@ const PROBLEMS_B = [
         prev = best;
     }
     return prev;
-}`
+};`
 },
 {
   lc: 322, slug: "coin-change", title: "Coin Change", diff: "Medium", pattern: "Dynamic Programming",
@@ -573,7 +573,7 @@ const PROBLEMS_B = [
   ],
   time: "O(amount × coins)", space: "O(amount)",
   idea: "Greedy (always take the biggest coin) fails, for example 6 with [1,3,4]. Instead build a table where `dp[a]` is the fewest coins for amount `a`: for each coin `c`, `dp[a] = min(dp[a], dp[a - c] + 1)`. Start with `dp[0] = 0` and everything else unreachable.",
-  ans: `function coinChange(coins: number[], amount: number): number {
+  ans: `const coinChange = (coins: number[], amount: number): number => {
     const dp = new Array<number>(amount + 1).fill(Infinity);
     dp[0] = 0;
 
@@ -583,7 +583,7 @@ const PROBLEMS_B = [
         }
     }
     return dp[amount] === Infinity ? -1 : dp[amount];
-}`
+};`
 }
 ];
 

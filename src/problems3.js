@@ -40,7 +40,7 @@ const PROBLEMS_C = [
   idea: "Write one helper that handles a single value and calls itself on array items. Skip falsy values first, then branch on the type: strings and numbers go straight in, arrays recurse, and objects add the keys whose values are truthy. Collect into an array and `join(\" \")` at the end.",
   ans: `type ClassValue = string | number | boolean | null | undefined | ClassValue[] | { [key: string]: unknown };
 
-function classNames(...args: ClassValue[]): string {
+const classNames = (...args: ClassValue[]): string => {
     const names: string[] = [];
 
     const add = (value: ClassValue): void => {
@@ -59,7 +59,7 @@ function classNames(...args: ClassValue[]): string {
 
     args.forEach(add);
     return names.join(" ");
-}`
+};`
 },
 {
   slug: "flatten", title: "Flatten to a depth", diff: "Easy", pattern: "Recursion", group: BEYOND, src: GFE,
@@ -90,7 +90,7 @@ function classNames(...args: ClassValue[]): string {
   idea: "Loop over the items. A number, or an array when `depth` is 0, goes into the result as it is. An array with depth left is flattened recursively with `depth - 1`, and its items are pushed with spread.",
   ans: `type Nested = number | Nested[];
 
-function flatten(arr: Nested[], depth: number): Nested[] {
+const flatten = (arr: Nested[], depth: number): Nested[] => {
     const out: Nested[] = [];
     for (const item of arr) {
         if (Array.isArray(item) && depth > 0) {
@@ -100,7 +100,7 @@ function flatten(arr: Nested[], depth: number): Nested[] {
         }
     }
     return out;
-}`
+};`
 },
 {
   slug: "deep-equal", title: "Deep equal", diff: "Medium", pattern: "Recursion", group: BEYOND, src: GFE,
@@ -131,7 +131,7 @@ function flatten(arr: Nested[], depth: number): Nested[] {
   ],
   time: "O(n) over every value inside", space: "O(depth) for the recursion",
   idea: "Start with `a === b`, which settles primitives and `null`. If either side isn't an object, they differ. Then make sure both are arrays or both are not. Arrays compare length and every item. Objects compare their key counts, then check each key of `a` exists in `b` with a deep-equal value.",
-  ans: `function deepEqual(a: unknown, b: unknown): boolean {
+  ans: `const deepEqual = (a: unknown, b: unknown): boolean => {
     if (a === b) return true;                 // same primitive, or both null
     if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
     if (Array.isArray(a) !== Array.isArray(b)) return false;
@@ -145,7 +145,7 @@ function flatten(arr: Nested[], depth: number): Nested[] {
     const keys = Object.keys(objA);
     if (keys.length !== Object.keys(objB).length) return false;
     return keys.every(key => key in objB && deepEqual(objA[key], objB[key]));
-}`
+};`
 },
 {
   slug: "deep-merge", title: "Deep merge", diff: "Medium", pattern: "Recursion", group: BEYOND, src: GFE,
@@ -180,18 +180,18 @@ type JsonObject = { [key: string]: Json };`,
   ans: `type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type JsonObject = { [key: string]: Json };
 
-function isObject(value: Json | undefined): value is JsonObject {
+const isObject = (value: Json | undefined): value is JsonObject => {
     return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+};
 
-function deepMerge(a: JsonObject, b: JsonObject): JsonObject {
+const deepMerge = (a: JsonObject, b: JsonObject): JsonObject => {
     const out: JsonObject = { ...a };          // a shallow copy; a itself is untouched
     for (const [key, value] of Object.entries(b)) {
         const current = out[key];
         out[key] = isObject(current) && isObject(value) ? deepMerge(current, value) : value;
     }
     return out;
-}`
+};`
 },
 {
   slug: "rate-limiter", title: "Rate limiter", diff: "Medium", pattern: "Design", group: BEYOND, src: PRACTICAL,
@@ -413,7 +413,7 @@ class Autocomplete {
   ],
   time: "O(total characters)", space: "O(number of services)",
   idea: "One regular expression with anchors (`^...$`) checks the whole line and captures the level and the service. Skip the line if it doesn't match or the level isn't `ERROR`; otherwise add one to that service's count with `?? 0`.",
-  ans: `function parseErrors(lines: string[]): Record<string, number> {
+  ans: `const parseErrors = (lines: string[]): Record<string, number> => {
     // timestamp, level, service, message
     const pattern = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z (INFO|WARN|ERROR) ([A-Za-z0-9-]+): (.*)$/;
     const counts: Record<string, number> = {};
@@ -425,7 +425,7 @@ class Autocomplete {
         counts[service] = (counts[service] ?? 0) + 1;
     }
     return counts;
-}`
+};`
 },
 {
   slug: "circuit-breaker", title: "Circuit breaker", diff: "Medium", pattern: "Design", group: BEYOND, src: PRACTICAL,
@@ -534,7 +534,7 @@ class CircuitBreaker {
   ],
   time: "O(total content length)", space: "O(total content length)",
   idea: "Group paths in a `Map` keyed by content, then keep the groups with more than one path. On a real disk you can't hold every file in memory, so the follow-up is to group by file size first, then by a hash of the first few KB, and only compare full hashes inside groups that still match.",
-  ans: `function findDuplicates(files: [string, string][]): string[][] {
+  ans: `const findDuplicates = (files: [string, string][]): string[][] => {
     const byContent = new Map<string, string[]>();   // content -> paths
     for (const [path, content] of files) {
         const paths = byContent.get(content) ?? [];
@@ -542,7 +542,7 @@ class CircuitBreaker {
         byContent.set(content, paths);
     }
     return [...byContent.values()].filter(paths => paths.length > 1);
-}`
+};`
 }
 ];
 

@@ -62,11 +62,11 @@ for (const word of words) {
 console.log(counts);   // Map(4) {"to" => 2, "be" => 2, "or" => 1, "not" => 1}
 
 // Decrementing and removing when the count reaches zero (sliding window problems)
-function removeOne(counter: Map<string, number>, key: string): void {
+const removeOne = (counter: Map<string, number>, key: string): void => {
     const left = (counter.get(key) ?? 0) - 1;
     if (left === 0) counter.delete(key);
     else counter.set(key, left);
-}
+};
 removeOne(counts, "or");
 console.log(counts.has("or"), counts.size);   // false 3
 ```
@@ -218,14 +218,14 @@ if (!seen.add(x)) return true;   // Java
 ```
 
 ```ts
-function containsDuplicate(nums: number[]): boolean {
+const containsDuplicate = (nums: number[]): boolean => {
     const seen = new Set<number>();
     for (const value of nums) {
         if (seen.has(value)) return true;
         seen.add(value);
     }
     return false;
-}
+};
 console.log(containsDuplicate([1, 2, 3, 1]));   // true
 console.log(containsDuplicate([1, 2, 3]));      // false
 
@@ -301,7 +301,7 @@ console.log(another);
 ```ts
 const matchingOpen: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
 
-function isValid(text: string): boolean {
+const isValid = (text: string): boolean => {
     const stack: string[] = [];
     for (const character of text) {
         if (character in matchingOpen) {               // is it a closing bracket?
@@ -311,7 +311,7 @@ function isValid(text: string): boolean {
         }
     }
     return stack.length === 0;
-}
+};
 console.log(isValid("([]{})"), isValid("(]"));   // true false
 ```
 
@@ -344,7 +344,7 @@ JavaScript has two "empty" values. `undefined` means "never set": a missing arra
 const list = [1, 2];
 const map = new Map<string, number>();
 const object: { name?: string } = {};
-function returnsNothing(): void {}
+const returnsNothing = (): void => {};
 
 console.log(list[5]);            // undefined
 console.log(map.get("nope"));    // undefined
@@ -361,7 +361,7 @@ This page type-checks in strict mode, which makes you deal with them: a value of
 
 ```ts
 // ListNode is already defined on this page and on LeetCode.
-function lengthOf(head: ListNode | null): number {
+const lengthOf = (head: ListNode | null): number => {
     let count = 0;
     let current = head;
     while (current !== null) {     // inside the loop, current is a ListNode
@@ -369,7 +369,7 @@ function lengthOf(head: ListNode | null): number {
         current = current.next;
     }
     return count;
-}
+};
 console.log(lengthOf(new ListNode(1, new ListNode(2))));   // 2
 console.log(lengthOf(null));                               // 0
 ```

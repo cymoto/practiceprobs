@@ -138,7 +138,7 @@ wraps[0] = 2 ** 31;                        // doesn't fit in 32 bits
 console.log(wraps[0]);                     // -2147483648: wrapped, like Java's int
 
 // A sieve of Eratosthenes with a Uint8Array as a boolean[]
-function countPrimes(limit: number): number {
+const countPrimes = (limit: number): number => {
     const isComposite = new Uint8Array(limit);   // 0 = maybe prime, 1 = not prime
     let primes = 0;
     for (let number = 2; number < limit; number++) {
@@ -147,7 +147,7 @@ function countPrimes(limit: number): number {
         for (let multiple = number * number; multiple < limit; multiple += number) isComposite[multiple] = 1;
     }
     return primes;
-}
+};
 console.log(countPrimes(100));             // 25
 ```
 
@@ -361,11 +361,11 @@ static int sum(int... values) { ... }
 ```
 
 ```ts
-function sum(...values: number[]): number {
+const sum = (...values: number[]): number => {
     let total = 0;
     for (const value of values) total += value;
     return total;
-}
+};
 console.log(sum(1, 2, 3));       // 6
 console.log(sum());              // 0
 console.log(sum(...[4, 5]));     // 9: spread an array into the rest parameter
@@ -411,14 +411,14 @@ console.log(a, b);                     // 2 1
 Java needs a small class or an `int[]` to return two values. TypeScript returns a tuple and destructures it at the call site.
 
 ```ts
-function minAndMax(values: number[]): [number, number] {
+const minAndMax = (values: number[]): [number, number] => {
     let smallest = Infinity, largest = -Infinity;
     for (const value of values) {
         smallest = Math.min(smallest, value);
         largest = Math.max(largest, value);
     }
     return [smallest, largest];
-}
+};
 
 const [low, high] = minAndMax([4, 9, 1]);
 console.log(low, high);   // 1 9
@@ -440,15 +440,15 @@ console.log(pointName);                  // P
 // The first { } is destructuring: take rows and columns out of the object passed in,
 // using 3 when one is missing. After the colon, the second { } is that object's type,
 // where both properties are optional (the ?).
-function makeGrid({ rows = 3, columns = 3 }: { rows?: number; columns?: number }): number[][] {
+const makeGrid = ({ rows = 3, columns = 3 }: { rows?: number; columns?: number }): number[][] => {
     return Array.from({ length: rows }, () => new Array<number>(columns).fill(0));
-}
+};
 console.log(makeGrid({ rows: 2 }));      // [[0, 0, 0], [0, 0, 0]]: columns defaulted to 3
 
 // Destructuring in a parameter list and in a loop
-function distance({ x, y }: { x: number; y: number }): number {
+const distance = ({ x, y }: { x: number; y: number }): number => {
     return Math.hypot(x, y);
-}
+};
 console.log(distance(point));            // 5
 
 for (const [word, count] of new Map([["hi", 2], ["yo", 1]])) {

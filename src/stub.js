@@ -37,6 +37,6 @@ function makeStub(p) {
   const comment = "/*\n" + c.map(l => (" * " + l).trimEnd()).join("\n") + "\n */";
   // Most problems are one function. Some give their own starter code (a class, or type
   // aliases above the function).
-  const body = p.stub || (p.pre ? p.pre + "\n\n" : "") + `function ${p.fn}(${p.params}): ${p.ret} {\n    // Write your code here\n\n    return ${p.def};\n}\n`;
+  const body = p.stub || (p.pre ? p.pre + "\n\n" : "") + `const ${p.fn} = (${p.params}): ${p.ret} => {\n    // Write your code here\n\n    return ${p.def};\n};\n`;
   return comment + "\n\n" + body;
 }

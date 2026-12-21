@@ -49,9 +49,9 @@ console.log(Math.round(-2.5));     // -2 (rounds half up, toward +infinity)
 console.log(7 % 3);     // 1
 console.log(-7 % 3);    // -1, same as Java
 
-function positiveMod(value: number, modulus: number): number {
+const positiveMod = (value: number, modulus: number): number => {
     return ((value % modulus) + modulus) % modulus;
-}
+};
 console.log(positiveMod(-7, 3));   // 2
 
 // Moving left around a circular array of length 5:
@@ -88,7 +88,7 @@ Some problems, like Reverse Integer and String to Integer (atoi), say "return 0 
 const INT_MAX = 2 ** 31 - 1;   //  2147483647, Java's Integer.MAX_VALUE
 const INT_MIN = -(2 ** 31);    // -2147483648, Java's Integer.MIN_VALUE
 
-function reverseInteger(value: number): number {
+const reverseInteger = (value: number): number => {
     const sign = value < 0 ? -1 : 1;
     let remaining = Math.abs(value);
     let reversed = 0;
@@ -99,7 +99,7 @@ function reverseInteger(value: number): number {
     reversed *= sign;
     if (reversed > INT_MAX || reversed < INT_MIN) return 0;   // the explicit range check
     return reversed;
-}
+};
 
 console.log(reverseInteger(123));          // 321
 console.log(reverseInteger(-120));         // -21
@@ -117,20 +117,20 @@ Many counting problems say "return the answer modulo 10^9 + 7". Adding two numbe
 const MOD = 1_000_000_007;
 
 // Way 1: bigint only around the multiplication
-function mulModBig(a: number, b: number): number {
+const mulModBig = (a: number, b: number): number => {
     return Number((BigInt(a) * BigInt(b)) % BigInt(MOD));
-}
+};
 
 // Way 2: split b into its top bits and its low 16 bits.
 // a * high16 stays below about 2^46, so every step is exact.
-function mulMod(a: number, b: number): number {
+const mulMod = (a: number, b: number): number => {
     const high16 = Math.floor(b / 65536);
     const low16 = b % 65536;
     return ((a * high16 % MOD) * 65536 + a * low16) % MOD;
-}
+};
 
 // Fast exponentiation: base^exponent % MOD in O(log exponent) multiplications
-function powMod(base: number, exponent: number): number {
+const powMod = (base: number, exponent: number): number => {
     let result = 1;
     base %= MOD;
     while (exponent > 0) {
@@ -139,7 +139,7 @@ function powMod(base: number, exponent: number): number {
         exponent = Math.floor(exponent / 2);
     }
     return result;
-}
+};
 
 console.log(mulModBig(999_999_999, 999_999_999));   // 64
 console.log(mulMod(999_999_999, 999_999_999));      // 64: same answer, no bigint
@@ -262,14 +262,14 @@ console.log(value | (1 << 1));            // 15: set bit 1
 console.log(value & ~(1 << 0));           // 12: clear bit 0
 console.log(value & (value - 1));         // 12: removes the lowest set bit
 
-function countSetBits(number: number): number {
+const countSetBits = (number: number): number => {
     let count = 0;
     while (number !== 0) {
         number &= number - 1;   // drop the lowest set bit
         count++;
     }
     return count;
-}
+};
 console.log(countSetBits(13));            // 3
 
 // XOR cancels pairs: the single number left over
@@ -289,25 +289,25 @@ console.log(1 << 31);             // -2147483648 (signed)
 console.log((1 << 31) >>> 0);     // 2147483648 (the same bits, read as unsigned)
 console.log(-1 >>> 0);            // 4294967295: all 32 bits set
 
-function reverseBits(input: number): number {
+const reverseBits = (input: number): number => {
     let result = 0;
     for (let bit = 0; bit < 32; bit++) {
         result = (result << 1) | (input & 1);   // take the lowest bit of input
         input >>>= 1;                            // >>> so the sign bit doesn't spread
     }
     return result >>> 0;                         // read the answer as unsigned
-}
+};
 console.log(reverseBits(43261596));    // 964176192
 console.log(reverseBits(4294967293));  // 3221225471
 
-function hammingWeight(input: number): number {
+const hammingWeight = (input: number): number => {
     let count = 0;
     while (input !== 0) {
         count += input & 1;
         input >>>= 1;   // with >> this would loop forever on numbers with the top bit set
     }
     return count;
-}
+};
 console.log(hammingWeight(4294967293));   // 31
 ```
 
@@ -386,13 +386,13 @@ console.log(letterIndex);                 // 3
 console.log(String.fromCharCode(A_CODE + 2));   // "c": number back to a character
 
 // Counting letters with an array of 26 zeros
-function letterCounts(text: string): number[] {
+const letterCounts = (text: string): number[] => {
     const counts = new Array<number>(26).fill(0);
     for (let i = 0; i < text.length; i++) {
         counts[text.charCodeAt(i) - A_CODE]++;
     }
     return counts;
-}
+};
 const counts = letterCounts("banana");
 console.log(counts[0], counts[1], counts[13]);   // 3 1 2  (a, b, n)
 

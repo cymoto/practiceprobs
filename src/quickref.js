@@ -406,9 +406,9 @@ const { val, next } = node;              // val = node.val, next = node.next
 for (const [start, end] of intervals) { }   // each interval is [start, end]
 const [r, c] = queue[head];              // a queue of [row, col] pairs` },
     { h: "Rest parameters and defaults", java: `int sum(int... nums)`, ts: `// ...nums collects all the arguments into an array, like int... nums
-function sum(...nums: number[]): number { return nums.reduce((s, x) => s + x, 0); }
+const sum = (...nums: number[]): number => { return nums.reduce((s, x) => s + x, 0); };
 // sum(1, 2, 3) is 6
-function dfs(node: TreeNode | null, depth = 0) { }   // default value: dfs(root) means depth 0` }
+const dfs = (node: TreeNode | null, depth = 0) => { };   // default value: dfs(root) means depth 0` }
   ]
 },
 {
@@ -495,27 +495,27 @@ const square = (x: number): number => { return x * x; };
 add(1, 2);      // 3
 add2(1, 2);     // 3
 square(3);      // 9` },
-    { h: "Helper inside a function (DFS)", ts: `function numIslands(grid: string[][]): number {
+    { h: "Helper inside a function (DFS)", ts: `const numIslands = (grid: string[][]): number => {
     const rows = grid.length;            // the helper can see these
     // A function inside a function. It can read rows and grid directly,
     // so you don't pass them in or make them fields (Java would need a field or a lambda).
-    function dfs(r: number, c: number): void {
+    const dfs = (r: number, c: number): void => {
         if (r < 0 || r >= rows) return;
         dfs(r + 1, c);
-    }
+    };
     let count = 0;
     // ...
     return count;
-}` },
+};` },
     { h: "Memoised recursion", ts: `const memo = new Map<number, number>();   // answers we've already worked out
-function ways(n: number): number {
+const ways = (n: number): number => {
     if (n <= 1) return 1;
     // get() is number | undefined. After has(n) we know it's there, so ! says "not undefined"
     if (memo.has(n)) return memo.get(n)!;
     const res = ways(n - 1) + ways(n - 2);
     memo.set(n, res);                      // save it so we never work it out twice
     return res;
-}` }
+};` }
   ]
 },
 {
@@ -527,11 +527,11 @@ function ways(n: number): number {
     System.out.println(e.getMessage());
 } finally {
     cleanup();
-}`, ts: `function parse(s: string): number {
+}`, ts: `const parse = (s: string): number => {
     const n = Number(s);    // Number() and parseInt() return NaN instead of throwing
     if (Number.isNaN(n)) throw new Error(\`not a number: \${s}\`);
     return n;
-}
+};
 
 try {
     console.log(parse("42"));
@@ -545,11 +545,11 @@ try {
 }` },
     { h: "One catch block: check the type inside", java: `try { ... }
 catch (IllegalArgumentException | IllegalStateException e) { ... }
-catch (IOException e) { ... }`, ts: `function risky(kind: number): void {
+catch (IOException e) { ... }`, ts: `const risky = (kind: number): void => {
     if (kind === 1) throw new RangeError("out of range");
     if (kind === 2) throw new TypeError("wrong type");
     if (kind === 3) throw "a plain string";   // legal, but always throw an Error
-}
+};
 
 for (const kind of [1, 2, 3]) {
     try {
@@ -578,10 +578,10 @@ catch (Exception e) { throw e; }`, ts: `class NotFoundError extends Error {
     }
 }
 
-function find(id: number): string {
+const find = (id: number): string => {
     if (id !== 1) throw new NotFoundError(id);
     return "item 1";
-}
+};
 
 try {
     find(7);
@@ -594,13 +594,13 @@ try {
 // Any function can throw, so for expected failures return a result instead:
 type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
-function safeParse(text: string): Result<unknown> {
+const safeParse = (text: string): Result<unknown> => {
     try {
         return { ok: true, value: JSON.parse(text) };   // JSON.parse does throw
     } catch (e) {
         return { ok: false, error: e instanceof Error ? e.message : String(e) };
     }
-}
+};
 
 const r = safeParse("{bad json}");
 if (r.ok) console.log(r.value);
@@ -611,13 +611,13 @@ try { return 1; } finally { ... }`, ts: `// Leave out (e) when you don't use the
 try { JSON.parse("{"); } catch { console.log("ignored a parse error"); }
 
 // Wrap and rethrow, keeping the original error as the cause
-function load(): void {
+const load = (): void => {
     try {
         JSON.parse("{");
     } catch (e) {
         throw new Error("load failed", { cause: e });
     }
-}
+};
 try {
     load();
 } catch (e) {
@@ -625,9 +625,9 @@ try {
 }
 
 // finally runs even after a return. As in Java, never return from finally.
-function f(): string {
+const f = (): string => {
     try { return "from try"; } finally { console.log("finally runs first"); }
-}
+};
 console.log(f());` },
     { h: "try/catch vs .catch with Promises", java: `try { f.get(); } catch (ExecutionException e) { ... }
 f.exceptionally(e -> "fallback");`, ts: `const fail = async (): Promise<string> => { throw new Error("network down"); };
@@ -665,35 +665,35 @@ p.then(s => s + "!").then(s => console.log(s));   // like thenApply / thenAccept
 
 // An async function always returns a Promise. await unwraps it like join(),
 // but it only pauses this function, never the thread.
-async function greet(name: string): Promise<string> {
+const greet = async (name: string): Promise<string> => {
     return "hi " + name;               // wrapped in a Promise for you
-}
+};
 const msg = await greet("ana");        // top-level await works in the Playground
 console.log(msg);                      // "hi ana"` },
     { h: "Making a Promise: sleep and setTimeout", java: `Thread.sleep(200);
 CompletableFuture<User> f = new CompletableFuture<>();
 f.complete(user);  f.completeExceptionally(ex);`, ts: `// new Promise gives you resolve (complete) and reject (completeExceptionally)
-function sleep(ms: number): Promise<void> {
+const sleep = (ms: number): Promise<void> => {
     return new Promise(resolve => setTimeout(resolve, ms));
-}
+};
 
-function fetchUser(id: number): Promise<{ id: number; name: string }> {
+const fetchUser = (id: number): Promise<{ id: number; name: string }> => {
     return new Promise((resolve, reject) => {
         setTimeout(() => {
             if (id < 0) reject(new Error("bad id"));
             else resolve({ id, name: "user" + id });
         }, 100);
     });
-}
+};
 
 await sleep(200);                  // waits without blocking anything else
 console.log(await fetchUser(7));   // { id: 7, name: "user7" }` },
     { h: "Errors: try/catch around await", java: `try { f.get(); }
 catch (ExecutionException e) { ... }
-f.exceptionally(e -> fallback);`, ts: `async function loadConfig(ok: boolean): Promise<string> {
+f.exceptionally(e -> fallback);`, ts: `const loadConfig = async (ok: boolean): Promise<string> => {
     if (!ok) throw new Error("config missing");   // a throw becomes a rejected Promise
     return "config";
-}
+};
 
 try {
     const cfg = await loadConfig(false);   // the rejection is thrown here
@@ -711,10 +711,10 @@ loadConfig(false).catch(e => console.log("caught:", e.message));` },
 int a = f1().join(); int b = f2().join();
 // parallel
 CompletableFuture.allOf(f1, f2).join();`, ts: `const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
-async function slowDouble(n: number): Promise<number> {
+const slowDouble = async (n: number): Promise<number> => {
     await sleep(100);
     return n * 2;
-}
+};
 
 // Sequential: each await waits for the one before. About 300 ms.
 let start = Date.now();
@@ -755,18 +755,18 @@ for (const r of results) {
 }
 
 // race: the first to finish, success or failure. Handy for timeouts.
-function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+const withTimeout = <T>(work: Promise<T>, ms: number): Promise<T> => {
     const timeout = new Promise<never>((_, reject) =>
         setTimeout(() => reject(new Error(\`timed out after \${ms} ms\`)), ms));
     return Promise.race([work, timeout]);
-}
+};
 console.log(await withTimeout(after(10, "fast enough"), 100));
 
 // any: the first success. Rejects only if every one fails.
 console.log(await Promise.any([failAfter(5), after(20, "first success")]));` },
     { h: "Typing async code", ts: `// An async function's return type is always Promise<...>
-async function count(): Promise<number> { return 3; }
-async function log(msg: string): Promise<void> { console.log(msg); }
+const count = async (): Promise<number> => { return 3; };
+const log = async (msg: string): Promise<void> => { console.log(msg); };
 const load = async (id: number): Promise<string> => \`item \${id}\`;
 
 // Awaited<T> unwraps a Promise type
@@ -855,7 +855,7 @@ type Pair = [number, number];             // a name for "array of exactly two nu
 // No class needed: any object with the right fields IS an Edge ("structural" typing)
 const e: Edge = { to: 3, weight: 7 };   // no class needed: shapes are structural` },
     { h: "Generics", java: `<T> T first(List<T> list)`, ts: `// <T> works like Java. T | undefined: arr[0] is undefined when the array is empty
-function first<T>(arr: T[]): T | undefined { return arr[0]; }
+const first = <T>(arr: T[]): T | undefined => { return arr[0]; };
 const m = new Map<string, number[]>();
 class Box<T> { constructor(public value: T) {} }   // new Box(5) is a Box<number>` },
     { h: "ListNode and TreeNode (as on LeetCode)", ts: `class ListNode {
@@ -885,7 +885,7 @@ x ?? 0;                    // 0 only when x is null or undefined, else x
 x || 0;                    // 0 when x is ANY falsy value (0, "", NaN too)
 m.get(k)!;                 // ! tells TS "not null here"; no runtime check
 let maybe: number | null = null;   // | null: this variable may also hold null
-function f(opt?: number) { }   // opt is number | undefined: f() and f(5) both work` },
+const f = (opt?: number) => { };   // opt is number | undefined: f() and f(5) both work` },
     { h: "Truthy and falsy", ts: `// Unlike Java, if ( ) accepts any value, not just a boolean.
 // Falsy: false, 0, -0, "", null, undefined, NaN. Everything else is truthy.
 if (count) { }        // false when count is 0! Use count > 0 if 0 matters
@@ -905,21 +905,21 @@ Array.isArray(x)          // the only reliable array check
 x instanceof Map          // works for classes
 // After a check, TS narrows the type inside the if:
 // string | string[] means x is either a string or an array of strings
-function len(x: string | string[]): number {
+const len = (x: string | string[]): number => {
     if (typeof x === "string") return x.length;   // x: string here
     return x.length;                              // x: string[] here
-}` },
+};` },
     { h: "unknown, as and type guards", ts: `// unknown: could be anything, and TS won't let you use it until you check
-function f(v: unknown) {
+const f = (v: unknown) => {
     if (typeof v === "object" && v !== null && !Array.isArray(v)) {
         const obj = v as Record<string, unknown>;   // as: a cast, no runtime check
     }
-}
+};
 // A type guard: a function whose true result narrows the type for the caller.
 // The return type v is Record<...> means "a boolean, and true means v is that type"
-function isObject(v: unknown): v is Record<string, unknown> {
+const isObject = (v: unknown): v is Record<string, unknown> => {
     return typeof v === "object" && v !== null && !Array.isArray(v);
-}` },
+};` },
     { h: "Recursive and literal types", java: `enum State { CLOSED, OPEN }`, ts: `// A type can refer to itself: a Json value is null, a boolean, a number, a string,
 // an array of Json values, or an object whose values are Json
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -996,17 +996,17 @@ node.next = node.next!.next;          // skip a node` }
     if (n == null) return 0;
     return 1 + Math.max(depth(n.left), depth(n.right));
 }`, ts: `// TreeNode | null: the parameter is a node or null (an empty subtree)
-function depth(n: TreeNode | null): number {
+const depth = (n: TreeNode | null): number => {
     if (!n) return 0;             // !n is true when n is null
     return 1 + Math.max(depth(n.left), depth(n.right));
-}
+};
 // swap children: both values on the right are read first, then assigned on the left
 [root.left, root.right] = [root.right, root.left];
 // pass limits down (validate BST)
-function ok(n: TreeNode | null, lo: number, hi: number): boolean {
+const ok = (n: TreeNode | null, lo: number, hi: number): boolean => {
     if (!n) return true;
     return lo < n.val && n.val < hi && ok(n.left, lo, n.val) && ok(n.right, n.val, hi);
-}
+};
 ok(root, -Infinity, Infinity);    // no limits at the root` },
     { h: "BFS level by level", ts: `const levels: number[][] = [];
 let level: TreeNode[] = root ? [root] : [];   // start with the root, or nothing for an empty tree
@@ -1059,7 +1059,7 @@ while (lo <= hi) {
 return -1;` },
     { h: "Backtracking", ts: `const result: number[][] = [];   // every answer found, each one an array
 const path: number[] = [];       // the choices made so far
-function explore(start: number, remaining: number): void {
+const explore = (start: number, remaining: number): void => {
     // [...path] makes a copy. Pushing path itself would store the same array,
     // which keeps changing as we go, like adding a list to a list in Java
     if (remaining === 0) { result.push([...path]); return; }   // copy! not path itself
@@ -1068,7 +1068,7 @@ function explore(start: number, remaining: number): void {
         explore(i, remaining - nums[i]);
         path.pop();                                            // undo the choice
     }
-}` },
+};` },
     { h: "DP table", java: `int[] dp = new int[n + 1];
 Arrays.fill(dp, Integer.MAX_VALUE);`, ts: `const dp = new Array<number>(amount + 1).fill(Infinity);   // Infinity = "not reachable yet"
 dp[0] = 0;

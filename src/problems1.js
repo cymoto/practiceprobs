@@ -27,7 +27,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(n)",
   idea: "Walk the array once and keep a map from each value you've seen to its index. For each number, the partner you need is `target - num`. If that partner is already in the map, you've found the pair; otherwise store the current number and keep going.",
-  ans: `function twoSum(nums: number[], target: number): number[] {
+  ans: `const twoSum = (nums: number[], target: number): number[] => {
     const seen = new Map<number, number>(); // value -> index
 
     for (let i = 0; i < nums.length; i++) {
@@ -36,7 +36,7 @@ const PROBLEMS_A = [
         seen.set(nums[i], i);
     }
     return []; // never reached: the problem promises one answer
-}`
+};`
 },
 {
   lc: 217, slug: "contains-duplicate", title: "Contains Duplicate", diff: "Easy", pattern: "Arrays & Hashing",
@@ -62,14 +62,14 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(n)",
   idea: "Put each number into a `Set` as you go. If a number is already in the set before you add it, you've found a duplicate. Sorting and checking neighbours also works in O(n log n) with less memory.",
-  ans: `function containsDuplicate(nums: number[]): boolean {
+  ans: `const containsDuplicate = (nums: number[]): boolean => {
     const seen = new Set<number>();
     for (const n of nums) {
         if (seen.has(n)) return true;
         seen.add(n);
     }
     return false;
-}`
+};`
 },
 {
   lc: 242, slug: "valid-anagram", title: "Valid Anagram", diff: "Easy", pattern: "Arrays & Hashing",
@@ -95,7 +95,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(1), at most 26 letters",
   idea: "Anagrams have identical letter counts. Count the letters of `s`, then use them up with `t`. If the lengths match and no count ever drops below zero, every count ends at zero.",
-  ans: `function isAnagram(s: string, t: string): boolean {
+  ans: `const isAnagram = (s: string, t: string): boolean => {
     if (s.length !== t.length) return false;
 
     const counts = new Map<string, number>();
@@ -107,7 +107,7 @@ const PROBLEMS_A = [
         counts.set(ch, c - 1);
     }
     return true;
-}`
+};`
 },
 {
   lc: 49, slug: "group-anagrams", title: "Group Anagrams", diff: "Medium", pattern: "Arrays & Hashing",
@@ -136,7 +136,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n · k log k), k = longest word", space: "O(n · k)",
   idea: "Give every word a key that all its anagrams share: its letters sorted (\"tea\" becomes \"aet\"). Use a `Map` from key to a list of words, push each word into its key's list, and return the map's values.",
-  ans: `function groupAnagrams(strs: string[]): string[][] {
+  ans: `const groupAnagrams = (strs: string[]): string[][] => {
     const groups = new Map<string, string[]>();
 
     for (const word of strs) {
@@ -145,7 +145,7 @@ const PROBLEMS_A = [
         groups.get(key)!.push(word);
     }
     return [...groups.values()];
-}`
+};`
 },
 {
   lc: 347, slug: "top-k-frequent-elements", title: "Top K Frequent Elements", diff: "Medium", pattern: "Arrays & Hashing",
@@ -171,7 +171,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(n)",
   idea: "Count every value with a map. Then use bucket sort: make an array where index `f` holds the values that appear exactly `f` times. Walk the buckets from the highest frequency down and collect values until you have `k`.",
-  ans: `function topKFrequent(nums: number[], k: number): number[] {
+  ans: `const topKFrequent = (nums: number[], k: number): number[] => {
     const count = new Map<number, number>();
     for (const n of nums) count.set(n, (count.get(n) ?? 0) + 1);
 
@@ -184,7 +184,7 @@ const PROBLEMS_A = [
         result.push(...buckets[f]);
     }
     return result.slice(0, k);
-}`
+};`
 },
 {
   lc: 238, slug: "product-of-array-except-self", title: "Product of Array Except Self", diff: "Medium", pattern: "Arrays & Hashing",
@@ -209,7 +209,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(1) extra, not counting the output",
   idea: "The answer at `i` is (product of everything to the left) times (product of everything to the right). Fill the output with left products in one pass, then sweep from the right keeping a running right product and multiply it in.",
-  ans: `function productExceptSelf(nums: number[]): number[] {
+  ans: `const productExceptSelf = (nums: number[]): number[] => {
     const n = nums.length;
     const answer = new Array<number>(n).fill(1);
 
@@ -225,7 +225,7 @@ const PROBLEMS_A = [
         right *= nums[i];
     }
     return answer;
-}`
+};`
 },
 {
   lc: 128, slug: "longest-consecutive-sequence", title: "Longest Consecutive Sequence", diff: "Medium", pattern: "Arrays & Hashing",
@@ -251,7 +251,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(n)",
   idea: "Put every value in a `Set`. A number starts a run only if `num - 1` isn't in the set. From each start, count upward while `num + 1` is in the set. Each number is visited at most twice, so it's linear.",
-  ans: `function longestConsecutive(nums: number[]): number {
+  ans: `const longestConsecutive = (nums: number[]): number => {
     const set = new Set(nums);
     let best = 0;
 
@@ -262,7 +262,7 @@ const PROBLEMS_A = [
         best = Math.max(best, length);
     }
     return best;
-}`
+};`
 },
 {
   lc: 53, slug: "maximum-subarray", title: "Maximum Subarray", diff: "Medium", pattern: "Arrays & Hashing",
@@ -288,7 +288,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(1)",
   idea: "Kadane's algorithm. Keep the best sum of a subarray that ends at the current index: either extend the previous one or start fresh here, whichever is bigger. Track the best value you ever see.",
-  ans: `function maxSubArray(nums: number[]): number {
+  ans: `const maxSubArray = (nums: number[]): number => {
     let current = nums[0];   // best sum ending at i
     let best = nums[0];
 
@@ -297,7 +297,7 @@ const PROBLEMS_A = [
         best = Math.max(best, current);
     }
     return best;
-}`
+};`
 },
 {
   lc: 125, slug: "valid-palindrome", title: "Valid Palindrome", diff: "Easy", pattern: "Two Pointers",
@@ -326,7 +326,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(1)",
   idea: "Put one pointer at each end. Skip anything that isn't a letter or digit, compare the two characters in lowercase, and move both pointers inward. Any mismatch means it isn't a palindrome.",
-  ans: `function isPalindrome(s: string): boolean {
+  ans: `const isPalindrome = (s: string): boolean => {
     const isAlnum = (c: string) => /[a-z0-9]/i.test(c);
     let left = 0, right = s.length - 1;
 
@@ -338,7 +338,7 @@ const PROBLEMS_A = [
         right--;
     }
     return true;
-}`
+};`
 },
 {
   lc: 15, slug: "3sum", title: "3Sum", diff: "Medium", pattern: "Two Pointers",
@@ -365,7 +365,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n²)", space: "O(1) extra, apart from sorting",
   idea: "Sort first. Fix each number as the first of the triplet (skipping repeats), then solve Two Sum on the rest with two pointers: move the left one up if the sum is too small and the right one down if it's too big. After a hit, skip repeated values on both sides.",
-  ans: `function threeSum(nums: number[]): number[][] {
+  ans: `const threeSum = (nums: number[]): number[][] => {
     nums.sort((a, b) => a - b);
     const result: number[][] = [];
 
@@ -387,7 +387,7 @@ const PROBLEMS_A = [
         }
     }
     return result;
-}`
+};`
 },
 {
   lc: 11, slug: "container-with-most-water", title: "Container With Most Water", diff: "Medium", pattern: "Two Pointers",
@@ -412,7 +412,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(1)",
   idea: "Start with the widest pair: one pointer at each end. The shorter line limits the water, and moving the taller one inward can never help, so always move the pointer at the shorter line. Track the best area as you go.",
-  ans: `function maxArea(height: number[]): number {
+  ans: `const maxArea = (height: number[]): number => {
     let left = 0, right = height.length - 1, best = 0;
 
     while (left < right) {
@@ -422,7 +422,7 @@ const PROBLEMS_A = [
         else right--;
     }
     return best;
-}`
+};`
 },
 {
   lc: 121, slug: "best-time-to-buy-and-sell-stock", title: "Best Time to Buy and Sell Stock", diff: "Easy", pattern: "Sliding Window",
@@ -447,7 +447,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(1)",
   idea: "Walk through the days keeping the lowest price seen so far. Each day, the best you could do by selling today is today's price minus that lowest price. Keep the largest such profit.",
-  ans: `function maxProfit(prices: number[]): number {
+  ans: `const maxProfit = (prices: number[]): number => {
     let lowest = Infinity, best = 0;
 
     for (const price of prices) {
@@ -455,7 +455,7 @@ const PROBLEMS_A = [
         best = Math.max(best, price - lowest);
     }
     return best;
-}`
+};`
 },
 {
   lc: 3, slug: "longest-substring-without-repeating-characters", title: "Longest Substring Without Repeating Characters", diff: "Medium", pattern: "Sliding Window",
@@ -482,7 +482,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(k), k = distinct characters",
   idea: "Slide a window over the string. Remember the last index where each character appeared. When the next character already appears inside the window, jump the window's left edge just past that earlier copy. The window never holds a repeat, so track its largest size.",
-  ans: `function lengthOfLongestSubstring(s: string): number {
+  ans: `const lengthOfLongestSubstring = (s: string): number => {
     const lastSeen = new Map<string, number>();
     let start = 0, best = 0;
 
@@ -493,7 +493,7 @@ const PROBLEMS_A = [
         best = Math.max(best, i - start + 1);
     }
     return best;
-}`
+};`
 },
 {
   lc: 20, slug: "valid-parentheses", title: "Valid Parentheses", diff: "Easy", pattern: "Stack",
@@ -522,7 +522,7 @@ const PROBLEMS_A = [
   ],
   time: "O(n)", space: "O(n)",
   idea: "Push each opening bracket onto a stack. On a closing bracket, the top of the stack must be its matching opener; pop it, or fail if it doesn't match or the stack is empty. At the end the stack must be empty.",
-  ans: `function isValid(s: string): boolean {
+  ans: `const isValid = (s: string): boolean => {
     const pairs: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
     const stack: string[] = [];
 
@@ -534,7 +534,7 @@ const PROBLEMS_A = [
         }
     }
     return stack.length === 0;
-}`
+};`
 },
 {
   lc: 33, slug: "search-in-rotated-sorted-array", title: "Search in Rotated Sorted Array", diff: "Medium", pattern: "Binary Search",
@@ -562,7 +562,7 @@ const PROBLEMS_A = [
   ],
   time: "O(log n)", space: "O(1)",
   idea: "Binary search still works because at least one half around `mid` is always properly sorted. Check which half is sorted, then check whether the target falls inside that half's range. If it does, search there; otherwise search the other half.",
-  ans: `function search(nums: number[], target: number): number {
+  ans: `const search = (nums: number[], target: number): number => {
     let lo = 0, hi = nums.length - 1;
 
     while (lo <= hi) {
@@ -580,6 +580,6 @@ const PROBLEMS_A = [
         }
     }
     return -1;
-}`
+};`
 }
 ];

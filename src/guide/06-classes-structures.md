@@ -201,7 +201,7 @@ class TreeNode {
 To test your own code, build a list from an array and turn it back into an array to print it. The `dummy` head node is the same trick as in Java: it saves you from special-casing an empty list.
 
 ```ts
-function buildList(values: number[]): ListNode | null {
+const buildList = (values: number[]): ListNode | null => {
     const dummy = new ListNode(0);
     let tail = dummy;
     for (const value of values) {
@@ -209,17 +209,17 @@ function buildList(values: number[]): ListNode | null {
         tail = tail.next;
     }
     return dummy.next;
-}
+};
 
-function listToArray(head: ListNode | null): number[] {
+const listToArray = (head: ListNode | null): number[] => {
     const values: number[] = [];
     for (let node = head; node !== null; node = node.next) {
         values.push(node.val);
     }
     return values;
-}
+};
 
-function reverseList(head: ListNode | null): ListNode | null {
+const reverseList = (head: ListNode | null): ListNode | null => {
     let previous: ListNode | null = null;
     let current = head;
     while (current !== null) {
@@ -229,7 +229,7 @@ function reverseList(head: ListNode | null): ListNode | null {
         current = next;
     }
     return previous;
-}
+};
 
 const list = buildList([1, 2, 3, 4]);
 console.log(listToArray(list));                // [1, 2, 3, 4]
@@ -241,14 +241,14 @@ console.log(listToArray(reverseList(list)));   // [4, 3, 2, 1]
 On this page the compiler checks for null strictly, so it wants to know `slow` isn't null before you use it. The `!` in `slow!.next` says "trust me": while `fast` is still moving, `slow` is always behind it on a real node. Optional chaining (`fast?.next`) keeps the other checks short.
 
 ```ts
-function buildCycle(values: number[], cycleStartsAt: number): ListNode | null {
+const buildCycle = (values: number[], cycleStartsAt: number): ListNode | null => {
     const nodes = values.map(value => new ListNode(value));
     nodes.forEach((node, i) => { node.next = nodes[i + 1] ?? null; });
     if (cycleStartsAt >= 0) nodes[nodes.length - 1].next = nodes[cycleStartsAt];
     return nodes[0] ?? null;
-}
+};
 
-function hasCycle(head: ListNode | null): boolean {
+const hasCycle = (head: ListNode | null): boolean => {
     let slow = head;
     let fast = head;
     while (fast !== null && fast.next !== null) {
@@ -257,12 +257,12 @@ function hasCycle(head: ListNode | null): boolean {
         if (slow === fast) return true;   // === compares node references
     }
     return false;
-}
+};
 
 console.log(hasCycle(buildCycle([3, 2, 0, -4], 1)));   // true
 console.log(hasCycle(buildCycle([1, 2], -1)));         // false
 
-function middleNode(head: ListNode | null): ListNode | null {
+const middleNode = (head: ListNode | null): ListNode | null => {
     let slow = head, fast = head;
     // fast?.next is undefined when fast is null, and null at the end of the list.
     // Both count as false in a while condition, so the loop stops at either.
@@ -271,7 +271,7 @@ function middleNode(head: ListNode | null): ListNode | null {
         fast = fast.next.next;
     }
     return slow;
-}
+};
 console.log(middleNode(buildCycle([1, 2, 3, 4, 5], -1))?.val);   // 3
 ```
 
@@ -284,24 +284,24 @@ const tree = new TreeNode(3,
     new TreeNode(9),
     new TreeNode(20, new TreeNode(15), new TreeNode(7)));
 
-function maxDepth(node: TreeNode | null): number {
+const maxDepth = (node: TreeNode | null): number => {
     if (node === null) return 0;
     return 1 + Math.max(maxDepth(node.left), maxDepth(node.right));
-}
+};
 
-function inorder(node: TreeNode | null, visit: number[] = []): number[] {
+const inorder = (node: TreeNode | null, visit: number[] = []): number[] => {
     if (node === null) return visit;
     inorder(node.left, visit);
     visit.push(node.val);
     inorder(node.right, visit);
     return visit;
-}
+};
 
-function invertTree(node: TreeNode | null): TreeNode | null {
+const invertTree = (node: TreeNode | null): TreeNode | null => {
     if (node === null) return null;
     [node.left, node.right] = [invertTree(node.right), invertTree(node.left)];
     return node;
-}
+};
 
 console.log(maxDepth(tree));               // 3
 console.log(inorder(tree));                // [9, 3, 15, 20, 7]
@@ -313,7 +313,7 @@ console.log(inorder(invertTree(tree)));    // [7, 20, 15, 3, 9]
 The simplest way to go level by level is to keep the current level in an array and build the next level in a new one. That avoids queue operations completely.
 
 ```ts
-function levelOrder(root: TreeNode | null): number[][] {
+const levelOrder = (root: TreeNode | null): number[][] => {
     const levels: number[][] = [];
     let currentLevel = root === null ? [] : [root];
     while (currentLevel.length > 0) {
@@ -326,7 +326,7 @@ function levelOrder(root: TreeNode | null): number[][] {
         currentLevel = nextLevel;
     }
     return levels;
-}
+};
 
 const sample = new TreeNode(3, new TreeNode(9), new TreeNode(20, new TreeNode(15), new TreeNode(7)));
 console.log(levelOrder(sample));   // [[3], [9, 20], [15, 7]]
@@ -364,7 +364,7 @@ Daily Temperatures and "next greater element" problems use a **monotonic stack**
 Each new day, pop every waiting index whose temperature is lower than today's: today is the warmer day those days were waiting for, so their answer is the difference in days. Then push today. Peeking with `at(-1)` reads nicely.
 
 ```ts
-function dailyTemperatures(temperatures: number[]): number[] {
+const dailyTemperatures = (temperatures: number[]): number[] => {
     const daysToWait = new Array<number>(temperatures.length).fill(0);
     const waitingDays: number[] = [];   // indexes of days still waiting for a warmer day
     for (let today = 0; today < temperatures.length; today++) {
@@ -375,7 +375,7 @@ function dailyTemperatures(temperatures: number[]): number[] {
         waitingDays.push(today);
     }
     return daysToWait;
-}
+};
 console.log(dailyTemperatures([73, 74, 75, 71, 69, 72, 76, 73]));   // [1, 1, 4, 2, 1, 1, 0, 0]
 ```
 
@@ -404,7 +404,7 @@ while (slowQueue.length > 0) {
 }
 
 // Fast: a head pointer instead of shift
-function bfsOrder(start: number): number[] {
+const bfsOrder = (start: number): number[] => {
     const queue = [start];
     const visited = new Set([start]);
     for (let head = 0; head < queue.length; head++) {   // head is "the front of the queue"
@@ -417,7 +417,7 @@ function bfsOrder(start: number): number[] {
         }
     }
     return queue;   // the queue array is also the visiting order
-}
+};
 console.log(bfsOrder(0));   // [0, 1, 2, 3]
 ```
 
@@ -443,7 +443,7 @@ deque.front(); deque.back();
 For shortest paths on a grid, store `[row, column, distance]` tuples in the queue and use a directions array, just as in Java.
 
 ```ts
-function shortestPath(grid: number[][]): number {
+const shortestPath = (grid: number[][]): number => {
     const rows = grid.length, columns = grid[0].length;
     const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     const visited = Array.from({ length: rows }, () => new Array<boolean>(columns).fill(false));
@@ -463,7 +463,7 @@ function shortestPath(grid: number[][]): number {
         }
     }
     return -1;   // no path
-}
+};
 
 console.log(shortestPath([
     [0, 0, 0],
@@ -542,7 +542,7 @@ console.log(deque.popFront(), deque.popBack(), deque.size);   // 1 3 1
 Sliding Window Maximum uses the same idea at both ends: a **monotonic deque** of indexes whose values go down from front to back, so the front is always the window's maximum. Indexes that slide out of the window leave from the front, and smaller values leave from the back when a bigger value arrives. You don't need the deque class for this: an array of indexes plus a `head` pointer is enough. You remove from the front by moving `head` forward, and from the back with `pop`.
 
 ```ts
-function maxSlidingWindow(nums: number[], windowSize: number): number[] {
+const maxSlidingWindow = (nums: number[], windowSize: number): number[] => {
     const result: number[] = [];
     const candidates: number[] = [];   // indexes, their values decreasing
     let head = 0;                      // candidates[head] is the front
@@ -555,7 +555,7 @@ function maxSlidingWindow(nums: number[], windowSize: number): number[] {
         if (i >= windowSize - 1) result.push(nums[candidates[head]]);
     }
     return result;
-}
+};
 console.log(maxSlidingWindow([1, 3, -1, -3, 5, 3, 6, 7], 3));   // [3, 3, 5, 5, 6, 7]
 ```
 
@@ -713,18 +713,18 @@ class Heap<T> {
 }
 
 // Kth largest: keep a min-heap of the k biggest values seen
-function findKthLargest(nums: number[], k: number): number {
+const findKthLargest = (nums: number[], k: number): number => {
     const biggest = new Heap<number>((a, b) => a - b);
     for (const value of nums) {
         biggest.push(value);
         if (biggest.size > k) biggest.pop();   // drop the smallest
     }
     return biggest.peek()!;
-}
+};
 console.log(findKthLargest([3, 2, 1, 5, 6, 4], 2));   // 5
 
 // Dijkstra: shortest distances from node 0
-function shortestDistances(nodeCount: number, edges: [number, number, number][]): number[] {
+const shortestDistances = (nodeCount: number, edges: [number, number, number][]): number[] => {
     const neighbours: [number, number][][] = Array.from({ length: nodeCount }, () => []);
     for (const [from, to, weight] of edges) neighbours[from].push([to, weight]);
 
@@ -745,7 +745,7 @@ function shortestDistances(nodeCount: number, edges: [number, number, number][])
         }
     }
     return distance;
-}
+};
 console.log(shortestDistances(4, [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1]]));   // [0, 3, 1, 4]
 ```
 
@@ -754,7 +754,7 @@ console.log(shortestDistances(4, [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1]]));
 When the "priority" is a count between 0 and n, put each item in the bucket for its count and read the buckets from the top. That's O(n) with no heap at all.
 
 ```ts
-function topKFrequent(nums: number[], k: number): number[] {
+const topKFrequent = (nums: number[], k: number): number[] => {
     const counts = new Map<number, number>();
     for (const value of nums) counts.set(value, (counts.get(value) ?? 0) + 1);
 
@@ -766,7 +766,7 @@ function topKFrequent(nums: number[], k: number): number[] {
         for (const value of buckets[count]) result.push(value);   // not push(...): a bucket can be huge
     }
     return result.slice(0, k);
-}
+};
 console.log(topKFrequent([1, 1, 1, 2, 2, 3], 2));   // [1, 2]
 ```
 
@@ -836,7 +836,7 @@ class LetterTrieNode {
     isEndOfWord = false;
 }
 
-function insertWord(root: LetterTrieNode, word: string): void {
+const insertWord = (root: LetterTrieNode, word: string): void => {
     let node = root;
     for (let i = 0; i < word.length; i++) {
         const slot = word.charCodeAt(i) - 97;   // 'a' is 97
@@ -844,9 +844,9 @@ function insertWord(root: LetterTrieNode, word: string): void {
         node = node.children[slot]!;
     }
     node.isEndOfWord = true;
-}
+};
 
-function countWordsWithPrefix(root: LetterTrieNode, prefix: string): number {
+const countWordsWithPrefix = (root: LetterTrieNode, prefix: string): number => {
     let node: LetterTrieNode | null = root;
     for (let i = 0; i < prefix.length && node !== null; i++) node = node.children[prefix.charCodeAt(i) - 97];
     if (node === null) return 0;
@@ -858,7 +858,7 @@ function countWordsWithPrefix(root: LetterTrieNode, prefix: string): number {
         for (const child of current.children) if (child !== null) stack.push(child);
     }
     return total;
-}
+};
 
 const lettersRoot = new LetterTrieNode();
 for (const word of ["car", "card", "care", "dog"]) insertWord(lettersRoot, word);

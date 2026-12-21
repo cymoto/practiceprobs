@@ -105,7 +105,7 @@ console.log(found);   // [1, 0]
 `switch` looks like Java's classic switch, with `case`, `break` and `default`, and it compares with `===`. It works on strings, which is handy for parsing commands. Remember `break`, or execution falls through to the next case, just as in Java.
 
 ```ts
-function apply(operator: string, left: number, right: number): number {
+const apply = (operator: string, left: number, right: number): number => {
     switch (operator) {
         case "+": return left + right;
         case "-": return left - right;
@@ -113,7 +113,7 @@ function apply(operator: string, left: number, right: number): number {
         case "/": return Math.trunc(left / right);
         default: throw new Error("Unknown operator " + operator);
     }
-}
+};
 console.log(apply("*", 6, 7));   // 42
 ```
 
@@ -122,11 +122,11 @@ console.log(apply("*", 6, 7));   // 42
 `throw new Error("message")` and `try { } catch (error) { } finally { }` work like Java, with two differences. There are no checked exceptions, so nothing is declared with `throws`. And `catch` gets a single variable of type `unknown` (anything can be thrown), so check it with `instanceof Error` before reading `.message`. In LeetCode code, errors are rare: problems return `-1`, `null` or an empty array instead.
 
 ```ts
-function parsePositive(text: string): number {
+const parsePositive = (text: string): number => {
     const value = Number(text);
     if (!Number.isInteger(value) || value <= 0) throw new Error(`Not a positive integer: "${text}"`);
     return value;
-}
+};
 
 try {
     parsePositive("-3");
@@ -157,7 +157,7 @@ console.log(visit);                  // ["unvisited", "visiting"]
 
 ## Two ways to write a function
 
-A function declaration with the `function` keyword is like a Java static method. An **arrow function**, `(params) => result`, is like a Java lambda, and it's also a value you can store in a variable or pass around. If the arrow body is a single expression, its value is returned without writing `return`. With braces, you need `return` as usual.
+A function declaration with the `function` keyword is like a Java static method. You'll see it in other people's code, but the rest of this page writes every function as an arrow function stored in a `const`. An **arrow function**, `(params) => result`, is like a Java lambda, and it's also a value you can store in a variable or pass around. If the arrow body is a single expression, its value is returned without writing `return`. With braces, you need `return` as usual.
 
 ```java
 static int square(int x) { return x * x; }
@@ -191,11 +191,11 @@ console.log(makePoint(1, 2));   // { x: 1, y: 2 }
 You can pass a function to another function, return one, and store it in a variable or a map, with no interface like `Comparator` or `Function` in between. The type of a function is written like an arrow: `(value: number) => boolean`.
 
 ```ts
-function countMatching(values: number[], test: (value: number) => boolean): number {
+const countMatching = (values: number[], test: (value: number) => boolean): number => {
     let count = 0;
     for (const value of values) if (test(value)) count++;
     return count;
-}
+};
 
 const isEven = (value: number) => value % 2 === 0;
 console.log(countMatching([1, 2, 3, 4], isEven));            // 2
@@ -216,21 +216,21 @@ console.log(operations["/"](7, -2));   // -3
 Java uses overloading for optional arguments. TypeScript has no overloading in the Java sense. Instead, give a parameter a default value, or mark it optional with `?`, in which case it is `undefined` when missing. Default values are very handy for recursive helpers.
 
 ```ts
-function greet(name: string, greeting: string = "Hello"): string {
+const greet = (name: string, greeting: string = "Hello"): string => {
     return `${greeting}, ${name}!`;
-}
+};
 console.log(greet("Ada"));          // Hello, Ada!
 console.log(greet("Ada", "Hi"));    // Hi, Ada!
 
-function sumFrom(values: number[], start = 0): number {
+const sumFrom = (values: number[], start = 0): number => {
     if (start >= values.length) return 0;
     return values[start] + sumFrom(values, start + 1);
-}
+};
 console.log(sumFrom([1, 2, 3]));    // 6
 
-function describe(name: string, age?: number): string {
+const describe = (name: string, age?: number): string => {
     return age === undefined ? name : `${name} (${age})`;
-}
+};
 console.log(describe("Ada"), describe("Alan", 41));   // Ada Alan (41)
 ```
 
@@ -249,11 +249,11 @@ class Solution {
 ```
 
 ```ts
-function countIslands(grid: string[][]): number {
+const countIslands = (grid: string[][]): number => {
     const rows = grid.length, columns = grid[0].length;
     let islands = 0;                              // the inner function can change this
 
-    function sinkIsland(r: number, c: number): void {
+    const sinkIsland = (r: number, c: number): void => {
         if (r < 0 || r >= rows || c < 0 || c >= columns) return;
         if (grid[r][c] !== "1") return;
         grid[r][c] = "0";                         // mark as visited
@@ -261,7 +261,7 @@ function countIslands(grid: string[][]): number {
         sinkIsland(r - 1, c);
         sinkIsland(r, c + 1);
         sinkIsland(r, c - 1);
-    }
+    };
 
     for (let r = 0; r < rows; r++) {
         for (let c = 0; c < columns; c++) {
@@ -272,7 +272,7 @@ function countIslands(grid: string[][]): number {
         }
     }
     return islands;
-}
+};
 
 console.log(countIslands([
     ["1", "1", "0", "0"],
@@ -286,10 +286,10 @@ console.log(countIslands([
 A function returned from another function keeps using the variables it captured, for as long as the returned function exists. It doesn't get a **copy** of them: it uses the same variable, so it sees and makes changes. In the example, the returned arrow keeps using `count` even after `makeCounter` has finished. Each call to `makeCounter` creates a brand new `count`, which is why `counterA` and `counterB` count separately. This is how you make a counter or a small generator without writing a class.
 
 ```ts
-function makeCounter() {
+const makeCounter = () => {
     let count = 0;
     return () => ++count;
-}
+};
 
 const counterA = makeCounter();
 const counterB = makeCounter();
@@ -450,11 +450,11 @@ values.sort((a, b) => b - a);    // descending: just swap a and b
 console.log(values);             // [100, 25, 10, 9, 1]
 
 // The same compare function, written out longhand:
-function ascending(a: number, b: number): number {
+const ascending = (a: number, b: number): number => {
     if (a < b) return -1;   // a first
     if (a > b) return 1;    // b first
     return 0;               // tie
-}
+};
 values.sort(ascending);          // pass the function by name, without calling it
 console.log(values);             // [1, 9, 10, 25, 100]
 ```

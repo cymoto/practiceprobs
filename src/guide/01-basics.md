@@ -16,9 +16,9 @@ TypeScript is JavaScript with types added on top. When your code runs, the TypeS
 
 ```ts
 // Types are written after the name, with a colon.
-function addNumbers(firstNumber: number, secondNumber: number): number {
+const addNumbers = (firstNumber: number, secondNumber: number): number => {
     return firstNumber + secondNumber;
-}
+};
 
 console.log(addNumbers(2, 3));   // 5
 
@@ -73,7 +73,7 @@ class Solution {
 ```
 
 ```ts
-function twoSum(nums: number[], target: number): number[] {
+const twoSum = (nums: number[], target: number): number[] => {
     const indexOfValue = new Map<number, number>();
     for (let i = 0; i < nums.length; i++) {
         const needed = target - nums[i];
@@ -83,7 +83,7 @@ function twoSum(nums: number[], target: number): number[] {
         indexOfValue.set(nums[i], i);
     }
     return [];
-}
+};
 
 console.log(twoSum([2, 7, 11, 15], 9));   // [0, 1]
 ```
@@ -147,10 +147,10 @@ console.log(count, word, scores, emptyList, seenWords, lastSeenAt);
 Function parameters always need a type, and it is good practice to write the return type too. That matches the function signatures LeetCode gives you.
 
 ```ts norun
-function maxProfit(prices: number[]): number { /* ... */ return 0; }
-function isValid(s: string): boolean { /* ... */ return true; }
-function reverseList(head: ListNode | null): ListNode | null { /* ... */ return head; }
-function rotate(matrix: number[][]): void { /* changes matrix in place */ }
+const maxProfit = (prices: number[]): number => { /* ... */ return 0; };
+const isValid = (s: string): boolean => { /* ... */ return true; };
+const reverseList = (head: ListNode | null): ListNode | null => { /* ... */ return head; };
+const rotate = (matrix: number[][]): void => { /* changes matrix in place */ };
 ```
 
 # types | Types compared with Java
@@ -270,9 +270,9 @@ const [firstRow, firstColumn] = queue[0];
 console.log(firstRow, firstColumn);                    // 0 0
 
 // 4. Returning two values at once
-function minAndMax(values: number[]): [number, number] {
+const minAndMax = (values: number[]): [number, number] => {
     return [Math.min(...values), Math.max(...values)];
-}
+};
 const [smallest, largest] = minAndMax([4, 9, 1]);
 console.log(smallest, largest);                        // 1 9
 ```
@@ -318,9 +318,9 @@ const start: Cell = [0, 0];
 const top: WordCount = ["the", 12];
 const meeting: Interval = [9, 10];
 
-function neighboursOf([row, column]: Cell): Cell[] {
+const neighboursOf = ([row, column]: Cell): Cell[] => {
     return [[row - 1, column], [row + 1, column], [row, column - 1], [row, column + 1]];
-}
+};
 console.log(neighboursOf(start));   // [[-1, 0], [1, 0], [0, -1], [0, 1]]
 console.log(top, meeting);          // ["the", 12] [9, 10]
 ```
@@ -334,12 +334,12 @@ Before you use a union value, you check which kind you have. This is called **na
 A single string can also be used as a type. The type `"up"` allows only the exact text `"up"`. So `"up" | "down" | "left" | "right"` is a type that allows exactly those four strings and nothing else, much like a small Java enum.
 
 ```ts
-function describe(value: string | number): string {
+const describe = (value: string | number): string => {
     if (typeof value === "string") {
         return "a string of length " + value.length;   // here value is a string
     }
     return "the number " + value.toFixed(2);           // here value is a number
-}
+};
 
 console.log(describe("hello"));   // a string of length 5
 console.log(describe(3.14159));   // the number 3.14
@@ -366,13 +366,13 @@ interface Student {
 const ada: Student = { name: "Ada", grade: 95 };   // no class, no "new"
 const alan: Student = { name: "Alan", grade: 88, nickname: "Al" };
 
-function bestStudent(students: Student[]): Student {
+const bestStudent = (students: Student[]): Student => {
     let best = students[0];
     for (const student of students) {
         if (student.grade > best.grade) best = student;
     }
     return best;
-}
+};
 
 console.log(bestStudent([ada, alan]).name);   // Ada
 console.log(ada.nickname);                    // undefined: it was never set
@@ -383,18 +383,18 @@ console.log(ada.nickname);                    // undefined: it was never set
 Generics look the same as in Java, with the type parameter written before the parameter list. Because types are deleted when the code runs, you can't write `new T()` or check `instanceof T`, just as with Java's type erasure.
 
 ```ts
-function lastItem<T>(items: T[]): T | undefined {
+const lastItem = <T>(items: T[]): T | undefined => {
     return items[items.length - 1];
-}
+};
 
-function countBy<T>(items: T[], keyOf: (item: T) => string): Map<string, number> {
+const countBy = <T>(items: T[], keyOf: (item: T) => string): Map<string, number> => {
     const counts = new Map<string, number>();
     for (const item of items) {
         const key = keyOf(item);
         counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     return counts;
-}
+};
 
 console.log(lastItem([1, 2, 3]));       // 3
 console.log(lastItem<string>([]));      // undefined
@@ -486,13 +486,13 @@ const sameAsA = listA;
 console.log(listA === listB);     // false: two different arrays
 console.log(listA === sameAsA);   // true: the same array
 
-function arraysEqual(left: number[], right: number[]): boolean {
+const arraysEqual = (left: number[], right: number[]): boolean => {
     if (left.length !== right.length) return false;
     for (let i = 0; i < left.length; i++) {
         if (left[i] !== right[i]) return false;
     }
     return true;
-}
+};
 
 console.log(arraysEqual(listA, listB));                       // true
 console.log(JSON.stringify(listA) === JSON.stringify(listB)); // true (quick, for small arrays)

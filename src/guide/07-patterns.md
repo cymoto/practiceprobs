@@ -16,33 +16,33 @@ long climb(int n) {
 ```
 
 ```ts
-function climbStairs(stepCount: number): number {
+const climbStairs = (stepCount: number): number => {
     const memo = new Map<number, number>();
-    function waysFrom(step: number): number {
+    const waysFrom = (step: number): number => {
         if (step <= 1) return 1;
         const cached = memo.get(step);
         if (cached !== undefined) return cached;    // 0 would be a real answer, so compare to undefined
         const ways = waysFrom(step - 1) + waysFrom(step - 2);
         memo.set(step, ways);
         return ways;
-    }
+    };
     return waysFrom(stepCount);
-}
+};
 console.log(climbStairs(10));   // 89
 
 // Two-number state: unique paths in a grid, with a "row,column" key
-function uniquePaths(rows: number, columns: number): number {
+const uniquePaths = (rows: number, columns: number): number => {
     const memo = new Map<string, number>();
-    function pathsFrom(row: number, column: number): number {
+    const pathsFrom = (row: number, column: number): number => {
         if (row === rows - 1 || column === columns - 1) return 1;
         const key = `${row},${column}`;
         if (memo.has(key)) return memo.get(key)!;
         const paths = pathsFrom(row + 1, column) + pathsFrom(row, column + 1);
         memo.set(key, paths);
         return paths;
-    }
+    };
     return pathsFrom(0, 0);
-}
+};
 console.log(uniquePaths(3, 7));   // 28
 ```
 
@@ -52,7 +52,7 @@ Bottom-up DP is the same as in Java, once you create the table correctly. Fill w
 
 ```ts
 // Coin Change: fewest coins to make the amount
-function coinChange(coins: number[], amount: number): number {
+const coinChange = (coins: number[], amount: number): number => {
     const fewest = new Array<number>(amount + 1).fill(Infinity);
     fewest[0] = 0;
     for (let total = 1; total <= amount; total++) {
@@ -61,12 +61,12 @@ function coinChange(coins: number[], amount: number): number {
         }
     }
     return fewest[amount] === Infinity ? -1 : fewest[amount];
-}
+};
 console.log(coinChange([1, 2, 5], 11));   // 3
 console.log(coinChange([2], 3));          // -1
 
 // Longest Common Subsequence: a 2D table with an extra row and column of zeros
-function longestCommonSubsequence(first: string, second: string): number {
+const longestCommonSubsequence = (first: string, second: string): number => {
     const table = Array.from({ length: first.length + 1 }, () => new Array<number>(second.length + 1).fill(0));
     for (let i = 1; i <= first.length; i++) {
         for (let j = 1; j <= second.length; j++) {
@@ -76,7 +76,7 @@ function longestCommonSubsequence(first: string, second: string): number {
         }
     }
     return table[first.length][second.length];
-}
+};
 console.log(longestCommonSubsequence("abcde", "ace"));   // 3
 ```
 
@@ -85,27 +85,27 @@ console.log(longestCommonSubsequence("abcde", "ace"));   // 3
 Backtracking builds a `path` array, saves it when it's complete, and undoes each choice with `pop`. The one TypeScript-specific trap is the same as in Java: when you save the path, save a **copy** (`[...path]`), or every saved result will be the same array, emptied at the end.
 
 ```ts
-function subsets(nums: number[]): number[][] {
+const subsets = (nums: number[]): number[][] => {
     const results: number[][] = [];
     const path: number[] = [];
-    function choose(start: number): void {
+    const choose = (start: number): void => {
         results.push([...path]);           // a copy! results.push(path) would be a bug
         for (let i = start; i < nums.length; i++) {
             path.push(nums[i]);            // choose
             choose(i + 1);                 // explore
             path.pop();                    // un-choose
         }
-    }
+    };
     choose(0);
     return results;
-}
+};
 console.log(subsets([1, 2, 3]));   // [[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]
 
-function permutations(nums: number[]): number[][] {
+const permutations = (nums: number[]): number[][] => {
     const results: number[][] = [];
     const used = new Array<boolean>(nums.length).fill(false);
     const path: number[] = [];
-    function build(): void {
+    const build = (): void => {
         if (path.length === nums.length) { results.push([...path]); return; }
         for (let i = 0; i < nums.length; i++) {
             if (used[i]) continue;
@@ -113,10 +113,10 @@ function permutations(nums: number[]): number[][] {
             build();
             used[i] = false; path.pop();
         }
-    }
+    };
     build();
     return results;
-}
+};
 console.log(permutations([1, 2, 3]).length);   // 6
 ```
 
@@ -125,9 +125,9 @@ console.log(permutations([1, 2, 3]).length);   // 6
 JavaScript engines allow roughly 10,000 nested calls before throwing `RangeError: Maximum call stack size exceeded`, the equivalent of Java's `StackOverflowError`. The exact limit depends on the engine and how much each call stores, and it's often lower inside a Web Worker, which is where this page's Run button runs your code. That's enough for trees with balanced depth and most memoized DP, but a recursive DFS down a 100,000-node linked list or a long path in a graph can crash. When depth can be that large, use an explicit stack.
 
 ```ts
-function depth(n: number): number {
+const depth = (n: number): number => {
     return n === 0 ? 0 : 1 + depth(n - 1);
-}
+};
 console.log(depth(1000));       // 1000: fine
 
 try {
@@ -138,12 +138,12 @@ try {
 }
 
 // The same DFS with an explicit stack never overflows
-function sumWithStack(values: number[]): number {
+const sumWithStack = (values: number[]): number => {
     const stack = [...values];
     let total = 0;
     while (stack.length > 0) total += stack.pop()!;
     return total;
-}
+};
 console.log(sumWithStack(Array.from({ length: 1_000_000 }, () => 1)));   // 1000000
 ```
 
@@ -172,10 +172,10 @@ console.log(graph);   // [[1], [0, 2], [1], [4], [3]]
 
 // Counting connected components with DFS
 const visited = new Array<boolean>(nodeCount).fill(false);
-function visitAll(node: number): void {
+const visitAll = (node: number): void => {
     visited[node] = true;
     for (const next of graph[node]) if (!visited[next]) visitAll(next);
-}
+};
 let components = 0;
 for (let node = 0; node < nodeCount; node++) {
     if (!visited[node]) { components++; visitAll(node); }
@@ -210,7 +210,7 @@ A **topological sort** puts the courses in an order where every course comes aft
 This method is called Kahn's algorithm. The head-pointer queue keeps it O(V + E), where V is the number of courses and E the number of prerequisites.
 
 ```ts
-function canFinish(courseCount: number, prerequisites: number[][]): boolean {
+const canFinish = (courseCount: number, prerequisites: number[][]): boolean => {
     const unlocks: number[][] = Array.from({ length: courseCount }, () => []);
     const waitingOn = new Array<number>(courseCount).fill(0);
     for (const [course, required] of prerequisites) {
@@ -226,7 +226,7 @@ function canFinish(courseCount: number, prerequisites: number[][]): boolean {
         }
     }
     return ready.length === courseCount;   // every course was taken
-}
+};
 console.log(canFinish(2, [[1, 0]]));           // true
 console.log(canFinish(2, [[1, 0], [0, 1]]));   // false: a cycle
 ```
@@ -284,7 +284,7 @@ console.log(groups.union(0, 2));                  // false: a redundant edge
 Binary search looks just like Java. The one thing to remember is to round the midpoint down with `Math.floor`, because `/` doesn't do integer division.
 
 ```ts
-function binarySearch(sorted: number[], target: number): number {
+const binarySearch = (sorted: number[], target: number): number => {
     let low = 0, high = sorted.length - 1;
     while (low <= high) {
         const middle = Math.floor((low + high) / 2);   // must round!
@@ -293,7 +293,7 @@ function binarySearch(sorted: number[], target: number): number {
         else high = middle - 1;
     }
     return -1;
-}
+};
 console.log(binarySearch([1, 3, 5, 7, 9], 7));   // 3
 console.log(binarySearch([1, 3, 5, 7, 9], 4));   // -1
 
@@ -301,7 +301,7 @@ console.log(binarySearch([1, 3, 5, 7, 9], 4));   // -1
 // target would be inserted to keep the array sorted. For [1, 3, 5, 7] and 4, that's 2.
 // If every value is smaller, it returns the array's length. Java's Arrays.binarySearch
 // reports the same position for a missing value, but encoded as -(position) - 1.
-function lowerBound(sorted: number[], target: number): number {
+const lowerBound = (sorted: number[], target: number): number => {
     let low = 0, high = sorted.length;
     while (low < high) {
         const middle = Math.floor((low + high) / 2);
@@ -309,7 +309,7 @@ function lowerBound(sorted: number[], target: number): number {
         else high = middle;
     }
     return low;
-}
+};
 console.log(lowerBound([1, 3, 5, 7], 4));   // 2
 console.log(lowerBound([1, 3, 5, 7], 8));   // 4
 ```
@@ -319,7 +319,7 @@ console.log(lowerBound([1, 3, 5, 7], 8));   // 4
 These look the same as Java too. A sliding window over a string usually pairs two indexes with a `Map` or a `Set`.
 
 ```ts
-function lengthOfLongestSubstring(text: string): number {
+const lengthOfLongestSubstring = (text: string): number => {
     const lastSeenAt = new Map<string, number>();
     let windowStart = 0, longest = 0;
     for (let windowEnd = 0; windowEnd < text.length; windowEnd++) {
@@ -330,11 +330,11 @@ function lengthOfLongestSubstring(text: string): number {
         longest = Math.max(longest, windowEnd - windowStart + 1);
     }
     return longest;
-}
+};
 console.log(lengthOfLongestSubstring("abcabcbb"));   // 3
 console.log(lengthOfLongestSubstring("pwwkew"));     // 3
 
-function twoSumSorted(sorted: number[], target: number): [number, number] | null {
+const twoSumSorted = (sorted: number[], target: number): [number, number] | null => {
     let left = 0, right = sorted.length - 1;
     while (left < right) {
         const sum = sorted[left] + sorted[right];
@@ -343,7 +343,7 @@ function twoSumSorted(sorted: number[], target: number): [number, number] | null
         else right--;
     }
     return null;
-}
+};
 console.log(twoSumSorted([2, 7, 11, 15], 9));   // [0, 1]
 ```
 
@@ -361,7 +361,7 @@ const rangeSum = (from: number, to: number) => prefix[to + 1] - prefix[from];   
 console.log(rangeSum(1, 3));            // 6 (1 + 4 + 1)
 
 // Subarray Sum Equals K: count prefix sums seen so far
-function subarraySum(values: number[], k: number): number {
+const subarraySum = (values: number[], k: number): number => {
     const seenPrefixCounts = new Map<number, number>([[0, 1]]);
     let runningSum = 0, matches = 0;
     for (const value of values) {
@@ -370,7 +370,7 @@ function subarraySum(values: number[], k: number): number {
         seenPrefixCounts.set(runningSum, (seenPrefixCounts.get(runningSum) ?? 0) + 1);
     }
     return matches;
-}
+};
 console.log(subarraySum([1, 1, 1], 2));   // 2
 ```
 
@@ -380,7 +380,7 @@ Java's `TreeMap` and `TreeSet` keep keys sorted and answer "smallest key at leas
 
 ```ts
 // First index whose value is >= target (the same lowerBound as above)
-function lowerBound(sorted: number[], target: number): number {
+const lowerBound = (sorted: number[], target: number): number => {
     let low = 0, high = sorted.length;
     while (low < high) {
         const middle = Math.floor((low + high) / 2);
@@ -388,7 +388,7 @@ function lowerBound(sorted: number[], target: number): number {
         else high = middle;
     }
     return low;
-}
+};
 
 class SortedList {
     private values: number[] = [];
@@ -441,7 +441,7 @@ const grid = [
 const rows = grid.length, columns = grid[0].length;
 const directions: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1]];   // up, down, left, right
 
-function neighbours(row: number, column: number): number[] {
+const neighbours = (row: number, column: number): number[] => {
     const values: number[] = [];
     for (const [rowStep, columnStep] of directions) {
         const nextRow = row + rowStep, nextColumn = column + columnStep;
@@ -449,7 +449,7 @@ function neighbours(row: number, column: number): number[] {
         if (inside) values.push(grid[nextRow][nextColumn]);
     }
     return values;
-}
+};
 console.log(neighbours(0, 0));          // [4, 2]
 console.log(neighbours(1, 1));          // [2, 4, 6]
 
@@ -469,7 +469,7 @@ const matrix = [
 const transposed = matrix[0].map((_, column) => matrix.map(row => row[column]));
 console.log(transposed);   // [[1, 4], [2, 5], [3, 6]]
 
-function rotateInPlace(square: number[][]): void {
+const rotateInPlace = (square: number[][]): void => {
     const size = square.length;
     for (let row = 0; row < size; row++) {
         for (let column = row + 1; column < size; column++) {
@@ -477,7 +477,7 @@ function rotateInPlace(square: number[][]): void {
         }
     }
     for (const row of square) row.reverse();
-}
+};
 const image = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
 rotateInPlace(image);
 console.log(image);        // [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
@@ -488,7 +488,7 @@ console.log(image);        // [[7, 4, 1], [8, 5, 2], [9, 6, 3]]
 Spiral Matrix is all about bookkeeping. Four variables mark the rows and columns not yet visited, and each pass walks one edge and moves that boundary inward.
 
 ```ts
-function spiralOrder(matrix: number[][]): number[] {
+const spiralOrder = (matrix: number[][]): number[] => {
     const result: number[] = [];
     let top = 0, bottom = matrix.length - 1;
     let left = 0, right = matrix[0].length - 1;
@@ -507,7 +507,7 @@ function spiralOrder(matrix: number[][]): number[] {
         }
     }
     return result;
-}
+};
 console.log(spiralOrder([[1, 2, 3], [4, 5, 6], [7, 8, 9]]));   // [1, 2, 3, 6, 9, 8, 7, 4, 5]
 ```
 
@@ -532,14 +532,14 @@ Most of the time, TypeScript code has the same complexity as the Java you'd writ
 
 ```ts
 // Slow: copies the rest of the array on every call, O(n^2) overall
-function sumSlow(values: number[]): number {
+const sumSlow = (values: number[]): number => {
     return values.length === 0 ? 0 : values[0] + sumSlow(values.slice(1));
-}
+};
 
 // Fast: pass an index instead, O(n)
-function sumFast(values: number[], index = 0): number {
+const sumFast = (values: number[], index = 0): number => {
     return index === values.length ? 0 : values[index] + sumFast(values, index + 1);
-}
+};
 
 const data = Array.from({ length: 3000 }, (_, i) => i);
 let started = performance.now();
@@ -614,23 +614,23 @@ LeetCode's TypeScript starter is a function with typed parameters and a return t
 /**
  Do not return anything, modify nums in-place instead.
  */
-function moveZeroes(nums: number[]): void {
+const moveZeroes = (nums: number[]): void => {
     let writeAt = 0;
     for (const value of nums) {
         if (value !== 0) nums[writeAt++] = value;
     }
     nums.fill(0, writeAt);   // fill the rest with zeros
-}
+};
 const input = [0, 1, 0, 3, 12];
 moveZeroes(input);
 console.log(input);   // [1, 3, 12, 0, 0]
 
-function sortInPlaceWrong(nums: number[]): void {
+const sortInPlaceWrong = (nums: number[]): void => {
     nums = [...nums].sort((a, b) => a - b);   // only changes the local variable!
-}
-function sortInPlaceRight(nums: number[]): void {
+};
+const sortInPlaceRight = (nums: number[]): void => {
     nums.sort((a, b) => a - b);               // changes the array the caller has
-}
+};
 const first = [3, 1, 2], second = [3, 1, 2];
 sortInPlaceWrong(first);
 sortInPlaceRight(second);
@@ -642,14 +642,14 @@ console.log(first, second);   // [3, 1, 2] [1, 2, 3]
 When a problem says "modify the board in place" on a `string[][]`, assign one-letter strings into the cells. When it asks for a reversed string as a `string[]`, swap in place.
 
 ```ts
-function reverseString(characters: string[]): void {
+const reverseString = (characters: string[]): void => {
     let left = 0, right = characters.length - 1;
     while (left < right) {
         [characters[left], characters[right]] = [characters[right], characters[left]];
         left++;
         right--;
     }
-}
+};
 const letters = ["h", "e", "l", "l", "o"];
 reverseString(letters);
 console.log(letters);   // ["o", "l", "l", "e", "h"]
@@ -669,7 +669,7 @@ LeetCode doesn't compile TypeScript exactly the way this page does. Its help pag
 LeetCode writes a tree as a level-order array with `null` for missing children, like `[3, 9, 20, null, null, 15, 7]`. These helpers turn that format into real nodes and back, so you can test a solution on this page's Playground, or anywhere else, with the same input LeetCode shows. (On this page the Playground already has `ListNode` and `TreeNode`. Elsewhere, paste the two classes from the Linked lists and trees topic first.)
 
 ```ts
-function buildTree(values: (number | null)[]): TreeNode | null {
+const buildTree = (values: (number | null)[]): TreeNode | null => {
     if (values.length === 0 || values[0] === null) return null;
     const root = new TreeNode(values[0]);
     const waiting: TreeNode[] = [root];   // nodes whose children come next
@@ -688,9 +688,9 @@ function buildTree(values: (number | null)[]): TreeNode | null {
         }
     }
     return root;
-}
+};
 
-function treeToArray(root: TreeNode | null): (number | null)[] {
+const treeToArray = (root: TreeNode | null): (number | null)[] => {
     const result: (number | null)[] = [];
     const queue: (TreeNode | null)[] = [root];
     for (let head = 0; head < queue.length; head++) {
@@ -700,24 +700,24 @@ function treeToArray(root: TreeNode | null): (number | null)[] {
     }
     while (result.length > 0 && result[result.length - 1] === null) result.pop();   // trim trailing nulls
     return result;
-}
+};
 
-function buildList(values: number[]): ListNode | null {
+const buildList = (values: number[]): ListNode | null => {
     let head: ListNode | null = null;
     for (let i = values.length - 1; i >= 0; i--) head = new ListNode(values[i], head);
     return head;
-}
+};
 
 // A tiny test runner: compare with JSON.stringify and print PASS or FAIL
-function check(name: string, actual: unknown, expected: unknown): void {
+const check = (name: string, actual: unknown, expected: unknown): void => {
     const passed = JSON.stringify(actual) === JSON.stringify(expected);
     if (passed) console.log("PASS", name);
     else console.log("FAIL", name, "expected", JSON.stringify(expected), "got", JSON.stringify(actual));
-}
+};
 
-function maxDepth(node: TreeNode | null): number {
+const maxDepth = (node: TreeNode | null): number => {
     return node === null ? 0 : 1 + Math.max(maxDepth(node.left), maxDepth(node.right));
-}
+};
 
 const tree = buildTree([3, 9, 20, null, null, 15, 7]);
 check("round trip", treeToArray(tree), [3, 9, 20, null, null, 15, 7]);
