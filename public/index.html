@@ -2509,7 +2509,19 @@ nums.sort((a, b) => a - b);      // ascending (sorts IN PLACE, like Arrays.sort)
 nums.sort((a, b) => b - a);      // descending
 words.sort();                    // strings: fine without one
 words.sort((a, b) => a.localeCompare(b));
-const sorted = nums.toSorted((a, b) => a - b);   // copy, original unchanged` },
+const sorted = nums.toSorted((a, b) => a - b);   // copy, original unchanged
+
+// Several lines inside sort: put { } after =>, and then you must write return yourself
+nums.sort((a, b) => {
+    const difference = a - b;
+    return difference;           // negative: a first, positive: b first, 0: keep order
+});
+
+// Defined outside as a named arrow function, then passed in by name
+const descending = (a: number, b: number): number => {
+    return b - a;
+};
+nums.sort(descending);           // no () after the name: sort calls it for you` },
     { h: "Comparator over several lines, or defined outside", java: `// Several lines inside sort: braces and return
 people.sort((a, b) -> {
     int ageDifference = a.age - b.age;
