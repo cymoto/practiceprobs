@@ -2510,6 +2510,52 @@ nums.sort((a, b) => b - a);      // descending
 words.sort();                    // strings: fine without one
 words.sort((a, b) => a.localeCompare(b));
 const sorted = nums.toSorted((a, b) => a - b);   // copy, original unchanged` },
+    { h: "Comparator over several lines, or defined outside", java: `// Several lines inside sort: braces and return
+people.sort((a, b) -> {
+    int ageDifference = a.age - b.age;
+    if (ageDifference != 0) return ageDifference;
+    return a.name.compareTo(b.name);
+});
+
+// Defined outside, passed in
+Comparator<Person> byAge = (a, b) -> a.age - b.age;
+people.sort(byAge);`, ts: `type Person = { name: string; age: number };
+const people: Person[] = [
+    { name: "Cy", age: 30 },
+    { name: "Al", age: 25 },
+    { name: "Bo", age: 30 },
+];
+
+// 1. One line inside sort: no { }, so the value after => is returned automatically
+people.sort((a, b) => a.age - b.age);
+
+// 2. Several lines inside sort: with { } you must write return yourself
+people.sort((a, b) => {
+    const ageDifference = a.age - b.age;
+    if (ageDifference !== 0) {
+        return ageDifference;      // different ages: younger first
+    }
+    if (a.name < b.name) return -1;   // same age: alphabetical by name
+    if (a.name > b.name) return 1;
+    return 0;
+});
+console.log(people.map(person => person.name));   // ["Al", "Bo", "Cy"]
+// Forget the return and the comparator gives undefined. TypeScript flags it:
+// people.sort((a, b) => { a.age - b.age; });     // error: braces but no return
+
+// 3. Defined outside as a named arrow function, then passed in by name
+const byAgeOldestFirst = (a: Person, b: Person): number => b.age - a.age;
+people.sort(byAgeOldestFirst);     // no () after the name: sort calls it for you
+console.log(people.map(person => person.name));   // ["Bo", "Cy", "Al"]
+
+// The same named comparator, written over several lines
+const byName = (a: Person, b: Person): number => {
+    if (a.name < b.name) return -1;
+    if (a.name > b.name) return 1;
+    return 0;
+};
+people.sort(byName);
+console.log(people.map(person => person.name));   // ["Al", "Bo", "Cy"]` },
     { h: "By field or several keys", java: `Arrays.sort(iv, (x, y) -> x[0] - y[0]);
 Comparator.comparing(...).thenComparing(...)`, ts: `// Each interval is a [start, end] array, so x[0] is its start
 intervals.sort((x, y) => x[0] - y[0]);
@@ -2518,38 +2564,7 @@ people.sort((a, b) => a.age - b.age || a.name.localeCompare(b.name));
 // (0 counts as false, so a.age - b.age || ... only uses the name when the ages are equal.
 //  Java: Comparator.comparing(p -> p.age).thenComparing(p -> p.name))
 [...s].sort().join("");          // sort letters of a word: "cab" -> ["c","a","b"] -> "abc"` },
-    { h: "Ways to write the comparator", java: `list.sort((a, b) -> a - b);
-list.sort((a, b) -> {
-    int diff = a - b;
-    return diff;
-});
-list.sort(Integer::compare);
-Comparator<Integer> desc = (a, b) -> b - a;
-list.sort(desc);`, ts: `const nums = [5, 2, 9, 1];
 
-// 1. Short arrow: no braces, the value after => is returned automatically
-nums.sort((a, b) => a - b);
-
-// 2. Arrow with a body in {}: you have to write return yourself
-nums.sort((a, b) => {
-    const diff = a - b;
-    return diff;   // negative = a first, positive = b first, 0 = keep order
-});
-// Forget the return and it gives undefined, so the sort does nothing useful.
-// TypeScript catches it, because the comparator must return a number:
-// nums.sort((a, b) => { a - b; });   // error: braces but no return
-
-// 3. A function defined elsewhere, passed by name (like Integer::compare)
-function ascending(a: number, b: number): number {
-    return a - b;
-}
-nums.sort(ascending);    // not ascending(): pass the function, don't call it
-console.log(nums);       // [1, 2, 5, 9]
-
-// 3b. A named arrow stored in a const (like a Comparator variable)
-const descending = (a: number, b: number): number => b - a;
-nums.sort(descending);
-console.log(nums);       // [9, 5, 2, 1]` }
   ]
 },
 {
